@@ -1,0 +1,397 @@
+const loginPanel = document.getElementById('login-panel');
+const adminPanel = document.getElementById('admin-panel');
+const statusMessage = document.getElementById('status');
+const releaseAdminList = document.getElementById('release-admin-list');
+const loginSubmitButton = document.querySelector('#login-form button[type="submit"]');
+let csrfToken = '';
+let content = null;
+let idleTimeoutMs = 30 * 60 * 1000;
+let lastActivityAt = Date.now();
+let inactivityTimer = null;
+let heartbeatTimer = null;
+
+function showStatus(message, isError = false) {
+    statusMessage.textContent = message;
+    statusMessage.classList.toggle('error', isError);
+}
+
+async function requestJson(url, options = {}) {
+    const response = await fetch(url, {
+        ...options,
+        headers: {
+            ...(options.headers || {}),
+            'Content-Type': 'application/json'
+        },
+        cache: 'no-store'
+    });
+    const result = await response.json();
+    if (!response.ok) {
+        const error = new Error(result.error || `Request failed (${response.status})`);
+        error.status = response.status;
+        if (
+            response.status === 401
+            && url.startsWith('api/admin/')
+            && url !== 'api/admin/login'
+            && url !== 'api/admin/session'
+        ) {
+            await handleSessionExpired();
+        }
+        throw error;
+    }
+    return result;
+}
+
+async function handleSessionExpired(message = 'Je admin-sessie is verlopen. Log opnieuw in.', isError = true) {
+    stopAdminTimers();
+    csrfToken = '';
+    showLoggedIn(false);
+    setLoginReady(false);
+    showStatus(message, isError);
+    try {
+        const state = await requestJson('api/admin/session');
+        csrfToken = state.csrfToken;
+    } catch (error) {
+        showStatus(`Login-token vernieuwen mislukt: ${error.message}`, true);
+    } finally {
+        setLoginReady(true);
+    }
+}
+
+function showLoggedIn(value) {
+    loginPanel.hidden = value;
+    adminPanel.hidden = !value;
+}
+
+function setLoginReady(ready) {
+    loginSubmitButton.disabled = !ready;
+}
+
+function stopAdminTimers() {
+    clearTimeout(inactivityTimer);
+    clearInterval(heartbeatTimer);
+    inactivityTimer = heartbeatTimer = null;
+}
+
+async function logOutForInactivity() {
+    const token = csrfToken;
+    stopAdminTimers();
+    showLoggedIn(false);
+    csrfToken = '';
+    setLoginReady(false);
+    showStatus('Automatisch uitgelogd na 30 minuten inactiviteit.');
+    try {
+        await requestJson('api/admin/logout', {
+            method: 'POST',
+            headers: { 'X-CSRF-Token': token },
+            body: '{}'
+        });
+    } catch (error) {
+        if (error.status !== 401) {
+            showStatus(`Automatisch uitloggen mislukt: ${error.message}`, true);
+        }
+    }
+    try {
+        const state = await requestJson('api/admin/session');
+        csrfToken = state.csrfToken;
+    } catch (error) {
+        showStatus(`Login-token vernieuwen mislukt: ${error.message}`, true);
+    } finally {
+        setLoginReady(true);
+    }
+}
+
+function recordAdminActivity() {
+    if (adminPanel.hidden) return;
+    lastActivityAt = Date.now();
+    clearTimeout(inactivityTimer);
+    inactivityTimer = setTimeout(logOutForInactivity, idleTimeoutMs);
+}
+
+function startAdminTimers(timeoutSeconds = 1800) {
+    stopAdminTimers();
+    idleTimeoutMs = Math.max(60, Number(timeoutSeconds) || 1800) * 1000;
+    lastActivityAt = Date.now();
+    inactivityTimer = setTimeout(logOutForInactivity, idleTimeoutMs);
+    heartbeatTimer = setInterval(async () => {
+        if (adminPanel.hidden || Date.now() - lastActivityAt > 120000) return;
+        try {
+            await requestJson('api/admin/heartbeat', {
+                method: 'POST',
+                headers: { 'X-CSRF-Token': csrfToken },
+                body: '{}'
+            });
+        } catch (error) {
+            if (error.status === 401) {
+                showStatus('Je admin-sessie is verlopen. Log opnieuw in.', true);
+            } else {
+                showStatus(`Sessie vernieuwen mislukt: ${error.message}`, true);
+            }
+        }
+    }, 60000);
+}
+
+['pointerdown', 'keydown', 'touchstart', 'scroll'].forEach(eventName => {
+    document.addEventListener(eventName, recordAdminActivity, { passive: true });
+});
+
+function collectAnnouncement() {
+    return {
+        enabled: document.getElementById('announcement-enabled').checked,
+        title: document.getElementById('announcement-title').value,
+        body: document.getElementById('announcement-body').value
+    };
+}
+
+function collectHomepageInfo() {
+    return {
+        how_to_play: document.getElementById('homepage-how-to-play').value,
+        rules: document.getElementById('homepage-rules').value
+    };
+}
+
+function renderReleases() {
+    releaseAdminList.replaceChildren();
+    if (content.releases.length === 0) {
+        const empty = document.createElement('p');
+        empty.textContent = 'Er staan nog geen updates in het versielog.';
+        releaseAdminList.append(empty);
+        return;
+    }
+
+    content.releases.forEach((release, index) => {
+        const item = document.createElement('article');
+        item.className = 'release';
+        const heading = document.createElement('h3');
+        heading.textContent = `${release.version} · ${release.title}`;
+        const date = document.createElement('small');
+        date.textContent = release.date;
+        const notes = document.createElement('p');
+        notes.textContent = release.notes;
+        const remove = document.createElement('button');
+        remove.className = 'danger';
+        remove.type = 'button';
+        remove.textContent = 'Verwijderen';
+        remove.addEventListener('click', () => {
+            content.releases.splice(index, 1);
+            renderReleases();
+            showStatus('Verwijdering klaar. Klik op “Alle wijzigingen opslaan” om te publiceren.');
+        });
+        item.append(heading, date, notes, remove);
+        releaseAdminList.append(item);
+    });
+}
+
+function fillEditor(value) {
+    content = value;
+    document.getElementById('announcement-enabled').checked = value.announcement.enabled;
+    document.getElementById('announcement-title').value = value.announcement.title;
+    document.getElementById('announcement-body').value = value.announcement.body;
+    document.getElementById('homepage-how-to-play').value = value.homepage_info.how_to_play;
+    document.getElementById('homepage-rules').value = value.homepage_info.rules;
+    document.getElementById('join-blocked').checked = value.join_blocked === true;
+    document.getElementById('theme-select').value = value.theme || 'twilight';
+    document.getElementById('homepage-title').value = value.site_title || 'TWIJNCRAFT';
+    document.getElementById('server-host').value = value.server_host || '10.200.109.96';
+    updateThemePreview();
+    renderReleases();
+}
+
+async function loadEditor() {
+    const state = await requestJson('api/admin/session');
+    csrfToken = state.csrfToken;
+    if (!state.authenticated) {
+        stopAdminTimers();
+        const publicContent = await requestJson('api/content');
+        document.getElementById('theme-select').value = publicContent.theme || 'twilight';
+        document.getElementById('homepage-title').value = publicContent.site_title || 'TWIJNCRAFT';
+        document.getElementById('server-host').value = publicContent.server_host || '10.200.109.96';
+        updateThemePreview();
+        showLoggedIn(false);
+        setLoginReady(true);
+        return;
+    }
+    fillEditor(await requestJson('api/admin/content'));
+    showLoggedIn(true);
+    startAdminTimers(state.idleTimeoutSeconds);
+}
+
+document.getElementById('login-form').addEventListener('submit', async event => {
+    event.preventDefault();
+    setLoginReady(false);
+    showStatus('Inloggen…');
+    try {
+        const password = document.getElementById('admin-password').value;
+        if (!csrfToken) {
+            const state = await requestJson('api/admin/session');
+            csrfToken = state.csrfToken;
+            if (state.authenticated) {
+                fillEditor(await requestJson('api/admin/content'));
+                showLoggedIn(true);
+                startAdminTimers(state.idleTimeoutSeconds);
+                showStatus('Je bent ingelogd.');
+                return;
+            }
+        }
+        let result;
+        try {
+            result = await requestJson('api/admin/login', {
+                method: 'POST',
+                headers: { 'X-CSRF-Token': csrfToken },
+                body: JSON.stringify({ password })
+            });
+        } catch (error) {
+            if (error.status !== 403) throw error;
+            const state = await requestJson('api/admin/session');
+            csrfToken = state.csrfToken;
+            if (state.authenticated) {
+                fillEditor(await requestJson('api/admin/content'));
+                showLoggedIn(true);
+                startAdminTimers(state.idleTimeoutSeconds);
+                showStatus('Je bent ingelogd.');
+                return;
+            }
+            result = await requestJson('api/admin/login', {
+                method: 'POST',
+                headers: { 'X-CSRF-Token': csrfToken },
+                body: JSON.stringify({ password })
+            });
+        }
+        csrfToken = result.csrfToken;
+        document.getElementById('admin-password').value = '';
+        fillEditor(await requestJson('api/admin/content'));
+        showLoggedIn(true);
+        startAdminTimers(result.idleTimeoutSeconds);
+        showStatus('Je bent ingelogd.');
+    } catch (error) {
+        showStatus(error.message, true);
+    } finally {
+        setLoginReady(true);
+    }
+});
+
+document.getElementById('announcement-form').addEventListener('submit', async event => {
+    event.preventDefault();
+    await saveContent();
+});
+
+document.getElementById('homepage-info-form').addEventListener('submit', async event => {
+    event.preventDefault();
+    await saveContent();
+});
+
+document.getElementById('release-form').addEventListener('submit', event => {
+    event.preventDefault();
+    content.releases.unshift({
+        version: document.getElementById('release-version').value.trim(),
+        date: document.getElementById('release-date').value,
+        title: document.getElementById('release-title').value.trim(),
+        notes: document.getElementById('release-notes').value.trim()
+    });
+    renderReleases();
+    event.currentTarget.reset();
+    showStatus('Update toegevoegd. Klik op “Alle wijzigingen opslaan” om te publiceren.');
+});
+
+async function saveContent() {
+    content.announcement = collectAnnouncement();
+    content.homepage_info = collectHomepageInfo();
+    showStatus('Wijzigingen opslaan…');
+    try {
+        content = await requestJson('api/admin/content', {
+            method: 'PUT',
+            headers: { 'X-CSRF-Token': csrfToken },
+            body: JSON.stringify(content)
+        });
+        fillEditor(content);
+        showStatus('Opgeslagen. De homepage is bijgewerkt.');
+    } catch (error) {
+        showStatus(error.message, true);
+    }
+}
+
+document.getElementById('save-all').addEventListener('click', saveContent);
+function updateThemePreview() {
+    const theme = document.getElementById('theme-select').value || 'twilight';
+    document.getElementById('theme-preview').dataset.theme = theme;
+    document.body.dataset.theme = theme;
+    document.getElementById('theme-preview-title').textContent =
+        document.getElementById('homepage-title').value.trim() || 'TWIJNCRAFT';
+}
+
+document.getElementById('theme-select').addEventListener('change', updateThemePreview);
+document.getElementById('homepage-title').addEventListener('input', updateThemePreview);
+document.getElementById('site-settings-form').addEventListener('submit', async event => {
+    event.preventDefault();
+    const settings = {
+        join_blocked: document.getElementById('join-blocked').checked,
+        theme: document.getElementById('theme-select').value,
+        site_title: document.getElementById('homepage-title').value,
+        server_host: document.getElementById('server-host').value
+    };
+    showStatus('Website-instellingen opslaan…');
+    try {
+        const saved = await requestJson('api/admin/site-settings', {
+            method: 'PUT',
+            headers: { 'X-CSRF-Token': csrfToken },
+            body: JSON.stringify(settings)
+        });
+        content.join_blocked = saved.join_blocked;
+        content.theme = saved.theme;
+        content.site_title = saved.site_title;
+        content.server_host = saved.server_host;
+        showStatus('Website-instellingen opgeslagen en gepubliceerd.');
+    } catch (error) {
+        showStatus(error.message, true);
+    }
+});
+
+document.getElementById('password-form').addEventListener('submit', async event => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const currentPassword = document.getElementById('current-password').value;
+    const newPassword = document.getElementById('new-password').value;
+    const confirmPassword = document.getElementById('confirm-password').value;
+    showStatus('Wachtwoord wijzigen…');
+    try {
+        const result = await requestJson('api/admin/password', {
+            method: 'PUT',
+            headers: { 'X-CSRF-Token': csrfToken },
+            body: JSON.stringify({
+                current_password: currentPassword,
+                new_password: newPassword,
+                confirm_password: confirmPassword
+            })
+        });
+        csrfToken = result.csrfToken;
+        form.reset();
+        showStatus('Wachtwoord gewijzigd. Andere admin-sessies zijn afgemeld.');
+    } catch (error) {
+        showStatus(error.message, true);
+    }
+});
+
+document.getElementById('logout').addEventListener('click', async () => {
+    try {
+        await requestJson('api/admin/logout', {
+            method: 'POST',
+            headers: { 'X-CSRF-Token': csrfToken },
+            body: '{}'
+        });
+        stopAdminTimers();
+        showLoggedIn(false);
+        csrfToken = '';
+        setLoginReady(false);
+        const state = await requestJson('api/admin/session');
+        csrfToken = state.csrfToken;
+        setLoginReady(true);
+        showStatus('Je bent uitgelogd.');
+    } catch (error) {
+        showStatus(error.message, true);
+        setLoginReady(true);
+    }
+});
+
+loadEditor().catch(error => {
+    setLoginReady(true);
+    showStatus(`Beheersessie laden mislukt: ${error.message}. Probeer opnieuw in te loggen.`, true);
+});

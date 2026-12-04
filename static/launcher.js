@@ -2,7 +2,7 @@
 
 // These are relative paths
 const RELEASE_DIR = '%__RELEASE_UUID__%'; // set by build_www.sh
-const PACKS_DIR = RELEASE_DIR + '/packs';
+const DEFAULT_PACKS_DIR = RELEASE_DIR + '/packs';
 
 // Wrap the constructor of Worker so that every worker thread
 // created by the module can use 'luantiLog' messages to dump
@@ -62,17 +62,11 @@ canvas.emscripten {
   text-align: left;
 }
 
-/* The console toggle and the gear, side by side */
-#settings_bar {
-  display: flex;
-  justify-content: flex-end;
-  gap: 4px;
-}
-
-#settings_button, #console_button {
+#settings_button {
   display: flex;
   align-items: center;
   justify-content: center;
+  margin-left: auto;
   width: 28px;
   height: 24px;
   padding: 0;
@@ -81,92 +75,21 @@ canvas.emscripten {
   appearance: none;
   -webkit-appearance: none;
   background-color: transparent;
-  border-radius: 4px;
-  /* The icons are drawn in currentColor */
+  /* The gear is drawn in currentColor */
   color: #313639;
   cursor: pointer;
 }
 
-/* Open, the console docks under the buttons, and it is black. So is the
-   terminal of a server-only run. Flip them so they stay visible against
-   either. */
-#settings_button.over_console, #console_button.over_console {
+/* Open, the console docks under the button, and it is black. So is the terminal
+   of a server-only run. Flip the gear so it stays visible against either. */
+#settings_button.over_console {
   color: white;
-}
-
-/* The note under the gear for new players (see coachMarkShow()). Styled like
-   the settings menu, with a shadow so it stands off the sky behind it. */
-#coach_mark {
-  position: relative;
-  margin-top: 16px;
-  margin-left: auto;
-  width: 440px;
-  max-width: calc(100vw - 16px);
-  box-sizing: border-box;
-  padding: 20px 24px;
-  border: 1px solid #888888;
-  background-color: white;
-  color: black;
-  font-size: 26px;
-  line-height: 1.35;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
-  animation: coach_mark_in 0.3s ease-out;
-}
-
-/* The arrow, pointing up at the gear: a square turned on its corner, with
-   the bubble's own border on its two upper sides. Its center lines up with
-   the gear's (28px wide, flush with the right edge). */
-#coach_mark::before {
-  content: '';
-  position: absolute;
-  top: -9px;
-  right: 5px;
-  width: 16px;
-  height: 16px;
-  background-color: white;
-  border-top: 1px solid #888888;
-  border-left: 1px solid #888888;
-  transform: rotate(45deg);
-}
-
-/* Like the menu's own buttons: white on black */
-#coach_mark_ok {
-  display: block;
-  margin-top: 16px;
-  margin-left: auto;
-  padding: 8px 28px;
-  border: 1px solid #aaaaaa;
-  background-color: black;
-  color: white;
-  font-size: 24px;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-#coach_mark_ok:hover {
-  background-color: #333333;
-}
-
-@keyframes coach_mark_in {
-  from { opacity: 0; transform: translateY(-6px); }
-  to { opacity: 1; transform: none; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  #coach_mark { animation: none; }
-}
-
-/* The console is showing: the button looks held down */
-#console_button[aria-pressed="true"] {
-  background-color: rgba(255, 255, 255, 0.25);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6);
 }
 
 #settings_menu {
   margin-top: 4px;
-  margin-left: auto;
-  /* Wide enough for the icon row, and a typical host and port on one line */
-  width: 288px;
+  /* Wide enough for a full fd00:: address on one line */
+  width: 240px;
   box-sizing: border-box;
   padding: 8px;
   border: 1px solid #888888;
@@ -174,477 +97,63 @@ canvas.emscripten {
   color: black;
 }
 
-/* The tabs along the top of the menu, which pick what the menu shows */
-#settings_tabs {
-  display: flex;
-  gap: 6px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid #cccccc;
-}
-
-.settings_icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 34px;
-  padding: 0;
-  border: 1px solid #aaaaaa;
-  border-radius: 4px;
-  appearance: none;
-  -webkit-appearance: none;
-  background-color: #f2f2f2;
-  /* The icons are drawn in currentColor */
-  color: #313639;
+#settings_exit, #settings_console_toggle {
+  display: block;
+  width: 100%;
+  padding: 6px 0;
   cursor: pointer;
 }
 
-.settings_icon:hover:not(:disabled) {
-  background-color: #e0e0e0;
-}
-
-/* The tab showing, and the wifi button once the game is open */
-.settings_icon[aria-selected="true"], .settings_icon[aria-pressed="true"] {
-  border-color: #1f5fa8;
-  background-color: #2b78d0;
-  color: white;
-  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.35);
-}
-
-.settings_icon[aria-selected="true"]:hover:not(:disabled),
-.settings_icon[aria-pressed="true"]:hover:not(:disabled) {
-  background-color: #2469b8;
-}
-
-/* Already open: there is nothing more for it to do */
-.settings_icon[aria-pressed="true"] {
-  cursor: default;
-}
-
-.settings_icon:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
-
-/* Kept apart from the others at the far end, so it is not hit by mistake */
-#settings_tab_exit {
-  margin-left: auto;
-}
-
-#settings_tab_exit[aria-selected="true"] {
-  border-color: #a12a2a;
-  background-color: #c23434;
-}
-
-#settings_tab_exit[aria-selected="true"]:hover:not(:disabled) {
-  background-color: #a82c2c;
-}
-
-.settings_page {
-  text-align: center;
-}
-
-/* What each tab shows, at the top of its page */
-.settings_page_header {
-  margin-top: 10px;
+#settings_exit {
   margin-bottom: 6px;
-  font-size: 15px;
-  font-weight: bold;
 }
 
-#settings_open {
-  width: 52px;
-  height: 44px;
-  margin: 8px auto 0;
-}
-
-#settings_reset_ask, #settings_reset_again {
+#settings_address_label {
   margin-top: 10px;
-}
-
-/* Where a world's .zip is dropped. A click picks one instead. */
-#settings_upload_drop {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  margin-top: 8px;
-  padding: 16px 8px;
-  border: 2px dashed #999999;
-  border-radius: 6px;
-  background-color: #fafafa;
-  color: #555555;
-  cursor: pointer;
-}
-
-#settings_upload_drop:hover, #settings_upload_drop.over {
-  border-color: #2b78d0;
-  background-color: #e8f1fb;
-  color: #1f5fa8;
-}
-
-#settings_upload_drop.disabled {
-  opacity: 0.5;
-  border-color: #999999;
-  background-color: #fafafa;
-  color: #555555;
-  cursor: default;
-}
-
-#settings_upload_status {
-  margin-top: 8px;
-  overflow-wrap: anywhere;
-}
-
-#settings_upload_status.error {
-  color: #a12a2a;
-}
-
-#settings_upload_status.done {
-  color: #1d7a33;
   font-weight: bold;
+  text-align: center;
 }
 
-#settings_about_links {
-  margin-top: 6px;
-}
-
-#settings_about_links a {
-  color: #1f5fa8;
-}
-
-#settings_upload_restart {
-  margin-top: 8px;
-}
-
-#settings_upload_restart button {
-  margin-top: 6px;
-  padding: 4px 12px;
-  cursor: pointer;
-}
-
-.settings_small_warning {
-  margin-top: 4px;
-  font-size: 11px;
-  color: #a12a2a;
-}
-
-#settings_upload_ask, #settings_upload_again {
-  margin-top: 10px;
-  overflow-wrap: anywhere;
-}
-
-/* What the browser says the site uses, over the table */
-#settings_disk_estimate {
-  margin-top: 6px;
-  color: #555555;
-}
-
-#settings_disk_table {
-  width: 100%;
-  font: inherit;
-  margin-top: 8px;
-  border-collapse: collapse;
-  text-align: left;
-}
-
-#settings_disk_table td {
-  padding: 2px 0;
-  vertical-align: top;
-  /* A long game or world name wraps rather than widening the menu */
-  overflow-wrap: anywhere;
-}
-
-#settings_disk_table td.size {
-  padding-left: 8px;
-  text-align: right;
-  white-space: nowrap;
-}
-
-#settings_disk_table tr.heading td {
-  padding-top: 6px;
-  font-weight: bold;
-}
-
-#settings_disk_table tr.item td:first-child {
-  padding-left: 10px;
-}
-
-#settings_disk_table tr.total td {
-  padding-top: 4px;
-  border-top: 1px solid #cccccc;
-  font-weight: bold;
-}
-
-#settings_disk_table .pending {
-  color: #777777;
-}
-
-/* DELETE ALL DATA */
-#settings_reset_button {
+#settings_address {
   display: block;
-  width: 100%;
-  margin-top: 12px;
-  padding: 8px 0;
-  border: 1px solid #7f1c1c;
-  border-radius: 4px;
-  appearance: none;
-  -webkit-appearance: none;
-  background-color: #c23434;
-  color: white;
-  font-weight: bold;
-  letter-spacing: 0.5px;
-  cursor: pointer;
-}
-
-#settings_reset_button:hover:not(:disabled) {
-  background-color: #a82c2c;
-}
-
-#settings_reset_button:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
-
-.settings_warning {
-  color: #a12a2a;
-  font-weight: bold;
-}
-
-.settings_confirm_buttons {
-  display: flex;
-  justify-content: center;
-  gap: 10px;
-  margin-top: 8px;
-}
-
-.settings_confirm_buttons button {
-  min-width: 62px;
-  padding: 4px 8px;
-  cursor: pointer;
-}
-
-/* Opening... / Failed, while the game is being opened to the internet */
-#settings_open_status {
-  margin-top: 10px;
-  text-align: center;
-  color: #555555;
-}
-
-.settings_section_label {
-  margin-top: 10px;
-  font-weight: bold;
-  text-align: center;
-}
-
-/* The worlds that the download button offers, one button each */
-#settings_worlds {
-  margin-top: 6px;
-  /* A long list scrolls rather than running off the bottom of the page */
-  max-height: 40vh;
-  overflow-y: auto;
-}
-
-#settings_worlds button {
-  display: block;
-  width: 100%;
   margin-top: 4px;
-  padding: 4px 6px;
-  text-align: left;
-  /* A long world name wraps rather than widening the menu */
-  overflow-wrap: anywhere;
-  cursor: pointer;
-}
-
-#settings_worlds button:disabled {
-  cursor: default;
-}
-
-/* Screenshots, one row each: the name, then view, download and delete */
-#settings_screenshots {
-  margin-top: 4px;
-  /* A long list scrolls rather than running off the bottom of the page */
-  max-height: 30vh;
-  overflow-y: auto;
-  text-align: left;
-}
-
-.settings_shot {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 3px 0;
-  border-bottom: 1px solid #eeeeee;
-}
-
-.settings_shot_name {
-  flex: 1;
-  min-width: 0;
-  font-size: 11px;
-  overflow-wrap: anywhere;
-}
-
-.settings_shot_btn {
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 26px;
-  height: 24px;
-  padding: 0;
-  border: 1px solid #aaaaaa;
-  border-radius: 3px;
-  appearance: none;
-  -webkit-appearance: none;
-  background-color: #f2f2f2;
-  color: #313639;
-  cursor: pointer;
-}
-
-.settings_shot_btn:hover:not(:disabled) {
-  background-color: #e0e0e0;
-}
-
-.settings_shot_btn.danger:hover:not(:disabled) {
-  border-color: #a12a2a;
-  background-color: #c23434;
-  color: white;
-}
-
-.settings_shot_btn:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
-
-/* "Delete? Yes No", in place of the buttons */
-.settings_shot_confirm {
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: 4px;
-  font-size: 12px;
-  font-weight: bold;
-  color: #a12a2a;
-}
-
-.settings_shot_confirm button {
-  padding: 1px 6px;
-  font-size: 12px;
-  cursor: pointer;
-}
-
-/* A screenshot being looked at, over everything. A click anywhere closes it. */
-#settings_shot_viewer {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 1000;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  background-color: rgba(0, 0, 0, 0.85);
-  color: #e8e8e8;
-  font-family: arial, sans-serif;
-  cursor: zoom-out;
-}
-
-#settings_shot_viewer img {
-  max-width: 95vw;
-  max-height: 85vh;
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.6);
-}
-
-.settings_worlds_note {
-  padding: 4px 0;
   text-align: center;
-  color: #555555;
-}
-
-#settings_open_info {
-  margin-top: 10px;
-  text-align: center;
-}
-
-#settings_open_label, #settings_open_tips_label {
-  font-weight: bold;
-}
-
-#settings_open_tips_label {
-  margin-top: 10px;
-}
-
-#settings_open_hint {
-  margin-top: 4px;
-}
-
-/* Address and port, with the copy button to their right */
-#settings_open_address {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 6px;
-}
-
-/* Two columns, labels and values, so the values line up */
-#settings_open_where {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  column-gap: 6px;
-  row-gap: 2px;
-  min-width: 0;
-  text-align: left;
   color: black;
-  /* A single click takes the whole of it */
+  font-family: 'Lucida Console', Monaco, monospace;
+  /* Addresses are IPv6 literals. Wrap rather than clip, so the whole of one
+     is always readable even if the font is wider than expected. */
+  word-break: break-all;
+  /* A single click takes the whole address, not a word of it */
   user-select: all;
   -webkit-user-select: all;
   cursor: text;
 }
 
-/* The host and port themselves, which are what matter */
-.settings_open_value {
-  font-family: 'Lucida Console', Monaco, monospace;
-  /* A long hostname wraps rather than clips */
-  word-break: break-all;
-}
-
-#settings_open_copy {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  padding: 3px;
-  font-size: 11px;
-  line-height: 18px;
-  cursor: pointer;
-}
-
-/* How to set up "Host Server", in Luanti's main menu, for it */
-#settings_open_tips {
-  /* As wide as its longest line, and centered, with the lines lined up on
-     the left */
-  display: table;
-  margin: 4px auto 0;
-  padding-left: 18px;
-  font-size: 13px;
-  color: #444444;
-  text-align: left;
-}
-
-#settings_unblock {
-  display: block;
-  width: 100%;
-  margin-top: 10px;
-  padding: 6px 0;
-  cursor: pointer;
-}
-
-#settings_unblock:disabled {
+#settings_address.unassigned {
+  color: #888888;
+  font-family: arial;
+  font-style: italic;
+  user-select: none;
+  -webkit-user-select: none;
   cursor: default;
+}
+
+#settings_address_copy {
+  display: block;
+  margin: 6px auto 0;
+  /* Fixed, so the button does not resize as its label changes */
+  min-width: 62px;
+  padding: 4px 8px;
+  cursor: pointer;
+}
+
+#settings_invite_copy {
+  display: block;
+  margin: 6px auto 0;
+  /* Fixed, so the button does not resize as its label changes */
+  min-width: 90px;
+  padding: 4px 8px;
+  cursor: pointer;
 }
 
 /* When shown, the console docks to the right of the canvas.
@@ -685,16 +194,14 @@ canvas.emscripten {
   resize: none;
 }
 
-/* The terminal covers the canvas from page load until the game draws its first
-   frame, and for the whole of a server-only run, which never draws one. Below
-   the console dock and the settings panel. Sized by fitTerminal(). */
+/* A server-only run has no game window, so the terminal gets the screen that
+   the canvas would otherwise have had. Sized by fitTerminal(). */
 #terminal_container {
   position: fixed;
   top: 0;
   left: 0;
   width: 100%;
   height: 100%;
-  z-index: 5;
   box-sizing: border-box;
   padding: 4px;
   background-color: black;
@@ -730,7 +237,7 @@ const rtHTML = `
   <div class="emscripten" id="canvas_container">
   </div>
 
-  <div id="terminal_container">
+  <div id="terminal_container" style="display: none">
   </div>
 
   <div id="console_dock" style="display: none">
@@ -739,181 +246,18 @@ const rtHTML = `
   </div>
 
   <div id="settings_panel">
-    <div id="settings_bar">
-      <button id="console_button" onclick="consoleToggle()" title="Show console" aria-label="Console" aria-pressed="false" style="display: none">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <rect x="2" y="4" width="20" height="16" rx="2"/>
-          <polyline points="6 9 10 12 6 15"/>
-          <line x1="12" y1="15" x2="17" y2="15"/>
-        </svg>
-      </button>
-      <button id="settings_button" title="Settings" aria-label="Settings" aria-expanded="false" aria-haspopup="true" onclick="settingsToggle()">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <button id="settings_button" title="Settings" aria-label="Settings" aria-expanded="false" aria-haspopup="true" onclick="settingsToggle()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
         <path fill-rule="evenodd" d="M22.86 10.28A11.0 11.0 0 0 1 22.86 13.72L19.29 13.75A7.5 7.5 0 0 1 18.39 15.92L20.90 18.47A11.0 11.0 0 0 1 18.47 20.90L15.92 18.39A7.5 7.5 0 0 1 13.75 19.29L13.72 22.86A11.0 11.0 0 0 1 10.28 22.86L10.25 19.29A7.5 7.5 0 0 1 8.08 18.39L5.53 20.90A11.0 11.0 0 0 1 3.10 18.47L5.61 15.92A7.5 7.5 0 0 1 4.71 13.75L1.14 13.72A11.0 11.0 0 0 1 1.14 10.28L4.71 10.25A7.5 7.5 0 0 1 5.61 8.08L3.10 5.53A11.0 11.0 0 0 1 5.53 3.10L8.08 5.61A7.5 7.5 0 0 1 10.25 4.71L10.28 1.14A11.0 11.0 0 0 1 13.72 1.14L13.75 4.71A7.5 7.5 0 0 1 15.92 5.61L18.47 3.10A11.0 11.0 0 0 1 20.90 5.53L18.39 8.08A7.5 7.5 0 0 1 19.29 10.25L22.86 10.28ZM15.40 12.00A3.4 3.4 0 0 0 8.60 12.00A3.4 3.4 0 0 0 15.40 12.00Z"/>
       </svg>
-      </button>
-    </div>
-    <div id="coach_mark" role="note" aria-label="Where the settings are" style="display: none">
-      <div id="coach_mark_text">New here? The <strong>settings</strong> menu lives up here.</div>
-      <button id="coach_mark_ok" onclick="coachMarkDismiss()">Got it</button>
-    </div>
+    </button>
     <div id="settings_menu" style="display: none">
-      <div id="settings_tabs" role="tablist">
-        <button id="settings_tab_open" class="settings_icon" role="tab" aria-selected="false" onclick="settingsSelectTab('open')" title="Multiplayer" aria-label="Multiplayer">
-          <svg width="24" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="8" r="3"/>
-            <path d="M6.5 20v-1a5.5 5.5 0 0 1 11 0v1"/>
-            <circle cx="4.5" cy="10" r="2"/>
-            <path d="M1 19v-.5a3.5 3.5 0 0 1 4.5-3.4"/>
-            <circle cx="19.5" cy="10" r="2"/>
-            <path d="M23 19v-.5a3.5 3.5 0 0 0-4.5-3.4"/>
-          </svg>
-        </button>
-        <button id="settings_tab_download" class="settings_icon" role="tab" aria-selected="false" onclick="settingsSelectTab('download')" disabled title="Download a world" aria-label="Download a world">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 3v12"/>
-            <polyline points="7 10 12 15 17 10"/>
-            <path d="M4 17v3h16v-3"/>
-          </svg>
-        </button>
-        <button id="settings_tab_upload" class="settings_icon" role="tab" aria-selected="false" onclick="settingsSelectTab('upload')" disabled title="Upload a world" aria-label="Upload a world">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 15V3"/>
-            <polyline points="7 8 12 3 17 8"/>
-            <path d="M4 17v3h16v-3"/>
-          </svg>
-        </button>
-        <button id="settings_tab_disk" class="settings_icon" role="tab" aria-selected="false" onclick="settingsSelectTab('disk')" title="Disk usage" aria-label="Disk usage">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="2" y="13" width="20" height="8" rx="2"/>
-            <path d="M2 15 5.5 5.2A2 2 0 0 1 7.4 4h9.2a2 2 0 0 1 1.9 1.2L22 15"/>
-            <line x1="6" y1="17" x2="6.01" y2="17"/>
-            <line x1="10" y1="17" x2="10.01" y2="17"/>
-          </svg>
-        </button>
-        <button id="settings_tab_about" class="settings_icon" role="tab" aria-selected="false" onclick="settingsSelectTab('about')" title="About" aria-label="About">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="10"/>
-            <line x1="12" y1="16" x2="12" y2="11"/>
-            <line x1="12" y1="7.5" x2="12.01" y2="7.5"/>
-          </svg>
-        </button>
-        <button id="settings_tab_exit" class="settings_icon" role="tab" aria-selected="false" onclick="settingsSelectTab('exit')" title="Quit Luanti" aria-label="Quit Luanti">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 2v10"/>
-            <path d="M18.36 6.64a9 9 0 1 1-12.73 0"/>
-          </svg>
-        </button>
-      </div>
-      <div id="settings_page_open" class="settings_page" role="tabpanel" style="display: none">
-        <div class="settings_page_header">Multiplayer</div>
-        <div class="settings_section_label">Allow Others to Join Your World</div>
-        <button id="settings_open" class="settings_icon" onclick="openToInternet()" title="Open to Internet" aria-label="Open to Internet" aria-pressed="false">
-          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M2 8.8a15 15 0 0 1 20 0"/>
-            <path d="M5 12.6a10 10 0 0 1 14 0"/>
-            <path d="M8.5 16.3a5 5 0 0 1 7 0"/>
-            <line x1="12" y1="20" x2="12.01" y2="20"/>
-          </svg>
-        </button>
-        <div id="settings_open_status" style="display: none"></div>
-        <div id="settings_open_info" style="display: none">
-          <div id="settings_open_label">Open to Internet!</div>
-          <div id="settings_open_hint">Your friends can join your game using:</div>
-          <div id="settings_open_address">
-            <span id="settings_open_where" onclick="selectOpenWhere()"></span>
-            <button id="settings_open_copy" onclick="copyOpenWhere()" title="Copy" aria-label="Copy"></button>
-          </div>
-          <div id="settings_open_tips_label">In Luanti</div>
-          <ul id="settings_open_tips">
-            <li>Install a game</li>
-            <li>Create a world</li>
-            <li>Enable "Host Server"</li>
-            <li>Un-check "Announce Server"</li>
-            <li>"Name" is your username</li>
-            <li>"Password" is your password</li>
-            <li>"Server Port" should be 30000</li>
-          </ul>
-          <button id="settings_unblock" onclick="clearBlocked()" disabled title="Let blocked players ask to join again">Clear blocked IPs</button>
-        </div>
-      </div>
-      <div id="settings_page_download" class="settings_page" role="tabpanel" style="display: none">
-        <div class="settings_page_header">Download</div>
-        <div class="settings_section_label">Download world as .zip file</div>
-        <div id="settings_worlds"></div>
-        <div class="settings_section_label">Screenshots</div>
-        <div id="settings_screenshots"></div>
-      </div>
-      <div id="settings_page_about" class="settings_page" role="tabpanel" style="display: none">
-        <div class="settings_page_header">About</div>
-        <div>Emscripten port by paradust</div>
-        <div id="settings_about_links">
-          <a href="https://github.com/paradust7/luanti-wasm" target="_blank" rel="noopener noreferrer">Source</a>
-          |
-          <a href="https://discord.gg/sPdgUPcm4p" target="_blank" rel="noopener noreferrer">Discord</a>
-        </div>
-      </div>
-      <div id="settings_page_exit" class="settings_page" role="tabpanel" style="display: none">
-        <div class="settings_page_header">Quit Luanti</div>
-        <div>Are you sure you want to quit Luanti?</div>
-        <div class="settings_confirm_buttons">
-          <button onclick="exitLuanti()">YES</button>
-          <button onclick="settingsConfirmCancel()">NO</button>
-        </div>
-      </div>
-      <div id="settings_page_upload" class="settings_page" role="tabpanel" style="display: none">
-        <div class="settings_page_header">Upload</div>
-        <div class="settings_section_label">Upload world from .zip</div>
-        <div id="settings_upload_drop" role="button" tabindex="0" aria-label="Choose a .zip file to upload">
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 15V3"/>
-            <polyline points="7 8 12 3 17 8"/>
-            <path d="M4 17v3h16v-3"/>
-          </svg>
-          <div>Drop a .zip file here,<br>or click to choose one</div>
-        </div>
-        <input id="settings_upload_input" type="file" accept=".zip,application/zip" style="display: none">
-        <div id="settings_upload_status" style="display: none"></div>
-        <div id="settings_upload_restart" style="display: none">
-          <div>Luanti needs to be restarted</div>
-          <button onclick="restartLuanti()">Restart now</button>
-        </div>
-        <div id="settings_upload_ask" style="display: none">
-          <div id="settings_upload_ask_text" class="settings_warning"></div>
-          <div class="settings_small_warning">WARNING: Replacing a world that is open in Luanti will cause corruption</div>
-          <div class="settings_confirm_buttons">
-            <button id="settings_upload_ask_yes" onclick="uploadWorldAnswer(true)">YES</button>
-            <button id="settings_upload_ask_no" onclick="uploadWorldAnswer(false)">NO</button>
-          </div>
-        </div>
-        <div id="settings_upload_again" style="display: none">
-          <div class="settings_warning">Are you sure? This cannot be undone.</div>
-          <div class="settings_confirm_buttons">
-            <button onclick="uploadWorldAnswer(true)">YES</button>
-            <button onclick="uploadWorldAnswer(false)">NO</button>
-          </div>
-        </div>
-      </div>
-      <div id="settings_page_disk" class="settings_page" role="tabpanel" style="display: none">
-        <div class="settings_page_header">Disk Usage</div>
-        <div id="settings_disk_estimate"></div>
-        <table id="settings_disk_table"></table>
-        <button id="settings_reset_button" onclick="factoryResetStart()" disabled>DELETE ALL DATA</button>
-        <div id="settings_reset_ask" style="display: none">
-          <div class="settings_warning">WARNING! This will reset all data in the browser, delete all worlds, and uninstall all games. Are you sure you want to do this?</div>
-          <div class="settings_confirm_buttons">
-            <button id="settings_reset_yes" onclick="factoryResetAsk()">YES</button>
-            <button onclick="factoryResetCancel()">NO</button>
-          </div>
-        </div>
-        <div id="settings_reset_again" style="display: none">
-          <div class="settings_warning">This cannot be undone. Are you absolutely sure?</div>
-          <div class="settings_confirm_buttons">
-            <button onclick="factoryReset()">YES</button>
-            <button onclick="factoryResetCancel()">NO</button>
-          </div>
-        </div>
-      </div>
+      <button id="settings_exit" onclick="exitLuanti()" title="Shut the game down, as Ctrl-C would">Exit Luanti</button>
+      <button id="settings_console_toggle" onclick="consoleToggle()">Show Console</button>
+      <div id="settings_address_label">Virtual IP Address</div>
+      <span id="settings_address" onclick="selectAddress()"></span>
+      <button id="settings_address_copy" onclick="copyAddress()">Copy</button>
+      <button id="settings_invite_copy" onclick="copyInviteLink()" title="Copy a link that lets someone join from desktop Luanti">Invite Link</button>
     </div>
   </div>
 `;
@@ -939,16 +283,11 @@ var progressBarDiv;
 var settingsPanel;
 var settingsButton;
 var settingsMenu;
-var consoleButton;
-var settingsTabButtons;
-var settingsPages;
-var settingsOpen;
-var settingsOpenInfo;
-var settingsOpenWhereEl;
-var settingsOpenCopy;
-var settingsUnblock;
-var settingsWorlds;
-var settingsOpenStatus;
+var settingsExit;
+var settingsConsoleToggle;
+var settingsAddress;
+var settingsAddressCopy;
+var settingsInviteCopy;
 
 function activateBody() {
     const extraCSS = document.createElement("style");
@@ -966,8 +305,14 @@ function activateBody() {
 
     canvasContainer = document.getElementById('canvas_container');
     canvasContainer.appendChild(mtCanvas);
-    // Shown from the start, over the canvas. See irrlicht_first_frame().
     terminalContainer = document.getElementById('terminal_container');
+
+    // Nothing is ever drawn on a server-only run, so the canvas would only sit
+    // there black. The terminal takes its place.
+    if (terminalMode) {
+        canvasContainer.style.display = 'none';
+        terminalContainer.style.display = 'block';
+    }
 
     setupResizeHandlers();
     setupEscapeHandlers();
@@ -982,20 +327,11 @@ function activateBody() {
     settingsPanel = document.getElementById('settings_panel');
     settingsButton = document.getElementById('settings_button');
     settingsMenu = document.getElementById('settings_menu');
-    consoleButton = document.getElementById('console_button');
-    settingsTabButtons = {};
-    settingsPages = {};
-    for (const tab of SETTINGS_TABS) {
-        settingsTabButtons[tab] = document.getElementById(`settings_tab_${tab}`);
-        settingsPages[tab] = document.getElementById(`settings_page_${tab}`);
-    }
-    settingsOpen = document.getElementById('settings_open');
-    settingsOpenInfo = document.getElementById('settings_open_info');
-    settingsOpenWhereEl = document.getElementById('settings_open_where');
-    settingsOpenCopy = document.getElementById('settings_open_copy');
-    settingsUnblock = document.getElementById('settings_unblock');
-    settingsWorlds = document.getElementById('settings_worlds');
-    settingsOpenStatus = document.getElementById('settings_open_status');
+    settingsExit = document.getElementById('settings_exit');
+    settingsConsoleToggle = document.getElementById('settings_console_toggle');
+    settingsAddress = document.getElementById('settings_address');
+    settingsAddressCopy = document.getElementById('settings_address_copy');
+    settingsInviteCopy = document.getElementById('settings_invite_copy');
     setupSettingsMenu();
 
     progressBar = document.getElementById('progressbar');
@@ -1024,14 +360,13 @@ function updateProgressBar(doneBytes, neededBytes) {
 // Singleton
 var mtLauncher = null;
 
-// Set once main() has returned. The module's runtime is shut down after that,
-// so nothing calls into it any more. See emloop_exited().
+// Set once main() has returned. See emloop_exited().
 var mtExited = false;
 
 class LaunchScheduler {
     constructor() {
         this.conditions = new Map();
-        window.requestAnimationFrame(this.invokeCallbacks.bind(this));
+        queueMicrotask(this.invokeCallbacks.bind(this));
     }
 
     isSet(name) {
@@ -1059,7 +394,7 @@ class LaunchScheduler {
         this.conditions.forEach(v => {
             v[1].delete(name);
         });
-        window.requestAnimationFrame(this.invokeCallbacks.bind(this));
+        queueMicrotask(this.invokeCallbacks.bind(this));
     }
 
     // Forget a condition that is never going to be satisfied. Anything waiting
@@ -1069,7 +404,17 @@ class LaunchScheduler {
         this.conditions.forEach(v => {
             v[1].delete(name);
         });
-        window.requestAnimationFrame(this.invokeCallbacks.bind(this));
+        queueMicrotask(this.invokeCallbacks.bind(this));
+    }
+
+    clearCondition(name, newCallback = null, deps = []) {
+        if (!this.isSet(name)) {
+            throw new Error('clearCondition called on unset condition');
+        }
+        const arr = this.conditions.get(name);
+        arr[0] = false;
+        arr[1] = new Set(deps);
+        arr[2] = newCallback;
     }
 
     invokeCallbacks() {
@@ -1094,181 +439,83 @@ function loadWasm() {
     mtModuleScript.src = RELEASE_DIR + "/luanti.js";
     mtModuleScript.async = true;
     mtModuleScript.onerror = () => {
-        const message = `Could not load ${mtModuleScript.src}`;
-        consolePrint(message);
-        if (mtLauncher.onerror) {
-            mtLauncher.onerror(message);
-        }
-        startFailed(false);
+        const err = `Could not load ${mtModuleScript.src}`;
+        if (mtLauncher.onerror) mtLauncher.onerror(err);
+        else console.error(err);
     };
     document.head.appendChild(mtModuleScript);
 }
 
 function callMain() {
-    mtLauncher.prepareMain();
-    fixGeometry(true);
     const fullargs = [ './luanti', ...mtLauncher.args.toArray() ];
     const [argc, argv] = makeArgv(fullargs);
     emloop_invoke_main(argc, argv);
     mtScheduler.setCondition("main_called");
-    // Dedicated server never draws a frame, so main() is when it is considered started.
-    if (terminalMode) {
-        startSucceeded();
-    }
 }
 
 var emloop_init_fs;
 var emloop_install_pack;
+var emloop_remove_pack;
+var emloop_disk_usage;
+var emloop_delete_world;
+var emloop_zip_world;
+var emloop_install_zip;
 var emloop_set_conf;
 var emloop_invoke_main;
 var emloop_request_exit;
 var emloop_terminal_input;
-var emloop_list_worlds;
-var emloop_zip_world;
-var emloop_disk_usage;
-var emloop_upload_world_check;
-var emloop_upload_world_install;
-var emloop_upload_world_discard;
-var emloop_list_screenshots;
-var emloop_read_screenshot;
-var emloop_delete_screenshot;
+var emloop_terminal_resize;
 var irrlicht_resize;
 var irrlicht_set_clipboard;
 var irrlicht_paste;
 var emsocket_init;
 var emsocket_set_proxy;
-var emsocket_set_peers;
+var emsocket_get_address;
 var emsocket_get_joincode;
 
 // Called when the wasm module is ready
 function emloop_ready() {
-    emloop_init_fs = Module.cwrap("emloop_init_fs", null, ["number"]);
-    emloop_install_pack = Module.cwrap("emloop_install_pack", null, ["number", "number", "number"]);
-    emloop_set_conf = Module.cwrap("emloop_set_conf", null, ["number", "number"]);
-    emloop_invoke_main = Module.cwrap("emloop_invoke_main", null, ["number", "number"]);
-    emloop_request_exit = Module.cwrap("emloop_request_exit", null, []);
-    emloop_terminal_input = Module.cwrap("emloop_terminal_input", null, ["number", "number"]);
-    emloop_list_worlds = Module.cwrap("emloop_list_worlds", null, []);
-    emloop_zip_world = Module.cwrap("emloop_zip_world", null, ["number", "string"]);
-    emloop_disk_usage = Module.cwrap("emloop_disk_usage", null, ["number"]);
-    emloop_upload_world_check = Module.cwrap("emloop_upload_world_check", null, ["number", "number", "number"]);
-    emloop_upload_world_install = Module.cwrap("emloop_upload_world_install", null, ["number", "number"]);
-    emloop_upload_world_discard = Module.cwrap("emloop_upload_world_discard", null, ["number"]);
-    emloop_list_screenshots = Module.cwrap("emloop_list_screenshots", null, []);
-    emloop_read_screenshot = Module.cwrap("emloop_read_screenshot", null, ["number", "string"]);
-    emloop_delete_screenshot = Module.cwrap("emloop_delete_screenshot", null, ["number", "string"]);
-    irrlicht_resize = Module.cwrap("irrlicht_resize", null, ["number", "number"]);
-    irrlicht_set_clipboard = Module.cwrap("irrlicht_set_clipboard", null, ["number"]);
-    irrlicht_paste = Module.cwrap("irrlicht_paste", null, []);
-    emsocket_init = Module.cwrap("emsocket_init", null, []);
-    emsocket_set_proxy = Module.cwrap("emsocket_set_proxy", null, ["number", "number"]);
-    emsocket_set_peers = Module.cwrap("emsocket_set_peers", null, ["number"]);
-    emsocket_get_joincode = Module.cwrap("emsocket_get_joincode", "number", ["number", "number"]);
+    emloop_init_fs = cwrap("emloop_init_fs", null, ["number"]);
+    emloop_install_pack = cwrap("emloop_install_pack", null, ["number", "number", "number", "number"]);
+    emloop_remove_pack = cwrap("emloop_remove_pack", null, ["number"]);
+    emloop_disk_usage = cwrap("emloop_disk_usage", null, ["number", "number"]);
+    emloop_delete_world = cwrap("emloop_delete_world", null, ["number"]);
+    emloop_zip_world = cwrap("emloop_zip_world", null, ["number"]);
+    emloop_install_zip = cwrap("emloop_install_zip", null,
+                               ["number", "number", "number", "number", "number", "number"]);
+    emloop_set_conf = cwrap("emloop_set_conf", null, ["number", "number"]);
+    emloop_invoke_main = cwrap("emloop_invoke_main", null, ["number", "number"]);
+    emloop_request_exit = cwrap("emloop_request_exit", null, []);
+    emloop_terminal_input = cwrap("emloop_terminal_input", null, ["number", "number"]);
+    emloop_terminal_resize = cwrap("emloop_terminal_resize", null, ["number", "number"]);
+    irrlicht_resize = cwrap("irrlicht_resize", null, ["number", "number"]);
+    irrlicht_set_clipboard = cwrap("irrlicht_set_clipboard", null, ["number"]);
+    irrlicht_paste = cwrap("irrlicht_paste", null, []);
+    emsocket_init = cwrap("emsocket_init", null, []);
+    emsocket_set_proxy = cwrap("emsocket_set_proxy", null, ["number"]);
+    emsocket_get_address = cwrap("emsocket_get_address", "number", ["number", "number"]);
+    emsocket_get_joincode = cwrap("emsocket_get_joincode", "number", ["number", "number"]);
     mtScheduler.setCondition("wasmReady");
 }
 
 // Ask the wasm module to mount /luanti. It answers with emloop_fs_ready().
-// Storage modes, as emloop_init_fs() numbers them.
-const STORAGE_MODES = { memory: 0, opfs: 1, volume: 2 };
-
 function initFs() {
-    const mode = STORAGE_MODES[mtLauncher.storageMode];
-    if (mode == 2) {
-        // The volume's device worker owns the OPFS file and serves block I/O
-        // to every thread through shared memory. See volume_backend.cpp.
-        const addr = Module._volume_req_addr();
-        const w = new NativeWorker(RELEASE_DIR + '/volworker.js');
-        // If the script cannot be loaded or run (a 404, a missing COEP header
-        // on it, a CSP block), the worker never reports in and the module
-        // would wait for it forever. Report the failure on its behalf.
-        w.addEventListener('error', (event) => {
-            event.preventDefault();
-            volumeWorkerFailed(addr,
-                `${RELEASE_DIR}/volworker.js failed to load or run` +
-                (event.message ? ` (${event.message})` : '') +
-                '. Check that it exists and is served with the same ' +
-                'Cross-Origin-Embedder-Policy header as the page.');
-        });
-        // Asked once the volume turns out to be held by someone else: how
-        // long to keep trying. See storageRetryMs().
-        w.addEventListener('message', (event) => {
-            if (event.data && event.data.cmd == 'busy') {
-                w.postMessage({ cmd: 'retry', ms: storageRetryMs() });
-            }
-        });
-        w.postMessage({ buffer: HEAPU8.buffer, addr: addr });
-        mtLauncher.volumeWorker = w;
-    }
-    emloop_init_fs(mode);
+    emloop_init_fs(mtLauncher.storageAvailable ? 1 : 0);
 }
 
-// Fails the volume's device worker from the page: writes `message` into the
-// request slot and marks the worker as failed, as volworker.js itself would.
-// Does nothing once the worker has reported in, either way.
-// Mirrors struct DevReq in volume_backend.cpp.
-function volumeWorkerFailed(addr, message) {
-    const READY = 8, ERROR_BYTES = 40, ERROR_LEN = 256;
-    const i32 = new Int32Array(HEAPU8.buffer, addr, 10);
-    if (Atomics.load(i32, READY) != 0) {
-        return;
-    }
-    const bytes = new TextEncoder().encode(message).subarray(0, ERROR_LEN - 1);
-    const dst = new Uint8Array(HEAPU8.buffer, addr + ERROR_BYTES, ERROR_LEN);
-    dst.fill(0);
-    dst.set(bytes);
-    if (Atomics.compareExchange(i32, READY, 0, -1) == 0) {
-        Atomics.notify(i32, READY);
-    }
-}
+// Resolves to true once the wasm module reports that /luanti is backed by OPFS.
+var mtFsActiveResolve;
+const mtFsActive = new Promise((resolve) => { mtFsActiveResolve = resolve; });
 
 // Called by the wasm module once /luanti has a backend. `active` is 1 if that
-// backend is persistent, meaning the tree survives a page reload.
+// backend is OPFS, meaning the tree survives a page reload.
 function emloop_fs_ready(active) {
     mtLauncher.storageActive = (active != 0);
-    worldsFsReady = true;
-    syncExitState();
     consolePrint(mtLauncher.storageActive
-        ? `Persistent storage (${mtLauncher.storageMode}) is enabled`
-        : "Storage is in memory; worlds will be lost when this page closes");
+        ? "Persistent storage (OPFS) is enabled"
+        : "Persistent storage is not available; worlds will be lost when this page closes");
+    mtFsActiveResolve(mtLauncher.storageActive);
     mtScheduler.setCondition("fsReady");
-}
-
-// Called by the wasm module instead of emloop_fs_ready() if the storage that
-// was asked for could not be set up. Nothing more happens after this.
-function emloop_fs_failed(message) {
-    mtLauncher.failStorage(`Could not set up ${mtLauncher.storageMode} storage: ${message}`,
-                           message.includes(VOLUME_BUSY_REASON));
-}
-
-// What volworker.js gives as the reason it could not open the volume when
-// another window has it open. Must match the text there.
-const VOLUME_BUSY_REASON = 'it is in use by another window or tab';
-
-// Called by the wasm module when reading or writing the volume failed while
-// running. The volume no longer matches what the module holds in memory, so
-// the module is stopped on the spot: whatever it would write next could only
-// make things worse, and reloading rolls the volume back to its last commit.
-// The page's console is hidden by then, so this has to interrupt the player.
-function emloop_storage_error(message) {
-    // Every pthread, at once. The thread that hit the error is already parked
-    // and nothing is committed any more; this stops the rest of the game too.
-    if (typeof PThread !== 'undefined' && PThread.terminateAllThreads) {
-        PThread.terminateAllThreads();
-    }
-    if (mtLauncher) {
-        mtLauncher.closeVolume();
-    }
-    // Nothing is left running, so leaving the page needs no confirmation.
-    mtExited = true;
-    syncExitState();
-    consolePrint(message);
-    startFailed(false);
-    if (factoryResetting) {
-        // Shut down all the same, and everything is about to go anyway.
-        setTimeout(factoryResetWipe, 0);
-        return;
-    }
-    alert(message);
 }
 
 // Called by the wasm module while a pack is being unpacked.
@@ -1280,36 +527,116 @@ function emloop_pack_progress(name, fraction) {
 
 // Called by the wasm module once a pack has finished unpacking.
 function emloop_pack_installed(name) {
-    if (mtLauncher && mtLauncher.onprogress) {
+    if (!mtLauncher) {
+        return;
+    }
+    if (mtLauncher.onprogress) {
         mtLauncher.onprogress(`install:${name}`, 1.0);
+    }
+    mtLauncher.notePackInstalled(name);
+}
+
+// Called by the wasm module while a pack is being deleted.
+function emloop_pack_remove_progress(name, fraction) {
+    if (mtLauncher && mtLauncher.onprogress) {
+        mtLauncher.onprogress(`remove:${name}`, fraction);
     }
 }
 
-// Called when main() has returned.
-//
-// Once this returns, emscripten shuts the runtime down: every pthread is
-// terminated, the emsocket I/O thread and the volume's committer among them.
-// From then on nothing may call into the module. A call that waits on one of
-// those threads would wait forever, and with it the page. See mtExited.
-function emloop_exited(status) {
-    // The last chance to commit the volume, while its threads are still there.
-    if (mtLauncher) {
-        mtLauncher.releaseStorageLock();
+// Called by the wasm module once a pack has been deleted, or once it turned
+// out there was nothing to delete.
+function emloop_pack_removed(name, ok) {
+    if (!mtLauncher) {
+        return;
     }
+    if (ok && mtLauncher.onprogress) {
+        mtLauncher.onprogress(`remove:${name}`, 1.0);
+    }
+    mtLauncher.notePackRemoved(name, ok != 0);
+}
+
+// Called by the wasm module with how much space something takes up, in bytes.
+// A negative count means there was nothing to measure.
+function emloop_usage_result(kind, name, bytes) {
+    if (mtLauncher) {
+        mtLauncher.noteUsage(kind, name, (bytes >= 0) ? bytes : null);
+    }
+}
+
+// Called by the wasm module while a world is being deleted.
+function emloop_world_delete_progress(dir, fraction) {
+    if (mtLauncher && mtLauncher.onprogress) {
+        mtLauncher.onprogress(`delete:${dir}`, fraction);
+    }
+}
+
+// Called by the wasm module once a world has been deleted, or once it turned
+// out there was nothing to delete.
+function emloop_world_deleted(dir, ok) {
+    if (!mtLauncher) {
+        return;
+    }
+    if (ok && mtLauncher.onprogress) {
+        mtLauncher.onprogress(`delete:${dir}`, 1.0);
+    }
+    mtLauncher.noteWorldDeleted(dir, ok != 0);
+}
+
+// Called by the wasm module while a world is being packed into a zip.
+function emloop_zip_progress(dir, fraction) {
+    if (mtLauncher && mtLauncher.onprogress) {
+        mtLauncher.onprogress(`zip:${dir}`, fraction);
+    }
+}
+
+// Called by the wasm module while a world or game is being installed from a
+// zip. `phase` is 'delete' while what was installed under the same name is
+// being cleared out, and 'install' while the archive is being unpacked.
+function emloop_zip_install_progress(kind, name, phase, fraction) {
+    if (mtLauncher && mtLauncher.onprogress) {
+        mtLauncher.onprogress(
+            `${(phase == 'delete') ? 'wipe' : 'unzip'}:${name}`, fraction);
+    }
+}
+
+// Called by the wasm module once a world or game from a zip is installed, or
+// once it turned out it could not be.
+function emloop_zip_installed(kind, name, ok) {
+    if (!mtLauncher) {
+        return;
+    }
+    if (ok && mtLauncher.onprogress) {
+        mtLauncher.onprogress(`unzip:${name}`, 1.0);
+    }
+    mtLauncher.noteZipInstalled(kind, name, ok != 0);
+}
+
+// Called when main() has returned.
+function emloop_exited(status) {
     mtExited = true;
     syncExitState();
-    showTerminal();
-    if (factoryResetting) {
-        // After this returns, once the module's threads have gone and let go
-        // of what they had open.
-        setTimeout(factoryResetWipe, 0);
-    } else if (restartAfterExit) {
-        // The volume was committed above. After this returns, so that the
-        // runtime shuts down as usual first.
-        setTimeout(() => window.location.reload(), 0);
-    } else if (mtLauncher && mtLauncher.onexit) {
-        mtLauncher.onexit(status);
+    if (mtLauncher) {
+        mtLauncher.releaseStorageLock();
+        if (mtLauncher.onexit) {
+            mtLauncher.onexit(status);
+        }
     }
+}
+
+// Called by the wasm module once a world has been zipped. Null means error.
+function emloop_world_zipped(dir, ptr, size) {
+    if (!mtLauncher) {
+        return;
+    }
+    let blob = null;
+    if (ptr) {
+        // The memory belongs to the caller, so make a copy.
+        blob = new Blob([HEAPU8.slice(ptr, ptr + size)], {type: 'application/zip'});
+        if (mtLauncher.onprogress) {
+            mtLauncher.onprogress(`zip:${dir}`, 1.0);
+        }
+    }
+    mtLauncher.noteWorldZipped(dir, blob);
 }
 
 function makeArgv(args) {
@@ -1368,15 +695,10 @@ function consoleToggle() {
 ///////////////////////////////////////////////////////////////
 // Terminal
 //
-// The page opens on a full-window terminal, which shows everything printed
-// while the module loads, unpacks its packs and starts up. The game's first
-// frame (irrlicht_first_frame) uncovers the canvas. If that never comes,
-// because something failed on the way, the terminal stays up and the reason
-// is on it.
-//
 // Hosting with --server never opens a game window: SDL is not initialized,
 // nothing is ever drawn, and the canvas would only sit there black. Such a run
-// is its console and nothing else, so the terminal stays for the whole run.
+// is its console and nothing else, so the page gives the whole screen to a
+// terminal instead.
 //
 // The terminal is a byte stream in both directions, and it is the module's
 // stdin, stdout and stderr. What is typed goes to the module exactly as
@@ -1392,10 +714,6 @@ function consoleToggle() {
 
 // Set by launch() for a run with no game window.
 var terminalMode = false;
-
-// Whether the terminal is what the page is showing. True from the start, and
-// false once the game has drawn its first frame (never, in terminal mode).
-var terminalActive = true;
 
 // The xterm.js Terminal, once its script has loaded and it has been opened.
 var xTerminal = null;
@@ -1421,6 +739,8 @@ function loadScript(src) {
     });
 }
 
+// xterm.js is a large download and an ordinary game never shows a terminal, so
+// it is only fetched for a run that is going to use one.
 function loadXterm() {
     const css = document.createElement('link');
     css.rel = 'stylesheet';
@@ -1454,6 +774,14 @@ async function startTerminal() {
     // Raw, the way a tty delivers input.
     xTerminal.onData(sendTerminalInput);
 
+    // The module is told the size for the same reason a program is sent
+    // SIGWINCH: it is what decides how to lay the screen out.
+    xTerminal.onResize(({cols, rows}) => {
+        if (emloop_terminal_resize) {
+            emloop_terminal_resize(cols, rows);
+        }
+    });
+
     // Sized before anything is written, so that what is written wraps to the
     // width it is going to be read at.
     fitTerminal();
@@ -1465,9 +793,7 @@ async function startTerminal() {
     }
     terminalBacklog = [];
 
-    if (terminalActive) {
-        xTerminal.focus();
-    }
+    xTerminal.focus();
 }
 
 // Put `data` on the screen exactly as given: a string from the page, or a
@@ -1500,90 +826,16 @@ function emloop_terminal_output(ptr, len) {
 // One line the page printed itself, rather than the module. It shares the
 // screen with what the module has written, so it takes a line of its own rather
 // than landing in the middle of a prompt.
-//
-// The terminal gets every line, even while the canvas covers it, so that it
-// holds the whole log when the page goes back to it (see showTerminal()).
 function terminalPrintLine(text) {
+    if (!terminalMode) {
+        return;
+    }
     terminalWrite((terminalAtLineStart ? '' : '\n') + text + '\n');
-}
-
-// Called by the wasm module (CIrrDeviceSDL::SwapWindow) once the game has
-// drawn its first frame. Uncovers the canvas.
-function irrlicht_first_frame() {
-    if (terminalMode || !terminalActive) {
-        return;
-    }
-    terminalActive = false;
-    terminalContainer.style.display = 'none';
-    startSucceeded();
-    // The console dock is how the log is read from here on.
-    consoleButton.style.display = '';
-    syncConsoleState();
-    fixGeometry(true);
-    coachMarkShow();
-}
-
-// A note under the gear, for a player who has never been told it is there.
-// Shown when the game first appears, until it is acknowledged: by its button,
-// or by opening the menu it points to. After that, never again in this
-// browser.
-const COACH_MARK_DONE_KEY = 'luanti_coach_mark_done';
-
-function coachMarkDone() {
-    try {
-        return localStorage.getItem(COACH_MARK_DONE_KEY) == '1';
-    } catch (err) {
-        return false;
-    }
-}
-
-function coachMarkShow() {
-    if (coachMarkDone()) {
-        return;
-    }
-    document.getElementById('coach_mark').style.display = '';
-}
-
-function coachMarkDismiss() {
-    const mark = document.getElementById('coach_mark');
-    if (!mark || mark.style.display == 'none') {
-        return;
-    }
-    mark.style.display = 'none';
-    try {
-        localStorage.setItem(COACH_MARK_DONE_KEY, '1');
-    } catch (err) {
-        // Without localStorage, it comes back on the next visit.
-    }
-}
-
-// Puts the full-window terminal back over the canvas. Called once main() has
-// returned, when the canvas holds nothing but the last frame.
-function showTerminal() {
-    if (terminalActive) {
-        return;
-    }
-    terminalActive = true;
-    if (document.pointerLockElement) {
-        document.exitPointerLock();
-    }
-    // The terminal shows the same log as the dock, over the whole window.
-    if (consoleShown()) {
-        consoleDock.style.display = 'none';
-    }
-    consoleButton.style.display = 'none';
-    settingsHide();
-    syncConsoleState();
-    terminalContainer.style.display = '';
-    fitTerminal();
-    if (xTerminal) {
-        xTerminal.focus();
-    }
 }
 
 // Hand what was typed to the module as raw bytes.
 function sendTerminalInput(data) {
-    if (!emloop_terminal_input || !data || mtExited) {
+    if (!emloop_terminal_input || !data) {
         return;
     }
     // Not stringToNewUTF8: a terminal can produce a NUL byte (Ctrl+Space), and
@@ -1598,7 +850,7 @@ function sendTerminalInput(data) {
 // The terminal fills what is left of the window below the header, which is the
 // area the canvas would have had.
 function fitTerminal() {
-    if (!xTerminal || !terminalActive) {
+    if (!xTerminal) {
         return;
     }
     const headerHeight = document.getElementById('header').offsetHeight;
@@ -1608,1131 +860,35 @@ function fitTerminal() {
     xTerminalFit.fit();
 }
 
-// The console button and the gear sit side by side in the top right corner.
-// The gear opens the settings menu, which has a row of tabs along the top:
-// opening this game to other players, downloading a world, and quitting.
+// The settings menu hangs off the gear button in the top right corner.
+// It holds the console toggle and the address other players use to reach
+// this instance.
 
 function syncConsoleState() {
     const shown = consoleShown();
-    if (consoleButton) {
-        consoleButton.setAttribute('aria-pressed', shown ? 'true' : 'false');
-        consoleButton.title = shown ? 'Hide console' : 'Show console';
-        consoleButton.classList.toggle('over_console', shown || terminalActive);
+    if (settingsConsoleToggle) {
+        settingsConsoleToggle.innerText = shown ? 'Hide Console' : 'Show Console';
     }
     if (settingsButton) {
-        settingsButton.classList.toggle('over_console', shown || terminalActive);
+        settingsButton.classList.toggle('over_console', shown || terminalMode);
     }
 }
 
-const SETTINGS_TABS = ['open', 'download', 'upload', 'disk', 'about', 'exit'];
-
-// The tabs that only ask a question, and so are never come back to when the
-// menu is reopened.
-const SETTINGS_CONFIRM_TABS = ['exit'];
-
-// The tab the menu shows. It comes back to the same one when reopened, except
-// that the quit question is never left waiting.
-var settingsTab = 'open';
-
-// What NO on a question goes back to.
-var settingsTabBeforeConfirm = 'open';
-
-// How far DELETE ALL DATA has got: 0 not pressed, 1 asked once, 2 asked twice.
-// Back to 0 whenever the disk tab is left or the menu is closed.
-var factoryResetStage = 0;
-
-function exitAvailable() {
-    return !!emloop_request_exit && !mtExited;
-}
-
-function tabAvailable(tab) {
-    switch (tab) {
-        case 'download': return worldsAvailable();
-        case 'upload': return worldsAvailable();
-        case 'exit': return exitAvailable();
-        default: return true;
-    }
-}
-
-// Shows the page of the tab picked, falling back on the first tab when that
-// one can no longer be used (say, once the module has exited).
-function syncTabs() {
-    if (!settingsTabButtons) {
-        return;
-    }
-    if (!tabAvailable(settingsTab)) {
-        settingsTab = 'open';
-    }
-    for (const tab of SETTINGS_TABS) {
-        const selected = (tab == settingsTab);
-        settingsTabButtons[tab].disabled = !tabAvailable(tab);
-        settingsTabButtons[tab].setAttribute('aria-selected', selected ? 'true' : 'false');
-        settingsPages[tab].style.display = selected ? 'block' : 'none';
-    }
-    syncFactoryReset();
-    syncUpload();
-    renderWorlds();
-    renderScreenshots();
-}
-
-function settingsSelectTab(tab) {
-    if (!tabAvailable(tab)) {
-        return;
-    }
-    if (SETTINGS_CONFIRM_TABS.includes(tab) &&
-            !SETTINGS_CONFIRM_TABS.includes(settingsTab)) {
-        settingsTabBeforeConfirm = settingsTab;
-    }
-    settingsTab = tab;
-    if (tab == 'download') {
-        listWorlds();
-    }
-    if (tab == 'disk') {
-        diskUsageRefresh();
-    }
-    syncTabs();
-}
-
-// Called when the module loads and when it exits, which is when the download
-// and quit tabs come and go.
+// Disabled before the module loads and after it has exited.
 function syncExitState() {
-    syncDownloadState();
-}
-
-// NO, to any question.
-function settingsConfirmCancel() {
-    settingsSelectTab(settingsTabBeforeConfirm);
+    if (settingsExit) {
+        settingsExit.disabled = (!emloop_request_exit || mtExited);
+    }
 }
 
 // Shut the run down the way Ctrl-C would. main() returns once the game notices,
 // which arrives back here as emloop_exited().
 function exitLuanti() {
-    if (!exitAvailable()) {
-        syncTabs();
+    if (!emloop_request_exit || mtExited) {
         return;
     }
     settingsHide();
     emloop_request_exit();
-}
-
-// Factory reset (DELETE ALL DATA, on the disk tab) deletes everything this
-// site keeps in OPFS: the volume (luanti.vol and its journal) in 'volume'
-// mode, the /luanti tree in 'opfs' mode, and anything else there. It asks
-// twice, shuts Luanti down, and once
-// main() has returned and the module's threads are gone, empties OPFS from
-// here. Nothing is left for the game to run on, so the page ends there.
-
-// Set once the reset has been confirmed. From then on, exiting leads to the
-// wipe instead of the usual "Luanti has exited".
-var factoryResetting = false;
-
-// Only the persistent modes have anything to reset. Not while storage is
-// still being set up (the module could be opening the very files to be
-// deleted), and still possible once Luanti has exited.
-function factoryResetAvailable() {
-    if (!mtLauncher || factoryResetting) {
-        return false;
-    }
-    const mode = mtLauncher.storageMode;
-    if (mode != 'opfs' && mode != 'volume') {
-        return false;
-    }
-    return mtExited || (worldsFsReady && exitAvailable());
-}
-
-// Shows the questions as far as they have got.
-function syncFactoryReset() {
-    const button = document.getElementById('settings_reset_button');
-    if (!button) {
-        return;
-    }
-    if (settingsTab != 'disk' || !factoryResetAvailable()) {
-        factoryResetStage = 0;
-    }
-    button.disabled = !factoryResetAvailable() || factoryResetStage > 0;
-    document.getElementById('settings_reset_ask').style.display =
-        factoryResetStage >= 1 ? 'block' : 'none';
-    document.getElementById('settings_reset_yes').disabled = (factoryResetStage >= 2);
-    document.getElementById('settings_reset_again').style.display =
-        factoryResetStage >= 2 ? 'block' : 'none';
-}
-
-// DELETE ALL DATA: ask.
-function factoryResetStart() {
-    factoryResetStage = 1;
-    syncFactoryReset();
-}
-
-// The first YES: ask again.
-function factoryResetAsk() {
-    if (factoryResetStage == 1) {
-        factoryResetStage = 2;
-    }
-    syncFactoryReset();
-}
-
-// NO, to either question.
-function factoryResetCancel() {
-    factoryResetStage = 0;
-    syncFactoryReset();
-}
-
-// The second YES.
-function factoryReset() {
-    if (!factoryResetAvailable() || factoryResetStage != 2) {
-        syncFactoryReset();
-        return;
-    }
-    factoryResetting = true;
-    factoryResetStage = 0;
-    settingsHide();
-    syncTabs();
-    if (mtExited) {
-        factoryResetWipe();
-        return;
-    }
-    consolePrint('Factory reset: shutting Luanti down...');
-    // Continues in emloop_exited().
-    emloop_request_exit();
-}
-
-// How long to keep retrying while a file is still held open. Ending a worker
-// lets go of its handles, but not straight away.
-const FACTORY_RESET_RETRY_MS = 10000;
-
-async function factoryResetWipe() {
-    // Nothing holding a file open may be left: the volume's device worker in
-    // 'volume' mode, the window lock in 'opfs' mode.
-    mtLauncher.closeVolume();
-    mtLauncher.releaseStorageLock();
-    document.getElementById('luanti_restart_panel')?.remove();
-    settingsPanel.style.display = 'none';
-    consolePrint('Factory reset: deleting all data...');
-    try {
-        await wipeOpfs();
-    } catch (err) {
-        consolePrint(`Factory reset failed: ${err.message}`);
-        showExitPanel('Factory reset failed',
-            `${err.message}. Close any other tabs running Luanti, then ` +
-            'reload this page and try again.', false);
-        return;
-    }
-    consolePrint('Factory reset: done. Luanti has been uninstalled.');
-    showExitPanel('Luanti has been uninstalled', '', false);
-}
-
-// Deletes every entry at the top of OPFS, and everything under it.
-async function wipeOpfs() {
-    const root = await navigator.storage.getDirectory();
-    const deadline = performance.now() + FACTORY_RESET_RETRY_MS;
-    const names = [];
-    for await (const name of root.keys()) {
-        names.push(name);
-    }
-    for (const name of names) {
-        for (;;) {
-            try {
-                await root.removeEntry(name, { recursive: true });
-                break;
-            } catch (err) {
-                if (err.name == 'NotFoundError') {
-                    break;
-                }
-                const held = (err.name == 'NoModificationAllowedError' ||
-                              err.name == 'InvalidModificationError' ||
-                              err.name == 'InvalidStateError');
-                if (!held || performance.now() > deadline) {
-                    throw new Error(`Could not delete ${name}: ${err.message}`);
-                }
-                await new Promise((resolve) => setTimeout(resolve, 250));
-            }
-        }
-    }
-}
-
-// The upload tab takes a world as a .zip, dropped on it or picked with the
-// file chooser, and unpacks it into the worlds folder. The module does the
-// work (see the worlds section of mainloop.cpp): first it checks that the zip
-// holds one world folder and nothing else, then, once the player has agreed
-// to replace a world of the same name if there is one, it unpacks it.
-
-// Where an upload has got to:
-//   idle        nothing going on
-//   reading     the file is being read into memory
-//   checking    the module is looking inside the zip
-//   ask1, ask2  a world of the same name exists: the first question, the second
-//   installing  the module is unpacking the zip
-//   done, error how it went, until the next upload or the menu is closed
-var upload = { phase: 'idle', id: 0, name: '', message: '' };
-var uploadNextId = 1;
-
-// Set once a world has been uploaded. Luanti only looks for worlds when it
-// starts, so the upload tab offers a restart from then on.
-var restartNeeded = false;
-
-// Set by "Restart now": once Luanti has exited, the page reloads.
-var restartAfterExit = false;
-
-// Shuts Luanti down the way the quit tab does, without asking, and reloads the
-// page once it has exited (see emloop_exited()).
-function restartLuanti() {
-    if (mtExited) {
-        window.location.reload();
-        return;
-    }
-    if (!exitAvailable() || restartAfterExit) {
-        return;
-    }
-    restartAfterExit = true;
-    settingsHide();
-    consolePrint('Restarting Luanti...');
-    emloop_request_exit();
-}
-
-function uploadBusy() {
-    return ['reading', 'checking', 'installing'].includes(upload.phase);
-}
-
-function uploadAsking() {
-    return upload.phase == 'ask1' || upload.phase == 'ask2';
-}
-
-function setUpload(phase, message = '') {
-    upload.phase = phase;
-    upload.message = message;
-    syncUpload();
-}
-
-function syncUpload() {
-    const drop = document.getElementById('settings_upload_drop');
-    if (!drop) {
-        return;
-    }
-    // Nothing more comes back from a module that has gone, and a question
-    // is not left waiting on a tab that is no longer showing.
-    if (upload.phase != 'idle' && !worldsAvailable()) {
-        upload = { phase: 'idle', id: 0, name: '', message: '' };
-    }
-    if (uploadAsking() && settingsTab != 'upload') {
-        uploadWorldForget();
-        return;
-    }
-    const blocked = uploadBusy() || uploadAsking();
-    drop.classList.toggle('disabled', blocked);
-    drop.setAttribute('aria-disabled', blocked ? 'true' : 'false');
-    const status = document.getElementById('settings_upload_status');
-    status.innerText = upload.message;
-    status.style.display = upload.message ? 'block' : 'none';
-    status.className = (upload.phase == 'error' || upload.phase == 'done') ? upload.phase : '';
-    document.getElementById('settings_upload_ask_text').innerText =
-        `World ${upload.name} already exists. Do you want to replace it?`;
-    document.getElementById('settings_upload_ask').style.display =
-        uploadAsking() ? 'block' : 'none';
-    document.getElementById('settings_upload_restart').style.display =
-        (restartNeeded && !uploadBusy() && !uploadAsking()) ? 'block' : 'none';
-    document.getElementById('settings_upload_ask_yes').disabled = (upload.phase == 'ask2');
-    document.getElementById('settings_upload_again').style.display =
-        upload.phase == 'ask2' ? 'block' : 'none';
-}
-
-// Drops a checked zip the module is holding, and any upload result shown.
-// An upload under way is left to finish.
-function uploadWorldForget() {
-    if (uploadBusy()) {
-        return;
-    }
-    if (uploadAsking() && worldsAvailable()) {
-        emloop_upload_world_discard(upload.id);
-    }
-    upload = { phase: 'idle', id: 0, name: '', message: '' };
-    syncUpload();
-}
-
-function setupUploadDrop() {
-    const drop = document.getElementById('settings_upload_drop');
-    const input = document.getElementById('settings_upload_input');
-    const blocked = () => drop.classList.contains('disabled');
-    const choose = () => {
-        if (!blocked()) {
-            input.value = '';
-            input.click();
-        }
-    };
-    drop.addEventListener('click', choose);
-    drop.addEventListener('keydown', (e) => {
-        if (e.key == 'Enter' || e.key == ' ') {
-            e.preventDefault();
-            choose();
-        }
-    });
-    input.addEventListener('change', () => {
-        if (input.files.length) {
-            uploadWorldFile(input.files[0]);
-        }
-    });
-    let depth = 0;
-    drop.addEventListener('dragenter', (e) => {
-        e.preventDefault();
-        depth++;
-        drop.classList.toggle('over', !blocked());
-    });
-    drop.addEventListener('dragleave', () => {
-        if (--depth <= 0) {
-            depth = 0;
-            drop.classList.remove('over');
-        }
-    });
-    drop.addEventListener('dragover', (e) => {
-        e.preventDefault();
-        e.dataTransfer.dropEffect = blocked() ? 'none' : 'copy';
-    });
-    drop.addEventListener('drop', (e) => {
-        e.preventDefault();
-        depth = 0;
-        drop.classList.remove('over');
-        if (blocked()) {
-            return;
-        }
-        const files = e.dataTransfer.files;
-        if (files.length != 1) {
-            setUpload('error', 'Drop one .zip file at a time.');
-            return;
-        }
-        uploadWorldFile(files[0]);
-    });
-    // A file dropped anywhere else would have the browser open it in place
-    // of the page, and the game would go with it.
-    for (const type of ['dragover', 'drop']) {
-        window.addEventListener(type, (e) => {
-            if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) {
-                e.preventDefault();
-            }
-        });
-    }
-}
-
-function uploadWorldFile(file) {
-    if (uploadBusy() || !worldsAvailable()) {
-        return;
-    }
-    uploadWorldForget();
-    if (!/\.zip$/i.test(file.name)) {
-        setUpload('error', `${file.name} is not a .zip file.`);
-        return;
-    }
-    const id = uploadNextId++;
-    upload = { phase: 'reading', id, name: '', message: '' };
-    setUpload('reading', `Reading ${file.name}...`);
-    file.arrayBuffer().then((buf) => {
-        if (upload.id != id || !worldsAvailable()) {
-            return;
-        }
-        // Handed over to the module, which frees it.
-        const ptr = _malloc(Math.max(1, buf.byteLength));
-        if (!ptr) {
-            setUpload('error', `${file.name} is too large to upload.`);
-            return;
-        }
-        HEAPU8.set(new Uint8Array(buf), ptr);
-        setUpload('checking', `Checking ${file.name}...`);
-        emloop_upload_world_check(id, ptr, buf.byteLength);
-    }, (err) => {
-        if (upload.id == id) {
-            setUpload('error', `Could not read ${file.name}: ${err.message}`);
-        }
-    });
-}
-
-// Called by the wasm module once it has looked inside the zip: the world's
-// name and whether one of that name exists, or why the zip will not do.
-function emloop_upload_world_checked(id, name, exists, error) {
-    if (upload.id != id || upload.phase != 'checking') {
-        if (!error && worldsAvailable()) {
-            emloop_upload_world_discard(id);
-        }
-        return;
-    }
-    if (error) {
-        setUpload('error', `Could not upload: ${error}.`);
-        return;
-    }
-    upload.name = name;
-    if (exists) {
-        setUpload('ask1');
-    } else {
-        uploadWorldInstall(false);
-    }
-}
-
-// YES or NO, to either question.
-function uploadWorldAnswer(yes) {
-    if (!uploadAsking()) {
-        return;
-    }
-    if (!yes) {
-        uploadWorldForget();
-    } else if (upload.phase == 'ask1') {
-        setUpload('ask2');
-    } else {
-        uploadWorldInstall(true);
-    }
-}
-
-function uploadWorldInstall(replace) {
-    if (!worldsAvailable()) {
-        syncUpload();
-        return;
-    }
-    setUpload('installing', `Installing world ${upload.name}...`);
-    emloop_upload_world_install(upload.id, replace ? 1 : 0);
-}
-
-// Called by the wasm module once the world is in place, or with why not.
-function emloop_upload_world_done(id, error) {
-    if (upload.id != id) {
-        return;
-    }
-    if (error) {
-        consolePrint(`Could not upload world ${upload.name}: ${error}`);
-        setUpload('error', `Could not upload world ${upload.name}: ${error}.`);
-    } else {
-        consolePrint(`Uploaded world ${upload.name}`);
-        restartNeeded = true;
-        setUpload('done', `World ${upload.name} uploaded.`);
-    }
-}
-
-// The disk tab shows how much space the site takes. Three answers come in,
-// each in its own time, and each figure shows "Calculating..." until the
-// answers it depends on are in:
-//
-// - What the browser says the site uses, out of its quota
-//   (navigator.storage.estimate()). This counts more than OPFS, and browsers
-//   round it, so it is shown on its own, over the table.
-//
-// - What OPFS actually holds, by walking it from the top and adding up file
-//   sizes. A file with a sync access handle open on it cannot be read from
-//   here (the volume's files, always, while the module has them open), so
-//   those are left to the module.
-//
-// - From the module, while it runs: what each game and world takes, the whole
-//   of /luanti, and in 'volume' mode the size of the volume's files.
-//
-// The table lists each game and world, then whatever else of Luanti's own
-// storage is left over (settings, the cache, mods, and in 'volume' mode the
-// database's own overhead), then "Unknown" for everything in OPFS outside
-// Luanti's storage: in 'volume' mode anything but the volume's files (an old
-// /luanti among them), in 'opfs' mode anything outside /luanti (an old
-// luanti.vol among them), and in 'memory' mode, all of it.
-
-// The volume's files, at the top of OPFS. See volworker.js.
-const VOLUME_FILES = ['luanti.vol', 'luanti.vol-journal'];
-
-// The folder at the top of OPFS that 'opfs' mode keeps /luanti in.
-const OPFS_LUANTI_DIR = 'luanti';
-
-// Marks an answer not in yet.
-const PENDING = undefined;
-
-// The answers for the disk tab, the last time it was asked. `id` tells a
-// stale answer from the module apart from the latest one.
-var diskUsage = null;
-var diskUsageNextId = 1;
-
-function diskUsageRefresh() {
-    const id = diskUsageNextId++;
-    const usage = { id, estimate: PENDING, walk: PENDING, module: PENDING };
-    diskUsage = usage;
-
-    const settle = (key, value) => {
-        if (diskUsage === usage) {
-            usage[key] = value;
-            renderDiskUsage();
-        }
-    };
-    if (navigator.storage && navigator.storage.estimate) {
-        navigator.storage.estimate().then(
-            (e) => settle('estimate', e),
-            () => settle('estimate', null));
-    } else {
-        usage.estimate = null;
-    }
-    walkOpfs().then(
-        (walk) => settle('walk', walk),
-        (err) => {
-            consolePrint(`Disk usage: could not walk OPFS: ${err.message}`);
-            settle('walk', null);
-        });
-    // Only what is on disk counts, so not the games and worlds of a run that
-    // keeps them in memory.
-    const persistent = mtLauncher && mtLauncher.storageMode != 'memory';
-    if (persistent && worldsAvailable() && emloop_disk_usage) {
-        emloop_disk_usage(id);
-    } else {
-        usage.module = null;
-    }
-    renderDiskUsage();
-}
-
-// Called by the wasm module with the answer to emloop_disk_usage().
-function emloop_disk_usage_done(id, json) {
-    if (!diskUsage || diskUsage.id != id) {
-        return;
-    }
-    try {
-        diskUsage.module = JSON.parse(json);
-    } catch (err) {
-        consolePrint(`Disk usage: bad answer from the module: ${err.message}`);
-        diskUsage.module = null;
-    }
-    renderDiskUsage();
-}
-
-// Adds up OPFS in three parts: the volume's files, the 'opfs' mode folder,
-// and everything else. Each part is { bytes, unread }, where `unread` counts
-// the files whose size could not be had (held open, most likely).
-async function walkOpfs() {
-    const parts = {
-        volume: { bytes: 0, unread: 0 },
-        luanti: { bytes: 0, unread: 0 },
-        other: { bytes: 0, unread: 0 },
-    };
-    const add = async (handle, part) => {
-        if (handle.kind == 'file') {
-            try {
-                part.bytes += (await handle.getFile()).size;
-            } catch (err) {
-                part.unread++;
-            }
-            return;
-        }
-        for await (const child of handle.values()) {
-            await add(child, part);
-        }
-    };
-    const root = await navigator.storage.getDirectory();
-    for await (const handle of root.values()) {
-        let part = parts.other;
-        if (handle.kind == 'file' && VOLUME_FILES.includes(handle.name)) {
-            part = parts.volume;
-        } else if (handle.kind == 'directory' && handle.name == OPFS_LUANTI_DIR) {
-            part = parts.luanti;
-        }
-        await add(handle, part);
-    }
-    return parts;
-}
-
-function formatBytes(n) {
-    const units = ['B', 'KB', 'MB', 'GB', 'TB'];
-    let i = 0;
-    while (n >= 1000 && i < units.length - 1) {
-        n /= 1000;
-        i++;
-    }
-    const shown = (i == 0) ? n : (n < 10 ? n.toFixed(1) : Math.round(n));
-    return `${shown} ${units[i]}`;
-}
-
-// A size for the table: a number of bytes; { bytes, atLeast } when some files
-// could not be counted; PENDING; or null when there is no way to know.
-function sizeText(size) {
-    if (size === PENDING) {
-        return 'Calculating...';
-    }
-    if (size === null) {
-        return 'Unavailable';
-    }
-    if (typeof size == 'object') {
-        return (size.atLeast ? 'at least ' : '') + formatBytes(size.bytes);
-    }
-    return formatBytes(size);
-}
-
-function bytesOf(size) {
-    return (typeof size == 'object') ? size.bytes : size;
-}
-
-// Adds sizes, any of which may be PENDING or null.
-function addSizes(...sizes) {
-    if (sizes.some((s) => s === PENDING)) {
-        return PENDING;
-    }
-    if (sizes.some((s) => s === null)) {
-        return null;
-    }
-    const atLeast = sizes.some((s) => typeof s == 'object' && s.atLeast);
-    const bytes = sizes.reduce((sum, s) => sum + bytesOf(s), 0);
-    return atLeast ? { bytes, atLeast } : bytes;
-}
-
-// A walked part of OPFS as a size.
-function partSize(part) {
-    return part.unread ? { bytes: part.bytes, atLeast: true } : part.bytes;
-}
-
-function renderDiskUsage() {
-    const table = document.getElementById('settings_disk_table');
-    const estimateEl = document.getElementById('settings_disk_estimate');
-    if (!table || !diskUsage) {
-        return;
-    }
-    const { estimate, walk, module } = diskUsage;
-    const mode = mtLauncher ? mtLauncher.storageMode : 'memory';
-
-    if (estimate === PENDING) {
-        estimateEl.innerText = 'Browser reports: Calculating...';
-    } else if (estimate === null || estimate.usage === undefined) {
-        estimateEl.innerText = 'Browser reports: Unavailable';
-    } else {
-        estimateEl.innerText = `Browser reports ${formatBytes(estimate.usage)} used` +
-            (estimate.quota ? ` of ${formatBytes(estimate.quota)} quota` : '');
-    }
-
-    // Luanti's own storage, and what OPFS holds outside it. The module's
-    // figure is used where there is one, since the walk cannot read a file
-    // that is held open.
-    let storage;
-    let unknown;
-    if (walk === PENDING) {
-        storage = unknown = PENDING;
-    } else if (walk === null) {
-        storage = unknown = null;
-    }
-    if (mode == 'volume') {
-        if (module && module.volume >= 0) {
-            storage = module.volume;
-        } else if (walk) {
-            storage = walk.volume.unread
-                ? (module === PENDING ? PENDING : null)
-                : walk.volume.bytes;
-        }
-        if (walk) {
-            unknown = addSizes(partSize(walk.luanti), partSize(walk.other));
-        }
-    } else if (mode == 'opfs') {
-        if (module) {
-            storage = module.total;
-        } else if (walk) {
-            storage = (walk.luanti.unread && module === PENDING)
-                ? PENDING : partSize(walk.luanti);
-        }
-        if (walk) {
-            unknown = addSizes(partSize(walk.volume), partSize(walk.other));
-        }
-    } else {
-        storage = 0;
-        if (walk) {
-            unknown = addSizes(partSize(walk.volume), partSize(walk.luanti),
-                               partSize(walk.other));
-        }
-    }
-
-    table.replaceChildren();
-    const row = (cls, label, size) => {
-        const tr = table.insertRow();
-        if (cls) {
-            tr.className = cls;
-        }
-        const name = tr.insertCell();
-        name.innerText = label;
-        const cell = tr.insertCell();
-        cell.className = 'size';
-        if (size !== '') {
-            cell.innerText = sizeText(size);
-            if (size === PENDING) {
-                cell.classList.add('pending');
-            }
-        }
-    };
-
-    if (mode != 'memory') {
-        if (module === PENDING) {
-            row('', 'Games and worlds', PENDING);
-        } else if (module) {
-            let listed = 0;
-            for (const [title, entries] of [['Games', module.games], ['Worlds', module.worlds]]) {
-                row('heading', title, '');
-                if (entries.length == 0) {
-                    row('item', 'None', '');
-                }
-                for (const [name, bytes] of entries) {
-                    row('item', name, bytes);
-                    listed += bytes;
-                }
-            }
-            // Never below nothing: in 'volume' mode the volume's files can
-            // lag behind what was just written, until the next commit.
-            const rest = (storage === PENDING || storage === null)
-                ? storage : Math.max(0, bytesOf(storage) - listed);
-            row('', 'Other Luanti files', rest);
-        } else {
-            row('', 'Luanti files', storage);
-        }
-    }
-    row('', 'Unknown', unknown);
-    row('total', 'Total', addSizes(storage, unknown));
-}
-
-// The download tab lists the worlds folder, as the module sees it; clicking one of them zips it up and downloads it. The listing and
-// the zip are both made by the module (see the worlds section of
-// mainloop.cpp), so this works the same whatever the storage mode. Nothing
-// touches the disk: the zip comes back in pieces, and becomes a Blob.
-
-// Set once /luanti is mounted. The module cannot look at it before then.
-var worldsFsReady = false;
-
-// The world names last listed, or null while waiting for them.
-var worldsListed = null;
-
-// Zips being made, by the id given to emloop_zip_world(): { name, chunks }.
-var worldZips = new Map();
-var worldZipNextId = 1;
-
-function worldsAvailable() {
-    return worldsFsReady && !!emloop_list_worlds && !mtExited;
-}
-
-// Called from syncExitState(), so it also runs when the module goes away. Any
-// zip still being made then is never going to finish.
-function syncDownloadState() {
-    if (!worldsAvailable()) {
-        worldZips.clear();
-        screenshotOps.clear();
-        screenshotConfirm = null;
-    }
-    syncTabs();
-}
-
-// Fetched afresh every time the tab is shown, so a world made since the last
-// time shows up.
-function listWorlds() {
-    if (!worldsAvailable()) {
-        return;
-    }
-    worldsListed = null;
-    emloop_list_worlds();
-    // The download tab lists the screenshots too.
-    listScreenshots();
-}
-
-// Called by the wasm module with the world names, one per line.
-function emloop_worlds_listed(text) {
-    worldsListed = text.split('\n').filter((name) => name != '');
-    renderWorlds();
-}
-
-function renderWorlds() {
-    if (!settingsWorlds) {
-        return;
-    }
-    settingsWorlds.replaceChildren();
-    if (settingsTab != 'download') {
-        return;
-    }
-    const note = (text) => {
-        const el = document.createElement('div');
-        el.className = 'settings_worlds_note';
-        el.innerText = text;
-        settingsWorlds.appendChild(el);
-    };
-    if (worldsListed === null) {
-        note('Looking for worlds...');
-        return;
-    }
-    if (worldsListed.length == 0) {
-        note('No worlds yet');
-        return;
-    }
-    const zipping = new Set([...worldZips.values()].map((z) => z.name));
-    for (const name of worldsListed) {
-        const button = document.createElement('button');
-        const busy = zipping.has(name);
-        button.innerText = busy ? `${name} (zipping...)` : name;
-        button.title = `Download ${name}.zip`;
-        button.disabled = busy;
-        button.onclick = () => { downloadWorld(name); };
-        settingsWorlds.appendChild(button);
-    }
-}
-
-function downloadWorld(name) {
-    if (!worldsAvailable()) {
-        return;
-    }
-    for (const z of worldZips.values()) {
-        if (z.name == name) {
-            return;
-        }
-    }
-    const id = worldZipNextId++;
-    worldZips.set(id, { name: name, chunks: [] });
-    renderWorlds();
-    emloop_zip_world(id, name);
-}
-
-// Called by the wasm module with the next piece of a zip. The bytes are only
-// there for the length of the call.
-function emloop_world_zip_chunk(id, ptr, len) {
-    const z = worldZips.get(id);
-    if (z) {
-        // slice() copies, into memory of its own that a Blob can take.
-        z.chunks.push(HEAPU8.slice(ptr, ptr + len));
-    }
-}
-
-// Called by the wasm module when a zip is complete, or with why it is not.
-function emloop_world_zip_done(id, error) {
-    const z = worldZips.get(id);
-    if (!z) {
-        return;
-    }
-    worldZips.delete(id);
-    if (error) {
-        consolePrint(`Could not download world ${z.name}: ${error}`);
-        alert(`Could not download world ${z.name}: ${error}`);
-    } else {
-        saveBlob(new Blob(z.chunks, { type: 'application/zip' }), `${z.name}.zip`);
-    }
-    renderWorlds();
-}
-
-// Under the worlds, the download tab lists the screenshots folder, each with
-// buttons to look at it, download it and delete it. Deleting asks first, in
-// place of the buttons. The module reads and deletes the files (see the worlds
-// section of mainloop.cpp).
-
-// The screenshot names last listed, newest first, or null while waiting.
-var screenshotsListed = null;
-
-// Reads and deletes under way, by the id given to the module: { name, action },
-// action being 'view', 'download' or 'delete'.
-var screenshotOps = new Map();
-var screenshotNextId = 1;
-
-// The screenshot whose delete button was pressed, waiting for Yes or No.
-var screenshotConfirm = null;
-
-function listScreenshots() {
-    if (!worldsAvailable()) {
-        return;
-    }
-    screenshotsListed = null;
-    screenshotConfirm = null;
-    emloop_list_screenshots();
-}
-
-// Called by the wasm module with the screenshot names, one per line.
-function emloop_screenshots_listed(text) {
-    // Named for when they were taken, so the newest sorts last.
-    screenshotsListed = text.split('\n').filter((name) => name != '').reverse();
-    renderScreenshots();
-}
-
-function screenshotBusy(name) {
-    return [...screenshotOps.values()].some((op) => op.name == name);
-}
-
-const SHOT_ICONS = {
-    view: '<path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/>',
-    download: '<path d="M12 3v12"/><polyline points="7 10 12 15 17 10"/><path d="M4 17v3h16v-3"/>',
-    delete: '<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>',
-};
-
-function renderScreenshots() {
-    const list = document.getElementById('settings_screenshots');
-    if (!list) {
-        return;
-    }
-    list.replaceChildren();
-    if (settingsTab != 'download') {
-        return;
-    }
-    const note = (text) => {
-        const el = document.createElement('div');
-        el.className = 'settings_worlds_note';
-        el.innerText = text;
-        list.appendChild(el);
-    };
-    if (screenshotsListed === null) {
-        note('Looking for screenshots...');
-        return;
-    }
-    if (screenshotsListed.length == 0) {
-        note('No screenshots yet');
-        return;
-    }
-    const button = (parent, kind, title, onclick, disabled) => {
-        const b = document.createElement('button');
-        b.className = 'settings_shot_btn' + (kind == 'delete' ? ' danger' : '');
-        b.title = title;
-        b.setAttribute('aria-label', title);
-        b.disabled = disabled;
-        b.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" ' +
-            'stroke="currentColor" stroke-width="2" stroke-linecap="round" ' +
-            `stroke-linejoin="round" aria-hidden="true">${SHOT_ICONS[kind]}</svg>`;
-        b.onclick = onclick;
-        parent.appendChild(b);
-    };
-    for (const name of screenshotsListed) {
-        const row = document.createElement('div');
-        row.className = 'settings_shot';
-        const label = document.createElement('span');
-        label.className = 'settings_shot_name';
-        label.innerText = name;
-        row.appendChild(label);
-        if (screenshotConfirm == name) {
-            const confirm = document.createElement('span');
-            confirm.className = 'settings_shot_confirm';
-            confirm.appendChild(document.createTextNode('Delete?'));
-            for (const [text, yes] of [['Yes', true], ['No', false]]) {
-                const b = document.createElement('button');
-                b.innerText = text;
-                b.onclick = () => { deleteScreenshotAnswer(name, yes); };
-                confirm.appendChild(b);
-            }
-            row.appendChild(confirm);
-        } else {
-            const busy = screenshotBusy(name);
-            button(row, 'view', `View ${name}`, () => { readScreenshot(name, 'view'); }, busy);
-            button(row, 'download', `Download ${name}`, () => { readScreenshot(name, 'download'); }, busy);
-            button(row, 'delete', `Delete ${name}`, () => { deleteScreenshotAsk(name); }, busy);
-        }
-        list.appendChild(row);
-    }
-}
-
-function readScreenshot(name, action) {
-    if (!worldsAvailable() || screenshotBusy(name)) {
-        return;
-    }
-    const id = screenshotNextId++;
-    screenshotOps.set(id, { name, action });
-    renderScreenshots();
-    emloop_read_screenshot(id, name);
-}
-
-function screenshotType(name) {
-    const lower = name.toLowerCase();
-    if (lower.endsWith('.png')) {
-        return 'image/png';
-    }
-    if (lower.endsWith('.jpg') || lower.endsWith('.jpeg')) {
-        return 'image/jpeg';
-    }
-    return 'application/octet-stream';
-}
-
-// Called by the wasm module with a screenshot's bytes, which are only there
-// for the length of the call, or with why they could not be had.
-function emloop_screenshot_read(id, ptr, len, error) {
-    const op = screenshotOps.get(id);
-    if (!op) {
-        return;
-    }
-    screenshotOps.delete(id);
-    if (error) {
-        consolePrint(`Could not read screenshot ${op.name}: ${error}`);
-        alert(`Could not read screenshot ${op.name}: ${error}`);
-    } else {
-        // slice() copies, into memory of its own that a Blob can take.
-        const blob = new Blob([HEAPU8.slice(ptr, ptr + len)], { type: screenshotType(op.name) });
-        if (op.action == 'view') {
-            showScreenshot(op.name, blob);
-        } else {
-            saveBlob(blob, op.name);
-        }
-    }
-    renderScreenshots();
-}
-
-function deleteScreenshotAsk(name) {
-    screenshotConfirm = name;
-    renderScreenshots();
-}
-
-function deleteScreenshotAnswer(name, yes) {
-    screenshotConfirm = null;
-    if (yes && worldsAvailable() && !screenshotBusy(name)) {
-        const id = screenshotNextId++;
-        screenshotOps.set(id, { name, action: 'delete' });
-        emloop_delete_screenshot(id, name);
-    }
-    renderScreenshots();
-}
-
-// Called by the wasm module once a screenshot is deleted, or with why not.
-function emloop_screenshot_deleted(id, error) {
-    const op = screenshotOps.get(id);
-    if (!op) {
-        return;
-    }
-    screenshotOps.delete(id);
-    if (error) {
-        consolePrint(`Could not delete screenshot ${op.name}: ${error}`);
-        alert(`Could not delete screenshot ${op.name}: ${error}`);
-    } else if (screenshotsListed) {
-        screenshotsListed = screenshotsListed.filter((name) => name != op.name);
-    }
-    renderScreenshots();
-}
-
-// Shows a screenshot over the whole page until it is clicked, or Escape is
-// pressed. It is put inside the settings panel, so that the click that closes
-// it does not close the menu as well.
-function showScreenshot(name, blob) {
-    closeScreenshot();
-    const url = URL.createObjectURL(blob);
-    const viewer = document.createElement('div');
-    viewer.id = 'settings_shot_viewer';
-    viewer.setAttribute('role', 'dialog');
-    viewer.setAttribute('aria-label', name);
-    viewer.title = 'Click to close';
-    const img = document.createElement('img');
-    img.src = url;
-    img.alt = name;
-    const caption = document.createElement('div');
-    caption.innerText = name;
-    viewer.append(img, caption);
-    viewer.addEventListener('click', closeScreenshot);
-    viewer.dataset.url = url;
-    settingsPanel.appendChild(viewer);
-    window.addEventListener('keydown', screenshotViewerKey, true);
-}
-
-function closeScreenshot() {
-    const viewer = document.getElementById('settings_shot_viewer');
-    if (!viewer) {
-        return;
-    }
-    URL.revokeObjectURL(viewer.dataset.url);
-    viewer.remove();
-    window.removeEventListener('keydown', screenshotViewerKey, true);
-}
-
-// Escape closes the viewer, and goes no further: the game would take it as
-// its own Escape.
-function screenshotViewerKey(e) {
-    if (e.key == 'Escape') {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        closeScreenshot();
-    }
-}
-
-// Hands `blob` to the browser to save as `filename`.
-function saveBlob(blob, filename) {
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    a.style.display = 'none';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    // The download has taken its own reference by now. Some browsers start it
-    // a moment after the click, so the URL is not let go of straight away.
-    setTimeout(() => { URL.revokeObjectURL(url); }, 10000);
 }
 
 function setupSettingsMenu() {
@@ -2740,21 +896,18 @@ function setupSettingsMenu() {
     syncExitState();
 
     // The terminal already shows everything the console dock would, on the
-    // screen the dock would have taken a slice of. irrlicht_first_frame()
-    // brings the toggle back.
-    consoleButton.style.display = terminalActive ? 'none' : '';
+    // screen the dock would have taken a slice of.
+    if (terminalMode) {
+        settingsConsoleToggle.style.display = 'none';
+    }
 
-    setupUploadDrop();
-
-    // The menu stays open while the player interacts with Luanti, so that the
-    // instructions on the multiplayer tab stay visible while being followed.
-    // It closes when the gear is pressed again, or Luanti takes control of
-    // the mouse.
-    document.addEventListener('pointerlockchange', () => {
-        if (document.pointerLockElement && settingsShown()) {
+    // Close the menu when a click lands anywhere else. Capture phase, because
+    // the canvas swallows the events it receives.
+    document.addEventListener('pointerdown', (e) => {
+        if (settingsShown() && !settingsPanel.contains(e.target)) {
             settingsHide();
         }
-    });
+    }, true);
 }
 
 function settingsShown() {
@@ -2762,7 +915,6 @@ function settingsShown() {
 }
 
 function settingsToggle() {
-    coachMarkDismiss();
     if (settingsShown()) {
         settingsHide();
     } else {
@@ -2773,44 +925,47 @@ function settingsToggle() {
 function settingsShow() {
     settingsMenu.style.display = 'block';
     settingsButton.setAttribute('aria-expanded', 'true');
-    if (SETTINGS_CONFIRM_TABS.includes(settingsTab)) {
-        settingsTab = settingsTabBeforeConfirm;
-    }
-    if (settingsTab == 'download') {
-        listWorlds();
-    }
-    if (settingsTab == 'disk') {
-        diskUsageRefresh();
-    }
     syncConsoleState();
     syncExitState();
-    refreshOpenState();
+    refreshAddress();
 }
 
 function settingsHide() {
     settingsMenu.style.display = 'none';
-    // DELETE ALL DATA is never left half asked.
-    factoryResetStage = 0;
-    syncFactoryReset();
-    // Nor is replacing a world; and how the last upload went has been seen.
-    uploadWorldForget();
     settingsButton.setAttribute('aria-expanded', 'false');
 }
+
+// Room for any address the proxy hands out, which are far shorter than this.
+const ADDRESS_BUF_SIZE = 256;
 
 // A join code is 16 hex characters. This leaves room to spare.
 const JOINCODE_BUF_SIZE = 64;
 
-// Set once emsocket_init() has started the I/O thread. Asking for the join
-// code before that would block the browser thread on a reply that never
-// comes.
+// Set once emsocket_init() has started the I/O thread. Asking for the address
+// before that would block the browser thread on a reply that never comes.
 var emsocketStarted = false;
 
-// The join code the proxy issued this instance, along with its address on
-// the proxy's network. Empty until the proxy answers. It changes if the
-// proxy hands out a new address (after a restart, say), so it is read afresh
-// every time the menu opens.
+// The address is assigned by the proxy, is empty until the proxy answers, and
+// can change afterwards, so it is read afresh every time the menu opens.
+function readAddress() {
+    if (!emsocketStarted || !emsocket_get_address) {
+        return '';
+    }
+    const buf = _malloc(ADDRESS_BUF_SIZE);
+    try {
+        if (emsocket_get_address(buf, ADDRESS_BUF_SIZE) != 0) {
+            return '';
+        }
+        return UTF8ToString(buf);
+    } finally {
+        _free(buf);
+    }
+}
+
+// The join code that goes with the address, issued by the proxy at the same
+// time. Empty until the proxy answers.
 function readJoinCode() {
-    if (!emsocketStarted || !emsocket_get_joincode || mtExited) {
+    if (!emsocketStarted || !emsocket_get_joincode) {
         return '';
     }
     const buf = _malloc(JOINCODE_BUF_SIZE);
@@ -2824,77 +979,65 @@ function readJoinCode() {
     }
 }
 
-// What readJoinCode() last returned. It is never shown: it is what asks the
-// proxy to open this game to the internet.
+// What readAddress() last returned, kept so the copy button does not have to
+// parse it back out of the element.
+var settingsAddressText = '';
+
+// What readJoinCode() last returned. Unlike the address it is never shown,
+// only put in the link the invite button copies.
 var settingsJoinCode = '';
 
-// Where other players connect once this game has been opened to the
-// internet, as "<host> <port>", which is also what the copy button copies. Empty until then. The port belongs to the
-// assignment the join code came with, so it goes when the join code changes.
-var settingsOpenWhere = '';
-
-// True while the proxy is being asked to open the game.
-var settingsOpening = false;
-
-function refreshOpenState() {
-    const joinCode = readJoinCode();
-    if (joinCode != settingsJoinCode) {
-        settingsJoinCode = joinCode;
-        settingsOpenWhere = '';
-        // A new join code comes with a new assignment, and so a new port, if
-        // any, with no requests, accepts or blocks carried over.
-        joinWatchStop();
+function refreshAddress() {
+    const previous = settingsAddressText;
+    settingsAddressText = readAddress();
+    settingsAddress.innerText = settingsAddressText || 'Not assigned yet';
+    settingsAddress.classList.toggle('unassigned', settingsAddressText == '');
+    settingsAddressCopy.disabled = (settingsAddressText == '');
+    setCopyLabel('Copy');
+    // The join code is issued with the address and changes only when it
+    // does. Reading it costs a round trip to the I/O thread, so the menu
+    // does not pay for one every time it opens.
+    if (settingsAddressText != previous || settingsJoinCode == '') {
+        settingsJoinCode = settingsAddressText ? readJoinCode() : '';
     }
-    if (!settingsOpening) {
-        setOpenStatus('');
-    }
-    setOpenCopyLabel('Copy');
-    syncOpenState();
+    settingsInviteCopy.disabled = (settingsJoinCode == '');
+    setInviteLabel('Invite Link');
 }
 
-// The multiplayer button opens the game to the internet. Once it is open, the
-// button stays pressed, and where other players connect shows under it.
-function syncOpenState() {
-    const open = (settingsOpenWhere != '');
-    settingsOpen.setAttribute('aria-pressed', open ? 'true' : 'false');
-    settingsOpenInfo.style.display = open ? 'block' : 'none';
-    const [host, port] = settingsOpenWhere.split(' ');
-    settingsOpenWhereEl.replaceChildren();
-    if (open) {
-        for (const [label, value] of [['Address:', host], ['Port:', port]]) {
-            const labelEl = document.createElement('span');
-            labelEl.textContent = label;
-            const valueEl = document.createElement('span');
-            valueEl.className = 'settings_open_value';
-            valueEl.textContent = value;
-            settingsOpenWhereEl.append(labelEl, valueEl);
-        }
+// Puts the whole address in the document selection, so it can be copied by
+// hand when the clipboard API is unavailable.
+function selectAddress() {
+    if (!settingsAddressText) {
+        return;
     }
-    settingsOpen.disabled = !open && (settingsJoinCode == '' || settingsOpening);
-    settingsUnblock.disabled = !(joinWatch && joinWatch.blocked > 0);
-}
-
-// Puts the whole of an element's text in the document selection, so it can be
-// copied by hand when the clipboard API is unavailable.
-function selectText(element) {
     const range = document.createRange();
-    range.selectNodeContents(element);
+    range.selectNodeContents(settingsAddress);
     const selection = window.getSelection();
     selection.removeAllRanges();
     selection.addRange(range);
 }
 
-// Copies text shown in `element` to the clipboard, and reports how that went
-// through setLabel: 'Copied', or 'Ctrl-C' when the clipboard was refused and
-// the text is left selected to be copied by hand.
-function copyShownText(element, text, setLabel) {
+var copyLabelTimer = 0;
+function setCopyLabel(text) {
+    clearTimeout(copyLabelTimer);
+    settingsAddressCopy.innerText = text;
+    if (text != 'Copy') {
+        copyLabelTimer = setTimeout(() => { setCopyLabel('Copy'); }, 1500);
+    }
+}
+
+function copyAddress() {
+    const address = settingsAddressText;
+    if (!address) {
+        return;
+    }
     // Select it as well, so it can still be copied by hand if the clipboard
     // is refused (navigator.clipboard needs a secure context).
-    selectText(element);
-    const copied = () => { setLabel('Copied'); };
-    const failed = () => { setLabel('Ctrl-C'); };
+    selectAddress();
+    const copied = () => { setCopyLabel('Copied'); };
+    const failed = () => { setCopyLabel('Ctrl-C'); };
     if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(copied, failed);
+        navigator.clipboard.writeText(address).then(copied, failed);
         return;
     }
     try {
@@ -2904,109 +1047,83 @@ function copyShownText(element, text, setLabel) {
     }
 }
 
-// How opening the game to the internet is going, under the icons: 'Opening...',
-// 'Failed', or '' for nothing to say.
-var openStatusTimer = 0;
-function setOpenStatus(text) {
-    clearTimeout(openStatusTimer);
-    settingsOpenStatus.innerText = text;
-    settingsOpenStatus.style.display = text ? 'block' : 'none';
-    if (text == 'Failed') {
-        openStatusTimer = setTimeout(() => { setOpenStatus(''); }, 1500);
+var inviteLabelTimer = 0;
+function setInviteLabel(text) {
+    clearTimeout(inviteLabelTimer);
+    settingsInviteCopy.innerText = text;
+    if (text != 'Invite Link') {
+        inviteLabelTimer = setTimeout(() => { setInviteLabel('Invite Link'); }, 1500);
     }
 }
 
-const COPY_ICON = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-  <rect x="8" y="2" width="8" height="4" rx="1"/>
-  <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
-</svg>`;
-
-const COPIED_ICON = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-  <polyline points="20 6 9 17 4 12"/>
-</svg>`;
-
-// The copy button shows a clipboard, a tick once copied, or "Ctrl-C" when the
-// text was only selected, to be copied by hand.
-var openCopyLabelTimer = 0;
-function setOpenCopyLabel(text) {
-    clearTimeout(openCopyLabelTimer);
-    if (text == 'Copy') {
-        settingsOpenCopy.innerHTML = COPY_ICON;
-    } else if (text == 'Copied') {
-        settingsOpenCopy.innerHTML = COPIED_ICON;
-    } else {
-        settingsOpenCopy.innerText = text;
-    }
-    settingsOpenCopy.title = text;
-    if (text != 'Copy') {
-        openCopyLabelTimer = setTimeout(() => { setOpenCopyLabel('Copy'); }, 1500);
-    }
+// The link that lets someone join this game from desktop Luanti. Opening it
+// tells them which address and port to connect to, and is what gets them
+// through the proxy.
+function inviteLink(joinCode) {
+    return `${window.location.origin}${window.location.pathname}?join=${joinCode}`;
 }
 
-function selectOpenWhere() {
-    if (settingsOpenWhere) {
-        selectText(settingsOpenWhereEl);
-    }
-}
-
-function copyOpenWhere() {
-    if (settingsOpenWhere) {
-        copyShownText(settingsOpenWhereEl, settingsOpenWhere, setOpenCopyLabel);
-    }
-}
-
-// Asks the proxy to open this game to the internet, so that Luanti
-// players anywhere can join it. Once it answers, the button gives way to
-// where they connect.
-function openToInternet() {
+function copyInviteLink() {
     const joinCode = settingsJoinCode;
-    if (!joinCode || settingsOpening || settingsOpenWhere || !mtLauncher) {
+    if (!joinCode) {
         return;
     }
-    settingsOpening = true;
-    setOpenStatus('Opening...');
-    syncOpenState();
-    const done = (where, err) => {
-        settingsOpening = false;
-        if (err) {
-            consolePrint(`Could not open the game to the internet: ${err.message}`);
-            setOpenStatus('Failed');
-        } else {
-            setOpenStatus('');
-            // The address may have changed while the proxy was answering, and
-            // the port would have gone with the old one.
-            if (joinCode == settingsJoinCode) {
-                settingsOpenWhere = where;
-                // From here on, nobody gets in without the host's say.
-                joinWatchStart(joinCode);
-            }
-        }
-        syncOpenState();
-    };
-    requestOpen(mtLauncher.proxyUrl, joinCode).then(
-        (where) => { done(where, null); },
-        (err) => { done(null, err); });
+    const copied = () => { setInviteLabel('Copied'); };
+    const failed = () => { setInviteLabel('Failed'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(inviteLink(joinCode)).then(copied, failed);
+        return;
+    }
+    // No clipboard API (it needs a secure context), so fall back to copying
+    // the document selection, which means putting the link in the document.
+    const holder = document.createElement('span');
+    holder.style.position = 'fixed';
+    holder.style.opacity = '0';
+    holder.innerText = inviteLink(joinCode);
+    document.body.appendChild(holder);
+    try {
+        const range = document.createRange();
+        range.selectNodeContents(holder);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        document.execCommand('copy') ? copied() : failed();
+        selection.removeAllRanges();
+    } catch (err) {
+        failed();
+    } finally {
+        holder.remove();
+    }
 }
 
-// How long to wait for the proxy to answer OPEN.
-const OPEN_TIMEOUT_MS = 10000;
+// Where a desktop player points Luanti. The port that goes with it was
+// opened by the proxy that answered the join query, so the address has to be
+// that proxy's own, which is not in general the host serving this page.
+function joinHost(proxyUrl) {
+    return new URL(proxyUrl).hostname;
+}
 
-// Asks the proxy to open the game the join code belongs to on a UDP port
-// anyone can reach. Resolves with "<host> <port>", the two fields Luanti's
-// connect screen asks for. Asking again for the same join code gives the same port.
-function requestOpen(proxyUrl, joinCode) {
+// Asks the proxy where an invite link leads.
+//
+// The answer is only half of what this does: it also tells the proxy that
+// this browser's address is the one allowed to use that port, which is what
+// lets desktop Luanti through. Resolves with {port, address}: the port is
+// the proxy's own, for desktop Luanti, and the address is the host's on the
+// virtual network, which is what another browser connects to instead. A
+// proxy too old to name the address leaves it empty.
+function queryJoinCode(proxyUrl, joinCode) {
     return new Promise((resolve, reject) => {
+        if (!/^[0-9a-f]{16}$/.test(joinCode)) {
+            reject(new Error("That invite link is malformed."));
+            return;
+        }
         const ws = new WebSocket(proxyUrl);
         let settled = false;
-        const timer = setTimeout(() => {
-            settle(null, new Error("The proxy did not answer."));
-        }, OPEN_TIMEOUT_MS);
         const settle = (where, err) => {
             if (settled) {
                 return;
             }
             settled = true;
-            clearTimeout(timer);
             ws.onopen = ws.onerror = ws.onclose = ws.onmessage = null;
             ws.close();
             if (err) {
@@ -3015,409 +1132,23 @@ function requestOpen(proxyUrl, joinCode) {
                 resolve(where);
             }
         };
-        ws.onopen = () => { ws.send('OPEN ' + joinCode); };
-        ws.onerror = () => { settle(null, new Error("Could not reach the proxy.")); };
-        ws.onclose = () => { settle(null, new Error("The proxy closed before answering.")); };
+        ws.onopen = () => { ws.send('JOIN ' + joinCode); };
+        ws.onerror = () => { settle(null, new Error("Could not reach the server.")); };
+        ws.onclose = () => { settle(null, new Error("The server closed before answering.")); };
         ws.onmessage = (e) => {
             const parts = (typeof e.data === 'string') ? e.data.split(' ') : [];
-            if (parts.length == 4 && parts[0] === 'OPEN' && parts[1] === 'OK') {
-                const host = parts[2];
-                const port = Number(parts[3]);
-                if (host && Number.isInteger(port) && port > 0 && port < 65536) {
-                    settle(`${host} ${port}`, null);
+            if (parts.length >= 3 && parts[0] === 'JOIN' && parts[1] === 'OK') {
+                const port = Number(parts[2]);
+                if (Number.isInteger(port) && port > 0 && port < 65536) {
+                    settle({port: port, address: parts[3] || ''}, null);
                     return;
                 }
             }
-            settle(null, new Error("The proxy refused."));
+            // The usual reason: the host closed their game, so the invite
+            // went with it.
+            settle(null, new Error("That invite is no longer valid. Ask for a new link."));
         };
     });
-}
-
-// Once the game is open to the internet, nobody gets in until the host says
-// so. The proxy holds back anyone new and raises a join request instead, with
-// the name they gave and a rough idea of where they are. The page polls for
-// those over one long-lived WebSocket and asks the host about each in turn.
-
-// How often to ask the proxy for join requests.
-const JOIN_POLL_MS = 1000;
-
-// How long a poll may go unanswered before the connection is given up on.
-const JOIN_ANSWER_TIMEOUT_MS = 10000;
-
-// Reconnect backoff. It starts at the minimum, doubles with every failure,
-// and goes back to the minimum once the proxy answers a poll.
-const JOIN_RECONNECT_MIN_MS = 1000;
-const JOIN_RECONNECT_MAX_MS = 30000;
-
-// How long the buttons of a join request stay disabled after it appears, so
-// that a click or keypress meant for the game, or for the request before it,
-// cannot answer it by accident.
-const JOIN_ARM_MS = 1000;
-
-// What the proxy lets through in a join request. It already checks these;
-// anything else is dropped rather than shown.
-const JOIN_NAME_RE = /^[A-Za-z0-9_-]{1,20}$/;
-const JOIN_MASKED_RE = /^[0-9a-f.:*]{1,32}$/;
-
-// The JoinWatcher for the game that is open now, or null.
-var joinWatch = null;
-
-function joinWatchStart(joinCode) {
-    if (joinWatch && joinWatch.joinCode == joinCode) {
-        return;
-    }
-    joinWatchStop();
-    joinWatch = new JoinWatcher(mtLauncher.proxyUrl, joinCode);
-}
-
-function joinWatchStop() {
-    if (joinWatch) {
-        joinWatch.stop();
-        joinWatch = null;
-    }
-    closeJoinPopup();
-}
-
-function clearBlocked() {
-    if (joinWatch) {
-        joinWatch.unblock();
-    }
-}
-
-class JoinWatcher {
-    constructor(proxyUrl, joinCode) {
-        this.proxyUrl = proxyUrl;
-        this.joinCode = joinCode;
-        this.ws = null;
-        this.stopped = false;
-        this.pollTimer = 0;
-        this.answerTimer = 0;
-        // At most one reconnect is ever waiting.
-        this.reconnectTimer = 0;
-        this.backoff = JOIN_RECONNECT_MIN_MS;
-        // How many places the host has blocked, per the proxy.
-        this.blocked = 0;
-        // Waiting requests, oldest first, as {id, name, masked}.
-        this.requests = [];
-        // Requests answered here that a poll may still report, because it
-        // was answered before the proxy heard the answer.
-        this.decided = new Set();
-        this.connect();
-    }
-
-    connect() {
-        if (this.stopped || this.ws) {
-            return;
-        }
-        let ws;
-        try {
-            ws = new WebSocket(this.proxyUrl);
-        } catch (err) {
-            this.scheduleReconnect();
-            return;
-        }
-        this.ws = ws;
-        ws.onopen = () => { this.poll(); };
-        ws.onmessage = (e) => { this.onMessage(e); };
-        ws.onerror = ws.onclose = () => { this.lost(ws); };
-    }
-
-    // The connection failed or went quiet. Drops it and tries again later.
-    lost(ws) {
-        if (ws !== this.ws) {
-            return;
-        }
-        ws.onopen = ws.onerror = ws.onclose = ws.onmessage = null;
-        ws.close();
-        this.ws = null;
-        clearTimeout(this.pollTimer);
-        this.pollTimer = 0;
-        clearTimeout(this.answerTimer);
-        this.answerTimer = 0;
-        // An answer sent just before the connection went may never have
-        // arrived. If so, the request comes back and is asked about again.
-        this.decided.clear();
-        this.scheduleReconnect();
-    }
-
-    scheduleReconnect() {
-        if (this.stopped || this.reconnectTimer) {
-            return;
-        }
-        const delay = this.backoff;
-        this.backoff = Math.min(this.backoff * 2, JOIN_RECONNECT_MAX_MS);
-        this.reconnectTimer = setTimeout(() => {
-            this.reconnectTimer = 0;
-            this.connect();
-        }, delay);
-    }
-
-    send(command) {
-        if (!this.ws || this.ws.readyState != WebSocket.OPEN) {
-            return false;
-        }
-        this.ws.send(command);
-        return true;
-    }
-
-    poll() {
-        this.pollTimer = 0;
-        if (this.stopped) {
-            return;
-        }
-        if (mtExited) {
-            // The game is gone, so there is nothing left to join.
-            joinWatchStop();
-            return;
-        }
-        if (!this.send('JOINREQS ' + this.joinCode)) {
-            return;
-        }
-        const ws = this.ws;
-        this.answerTimer = setTimeout(() => { this.lost(ws); }, JOIN_ANSWER_TIMEOUT_MS);
-    }
-
-    onMessage(e) {
-        const parts = (typeof e.data === 'string') ? e.data.split(' ') : [];
-        // Replies to JOINDECIDE and JOINUNBLOCK need nothing done. The next
-        // poll shows their effect.
-        if (parts[0] !== 'JOINREQS') {
-            return;
-        }
-        clearTimeout(this.answerTimer);
-        this.answerTimer = 0;
-        if (parts[1] === 'FAILED') {
-            this.closed();
-            return;
-        }
-        const blocked = Number(parts[2]);
-        if (parts[1] !== 'OK' || !Number.isInteger(blocked) || blocked < 0
-                || (parts.length - 3) % 3 != 0) {
-            this.lost(this.ws);
-            return;
-        }
-        this.backoff = JOIN_RECONNECT_MIN_MS;
-        const requests = [];
-        for (let i = 3; i < parts.length; i += 3) {
-            const [id, name, masked] = parts.slice(i, i + 3);
-            if (/^[0-9]{1,20}$/.test(id) && JOIN_NAME_RE.test(name)
-                    && JOIN_MASKED_RE.test(masked)) {
-                requests.push({ id, name, masked });
-            }
-        }
-        this.requests = requests;
-        // Forget answers once the proxy has stopped reporting them.
-        for (const id of this.decided) {
-            if (!requests.some((r) => r.id === id)) {
-                this.decided.delete(id);
-            }
-        }
-        if (this.blocked != blocked) {
-            this.blocked = blocked;
-            syncOpenState();
-        }
-        this.showNext();
-        this.pollTimer = setTimeout(() => { this.poll(); }, JOIN_POLL_MS);
-    }
-
-    // The proxy no longer has this game open: the assignment expired or the
-    // proxy restarted. The port it gave out is gone with it.
-    closed() {
-        consolePrint('The game is no longer open to the internet.');
-        const joinCode = this.joinCode;
-        joinWatchStop();
-        if (joinCode == settingsJoinCode) {
-            settingsOpenWhere = '';
-            syncOpenState();
-        }
-    }
-
-    // Puts the oldest unanswered request in front of the host, unless it is
-    // already there.
-    showNext() {
-        const waiting = this.requests.filter((r) => !this.decided.has(r.id));
-        if (joinPopup && waiting.some((r) => r.id === joinPopup.request.id)) {
-            return;
-        }
-        closeJoinPopup();
-        if (waiting.length > 0) {
-            openJoinPopup(this, waiting[0]);
-        }
-    }
-
-    // Sends the host's answer. Returns false if it could not be sent, in
-    // which case the request stays up to be answered again.
-    decide(id, decision) {
-        if (!this.send(`JOINDECIDE ${this.joinCode} ${id} ${decision}`)) {
-            return false;
-        }
-        this.decided.add(id);
-        if (decision === 'BLOCK') {
-            this.blocked++;
-            syncOpenState();
-        }
-        this.showNext();
-        return true;
-    }
-
-    unblock() {
-        if (this.send('JOINUNBLOCK ' + this.joinCode)) {
-            this.blocked = 0;
-            syncOpenState();
-        }
-    }
-
-    stop() {
-        this.stopped = true;
-        clearTimeout(this.pollTimer);
-        clearTimeout(this.answerTimer);
-        clearTimeout(this.reconnectTimer);
-        if (this.ws) {
-            const ws = this.ws;
-            ws.onopen = ws.onerror = ws.onclose = ws.onmessage = null;
-            ws.close();
-            this.ws = null;
-        }
-    }
-}
-
-const joinCSS = `
-/* Lives in #settings_panel, after the menu, so it sits in the top right
-   corner under the gear, or under the menu while that is open. */
-#luanti_join_panel {
-  margin-top: 4px;
-  margin-left: auto;
-  /* The same width as the menu, so the two line up */
-  width: 240px;
-  box-sizing: border-box;
-  padding: 10px;
-  border: 2px solid #a33a3a;
-  background-color: white;
-  color: black;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
-  font-family: arial, sans-serif;
-  font-size: 13px;
-}
-
-#luanti_join_panel p {
-  margin: 0 0 8px 0;
-  line-height: 1.35;
-  /* A long name never pushes the panel wider */
-  overflow-wrap: anywhere;
-}
-
-#luanti_join_who {
-  font-weight: bold;
-}
-
-#luanti_join_buttons {
-  display: flex;
-  gap: 6px;
-  margin-top: 10px;
-}
-
-#luanti_join_buttons button {
-  flex: 1;
-  padding: 6px 0;
-  font-size: 13px;
-  border: 0;
-  border-radius: 3px;
-  cursor: pointer;
-}
-
-#luanti_join_buttons button:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-
-#luanti_join_accept {
-  background-color: #3d7ab5;
-  color: #ffffff;
-}
-
-#luanti_join_ignore {
-  background-color: #d8d8d8;
-  color: black;
-}
-
-#luanti_join_block {
-  background-color: #a33a3a;
-  color: #ffffff;
-}
-`;
-
-// The request on screen, as {panel, request, armTimer}, or null.
-var joinPopup = null;
-
-// Asks the host about one join request. Everything from the proxy goes in
-// as text, never as markup.
-//
-// It must not get in the way of someone playing. It sits quietly in the
-// corner, leaves the pointer lock alone (the buttons can only be clicked once
-// the host frees the mouse themselves), and never takes keyboard focus, so
-// every keypress keeps going to the game.
-function openJoinPopup(watcher, request) {
-    if (!document.getElementById('luanti_join_style')) {
-        const style = document.createElement('style');
-        style.id = 'luanti_join_style';
-        style.innerText = joinCSS;
-        document.head.appendChild(style);
-    }
-    const panel = document.createElement('div');
-    panel.id = 'luanti_join_panel';
-    // Announced, but not a dialog, since it never takes focus.
-    panel.setAttribute('role', 'alert');
-
-    const who = document.createElement('p');
-    who.id = 'luanti_join_who';
-    who.textContent =
-        `User '${request.name}' from ${request.masked} wants access to your server.`;
-    const warning = document.createElement('p');
-    warning.textContent = 'Only accept connections from people you know. ' +
-        'Uninvited guests can grief your world.';
-
-    const buttons = document.createElement('div');
-    buttons.id = 'luanti_join_buttons';
-    const choices = [
-        ['luanti_join_accept', 'Accept', 'ACCEPT'],
-        ['luanti_join_ignore', 'Ignore', 'IGNORE'],
-        ['luanti_join_block', 'Block', 'BLOCK'],
-    ];
-    const buttonEls = choices.map(([id, label, decision]) => {
-        const button = document.createElement('button');
-        button.id = id;
-        button.type = 'button';
-        button.textContent = label;
-        // Disabled until armed. Never focused: out of the tab order, and a
-        // click does not move focus either (that is mousedown's default),
-        // so neither Enter nor Space can ever answer it, and the game keeps
-        // the keyboard after a click.
-        button.disabled = true;
-        button.tabIndex = -1;
-        button.addEventListener('mousedown', (e) => { e.preventDefault(); });
-        button.addEventListener('click', () => {
-            watcher.decide(request.id, decision);
-        });
-        buttons.appendChild(button);
-        return button;
-    });
-
-    panel.append(who, warning, buttons);
-    settingsPanel.appendChild(panel);
-    const armTimer = setTimeout(() => {
-        for (const button of buttonEls) {
-            button.disabled = false;
-        }
-    }, JOIN_ARM_MS);
-    joinPopup = { panel, request, armTimer };
-}
-
-function closeJoinPopup() {
-    if (joinPopup) {
-        clearTimeout(joinPopup.armTimer);
-        joinPopup.panel.remove();
-        joinPopup = null;
-    }
 }
 
 // Resizing the canvas on every pointermove is expensive, so coalesce into frames.
@@ -3463,15 +1194,22 @@ function setupConsoleSplitter() {
     splitter.addEventListener('pointercancel', stopDrag);
 }
 
+var enableTracing = false;
+
 // All console printing goes through this function.
 // Use 'echo' to avoid double-printing to javascript console.
 function consolePrint(text, echo = true) {
-    if (echo) {
+    if (enableTracing) {
+        console.trace(text);
+    } else if (echo) {
         console.log(text);
     }
     consoleText.push(text + "\n");
     consoleDirty = true;
     terminalPrintLine(text);
+    if (mtLauncher && mtLauncher.onprint) {
+        mtLauncher.onprint(text);
+    }
 }
 
 var Module = {
@@ -3495,17 +1233,23 @@ Module['printErr'] = Module['print'];
 // Custom worker script to direct stdout/stderr to the main thread.
 Module['mainScriptUrlOrBlob'] = RELEASE_DIR + '/worker.js';
 
-Module['onFullScreen'] = () => { fixGeometry(); };
-window.onerror = function(event) {
-    consolePrint('Exception thrown, see JavaScript console');
+Module['onFullScreen'] = () => {
+    scheduleGeometry();
+    setTimeout(scheduleGeometry, 250);
+};
+Module['onAbort'] = function(reason) {
+    const message = `WebAssembly failed to start: ${reason}`;
+    consolePrint(message);
+    if (mtLauncher && mtLauncher.onerror) mtLauncher.onerror(message);
+};
+window.onerror = function(event, source, line, column, error) {
+    const message = error ? error.message : `${event} (${source}:${line}:${column})`;
+    consolePrint(`JavaScript error: ${message}`);
+    if (mtLauncher && mtLauncher.onerror) mtLauncher.onerror(message);
 };
 
-// Before the module is ready there is nothing to tell. callMain() sizes the
-// canvas again before main() is called.
 function resizeCanvas(width, height) {
-    if (irrlicht_resize && !mtExited) {
-        irrlicht_resize(width, height);
-    }
+    irrlicht_resize(width, height);
 }
 
 function now() {
@@ -3519,9 +1263,9 @@ function fixGeometry(override) {
     if (!override && now() < fixGeometryPause) {
         return;
     }
-    fitTerminal();
     // A server-only run has no canvas to size: the terminal has the screen.
     if (terminalMode) {
+        fitTerminal();
         return;
     }
 
@@ -3529,12 +1273,8 @@ function fixGeometry(override) {
     var screenX;
     var screenY;
 
-    // Prevent other elements from getting focus. While the terminal covers the
-    // canvas, it is the terminal that should have it. The canvas is sized all
-    // the same, so that the first frame is drawn at the right size.
-    if (!terminalActive) {
-        canvas.focus();
-    }
+    // Prevent other elements from getting focus
+    canvas.focus();
 
     // The console takes its width off the left-hand canvas area.
     if (consoleShown()) {
@@ -3543,14 +1283,9 @@ function fixGeometry(override) {
     var dockWidth = consoleShown() ? consoleWidth : 0;
 
     var isFullScreen = document.fullscreenElement ? true : false;
-    if (isFullScreen) {
-        screenX = screen.width - dockWidth;
-        screenY = screen.height;
-    } else {
-        var headerHeight = document.getElementById('header').offsetHeight;
-        screenX = document.documentElement.clientWidth - dockWidth;
-        screenY = document.documentElement.clientHeight - headerHeight;
-    }
+    var headerHeight = isFullScreen ? 0 : document.getElementById('header').offsetHeight;
+    screenX = document.documentElement.clientWidth - dockWidth;
+    screenY = document.documentElement.clientHeight - headerHeight;
 
     // Size of the viewport (after scaling)
     var realX = screenX;
@@ -3573,7 +1308,19 @@ function fixGeometry(override) {
 }
 
 function setupResizeHandlers() {
-    window.addEventListener('resize', () => { fixGeometry(); });
+    const resize = () => { scheduleGeometry(); };
+    window.addEventListener('resize', resize);
+    window.addEventListener('orientationchange', () => {
+        resize();
+        setTimeout(resize, 250);
+    });
+    document.addEventListener('fullscreenchange', () => {
+        resize();
+        setTimeout(resize, 250);
+    });
+    if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', resize);
+    }
 
     // Needed to prevent special keys from triggering browser actions, like
     // F5 causing page reload.
@@ -3636,40 +1383,39 @@ var realEscapeTime = 0;      // last ESC keydown delivered by the browser
 var fakeEscapeTime = 0;      // last ESC keydown synthesized here
 
 function setupEscapeHandlers() {
-    // Remember unlocks the game asked for (emscripten_exit_pointerlock calls
-    // this), so they can be told apart from the user pressing ESC.
-    const exitPointerLock = document.exitPointerLock.bind(document);
-    document.exitPointerLock = () => {
-        if (document.pointerLockElement) {
-            pointerlockExitTime = now();
-        }
-        exitPointerLock();
-    };
+    if (typeof document.exitPointerLock === 'function') {
+        // Remember unlocks requested by the game so they are not treated as
+        // the user's ESC press.
+        const exitPointerLock = document.exitPointerLock.bind(document);
+        document.exitPointerLock = () => {
+            if (document.pointerLockElement) {
+                pointerlockExitTime = now();
+            }
+            exitPointerLock();
+        };
 
-    // Capture phase, and registered before the wasm module installs its own
-    // handlers, so this runs first and can swallow the event if needed.
-    window.addEventListener('keydown', (e) => {
-        if (e.code != 'Escape' || !e.isTrusted) return;
-        realEscapeTime = now();
-        if (realEscapeTime - fakeEscapeTime < ESC_DEDUPE_MS) {
-            // Luanti already got a synthetic ESC for this unlock.
-            e.preventDefault();
-            e.stopImmediatePropagation();
-        }
-    }, true);
+        // Capture phase, and registered before the wasm module installs its own
+        // handlers, so this runs first and can swallow the event if needed.
+        window.addEventListener('keydown', (e) => {
+            if (e.code != 'Escape' || !e.isTrusted) return;
+            realEscapeTime = now();
+            if (realEscapeTime - fakeEscapeTime < ESC_DEDUPE_MS) {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+            }
+        }, true);
 
-    document.addEventListener('pointerlockchange', () => {
-        if (document.pointerLockElement) return;
-        if (now() - pointerlockExitTime < ESC_DEDUPE_MS) return; // game asked for it
-        if (now() - realEscapeTime < ESC_DEDUPE_MS) return; // keydown got through
-        sendEscapeKey();
-    });
+        document.addEventListener('pointerlockchange', () => {
+            if (document.pointerLockElement) return;
+            if (now() - pointerlockExitTime < ESC_DEDUPE_MS) return;
+            if (now() - realEscapeTime < ESC_DEDUPE_MS) return;
+            sendEscapeKey();
+        });
+    }
 
-    // Force confirmation if the game is still running. Not while the page is
-    // still loading: there is nothing to lose yet, and a page stuck on an
-    // error should reload without asking.
+    // Force confirmation if the game is still running.
     window.addEventListener('beforeunload', (e) => {
-        if (mtScheduler.isSet("main_called") && !mtExited) {
+        if (!mtExited) {
             e.preventDefault();
         }
     });
@@ -3742,16 +1488,16 @@ function doPaste(text) {
 }
 
 function setupClipboardHandlers() {
-    // There is no Irrlicht device to paste into while the terminal is up (on a
-    // server-only run, that is the whole run), and the terminal does its own
-    // copy and paste. Checked per event, since the terminal goes away once the
-    // game draws.
+    // There is no Irrlicht device to paste into on a server-only run, and the
+    // terminal does its own copy and paste.
+    if (terminalMode) {
+        return;
+    }
 
     // Capture phase, and registered before the wasm module installs its own
     // handlers, so this runs first and can keep the keypress from SDL.
     window.addEventListener('keydown', (e) => {
         if (!e.isTrusted || !isPasteKey(e)) return;
-        if (terminalActive) return;
         if (!irrlicht_paste) return; // module isn't up yet
         if (isEditableTarget(e.target)) return;
 
@@ -3778,7 +1524,6 @@ function setupClipboardHandlers() {
 
     // Fires for Ctrl+V, and for a paste from the browser's own context menu.
     document.addEventListener('paste', (e) => {
-        if (terminalActive) return;
         if (!irrlicht_paste) return;
         if (isEditableTarget(e.target)) return;
         e.preventDefault();
@@ -3788,257 +1533,122 @@ function setupClipboardHandlers() {
     });
 }
 
-// The panel shown while Luanti is starting, in the middle of the terminal, so
-// that a first-time visitor knows the scrolling log is the game loading. It
-// goes once the game draws its first frame. If the start fails it turns into
-// a failure panel with a button to reload, and comes back for that even if
-// the player had closed it.
-//
-// Where the start has got to:
-//   starting  still loading
-//   done      the game is up, or Luanti has exited (the restart panel's turn)
-//   failed    the start failed and the panel says so
-var startState = 'starting';
-
-const startHTML = `
-  <button id="luanti_start_close" type="button" title="Close"
-          aria-label="Close">&times;</button>
-  <div id="luanti_start_spinner" aria-hidden="true"></div>
-  <div id="luanti_start_failmark" aria-hidden="true">!</div>
-  <h2 id="luanti_start_title">Starting Luanti...</h2>
-  <button id="luanti_start_retry" type="button">Retry</button>
-`;
-
-// Adds the style the start and restart panels share, once.
-function addPanelStyle() {
-    if (!document.getElementById('luanti_restart_style')) {
-        const style = document.createElement('style');
-        style.id = 'luanti_restart_style';
-        style.innerText = restartCSS;
-        document.head.appendChild(style);
-    }
-}
-
-// Puts the panel up, unless it is up already. Called by the launcher once the
-// page is set up, and again by startFailed().
-function showStartPanel() {
-    if (document.getElementById('luanti_start_panel')) {
-        return;
-    }
-    addPanelStyle();
-    const panel = document.createElement('div');
-    panel.id = 'luanti_start_panel';
-    panel.setAttribute('role', 'status');
-    panel.setAttribute('aria-labelledby', 'luanti_start_title');
-    panel.innerHTML = startHTML;
-    document.body.appendChild(panel);
-    document.getElementById('luanti_start_close')
-        .addEventListener('click', () => panel.remove());
-    document.getElementById('luanti_start_retry')
-        .addEventListener('click', () => window.location.reload());
-}
-
-// The start went through: the game is on screen (or, in server mode, running).
-function startSucceeded() {
-    if (startState != 'starting') {
-        return;
-    }
-    startState = 'done';
-    document.getElementById('luanti_start_panel')?.remove();
-}
-
-// The start failed. `busy` if it was because another window has the saved
-// games open. Puts the panel back if it had been closed.
-function startFailed(busy) {
-    if (startState != 'starting') {
-        return;
-    }
-    startState = 'failed';
-    showStartPanel();
-    const panel = document.getElementById('luanti_start_panel');
-    panel.classList.add('luanti_failed');
-    panel.setAttribute('role', 'alertdialog');
-    document.getElementById('luanti_start_title').innerText = busy
-        ? 'Luanti is open in another browser window'
-        : 'Failed to start Luanti';
-    document.getElementById('luanti_start_retry').focus();
-}
-
-// The panel shown once Luanti has exited, offering to start it again. It
-// floats in the middle of the terminal without dimming it, so the end of the
-// log (often the reason it exited) stays readable around it.
-// The start panel (see showStartPanel()) shares the restart panel's look.
-const restartCSS = `
-#luanti_restart_panel, #luanti_start_panel {
+// The panel shown when the game cannot start because another window is
+// already running it. It is drawn over whatever the page is showing rather
+// than replacing it, so that cancelling leaves the player where they were.
+const busyCSS = `
+#luanti_busy_overlay {
   position: fixed;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  /* Above the terminal, the console dock and the settings panel */
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
   z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(0, 0, 0, 0.65);
+  font-family: arial, sans-serif;
+}
+
+#luanti_busy_panel {
   box-sizing: border-box;
-  width: 360px;
-  max-width: calc(100% - 32px);
-  padding: 28px 28px 28px 28px;
-  border: 1px solid #5a6064;
+  max-width: 440px;
+  margin: 16px;
+  padding: 20px 24px 24px 24px;
   border-radius: 8px;
   background-color: #2b2f31;
   color: #e8e8e8;
   box-shadow: 0 4px 24px rgba(0, 0, 0, 0.6);
-  font-family: arial, sans-serif;
   text-align: center;
 }
 
-#luanti_restart_panel h2, #luanti_start_panel h2 {
-  margin: 0;
-  font-size: 20px;
-  font-weight: bold;
-}
-
-#luanti_restart_message {
-  margin: 16px 0 0 0;
-  line-height: 1.4;
-}
-
-#luanti_restart_button, #luanti_start_retry {
-  margin-top: 20px;
-  min-width: 200px;
-  padding: 14px 24px;
+#luanti_busy_panel h2 {
+  margin: 0 0 12px 0;
   font-size: 18px;
   font-weight: bold;
-  border: 0;
-  border-radius: 6px;
-  background-color: #3d7ab5;
-  color: #ffffff;
-  cursor: pointer;
 }
 
-#luanti_restart_button:hover, #luanti_start_retry:hover {
-  background-color: #4a8bc8;
+#luanti_busy_panel p {
+  margin: 0 0 20px 0;
+  font-size: 14px;
+  line-height: 1.5;
 }
 
-#luanti_restart_close, #luanti_start_close {
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  width: 30px;
-  height: 30px;
-  padding: 0;
+#luanti_busy_buttons {
+  display: flex;
+  justify-content: center;
+}
+
+#luanti_busy_buttons button {
+  min-width: 120px;
+  margin: 0 6px;
+  padding: 9px 16px;
+  font-size: 14px;
   border: 0;
   border-radius: 4px;
-  appearance: none;
-  -webkit-appearance: none;
-  background-color: transparent;
-  color: #b0b0b0;
-  font-size: 22px;
-  line-height: 30px;
   cursor: pointer;
 }
 
-#luanti_restart_close:hover, #luanti_start_close:hover {
+#luanti_busy_cancel {
   background-color: #4a4f52;
+  color: #e8e8e8;
+}
+
+#luanti_busy_retry {
+  background-color: #3d7ab5;
   color: #ffffff;
-}
-
-/* While starting, a spinner over the title. On failure, a red mark in its
-   place, and the retry button. */
-#luanti_start_spinner {
-  width: 32px;
-  height: 32px;
-  margin: 0 auto 16px auto;
-  box-sizing: border-box;
-  border: 4px solid #4a4f52;
-  border-top-color: #3d7ab5;
-  border-radius: 50%;
-  animation: luanti_spin 0.9s linear infinite;
-}
-
-@keyframes luanti_spin {
-  to { transform: rotate(360deg); }
-}
-
-#luanti_start_failmark {
-  display: none;
-  width: 40px;
-  height: 40px;
-  margin: 0 auto 14px auto;
-  border-radius: 50%;
-  background-color: #d03a3a;
-  color: #ffffff;
-  font-size: 28px;
-  font-weight: bold;
-  line-height: 40px;
-}
-
-#luanti_start_retry {
-  display: none;
-}
-
-#luanti_start_panel.luanti_failed {
-  border-color: #d03a3a;
-}
-
-#luanti_start_panel.luanti_failed #luanti_start_spinner {
-  display: none;
-}
-
-#luanti_start_panel.luanti_failed #luanti_start_failmark,
-#luanti_start_panel.luanti_failed #luanti_start_retry {
-  display: block;
-}
-
-#luanti_start_panel.luanti_failed #luanti_start_retry {
-  margin-left: auto;
-  margin-right: auto;
 }
 `;
 
-const restartHTML = `
-  <button id="luanti_restart_close" type="button" title="Close"
-          aria-label="Close">&times;</button>
-  <h2 id="luanti_restart_title"></h2>
-  <p id="luanti_restart_message"></p>
-  <button id="luanti_restart_button" type="button">Restart Luanti</button>
+const busyHTML = `
+  <div id="luanti_busy_panel" role="alertdialog" aria-modal="true"
+       aria-labelledby="luanti_busy_title" aria-describedby="luanti_busy_text">
+    <h2 id="luanti_busy_title">Luanti is running in another window</h2>
+    <p id="luanti_busy_text">Only one window at a time can use the saved games
+      and settings stored in this browser. Close the other window, then try
+      again.</p>
+    <div id="luanti_busy_buttons">
+      <button id="luanti_busy_cancel" type="button">Cancel</button>
+      <button id="luanti_busy_retry" type="button">Try Again</button>
+    </div>
+  </div>
 `;
 
-// Puts up the restart panel. Restarting reloads the page; the close button
-// just takes the panel away, leaving the terminal as it was.
-function showRestartPanel() {
-    showExitPanel('Luanti has exited', '', true);
-}
+// Puts the panel up and resolves to true if the player wants to try again,
+// false if they gave up.
+function askBusy() {
+    return new Promise((resolve) => {
+        if (!document.getElementById('luanti_busy_style')) {
+            const style = document.createElement('style');
+            style.id = 'luanti_busy_style';
+            style.innerText = busyCSS;
+            document.head.appendChild(style);
+        }
+        const overlay = document.createElement('div');
+        overlay.id = 'luanti_busy_overlay';
+        overlay.innerHTML = busyHTML;
+        document.body.appendChild(overlay);
 
-// The panel shown once Luanti is over: a title, and a message if there is
-// one. With `restart`, the buttons to restart and to close it as well;
-// without, it stays up, as the page has nothing left to offer.
-function showExitPanel(title, message, restart) {
-    if (document.getElementById('luanti_restart_panel')) {
-        return;
-    }
-    // Luanti is over, so the start is too, whichever way it went.
-    startState = 'done';
-    document.getElementById('luanti_start_panel')?.remove();
-    addPanelStyle();
-    const panel = document.createElement('div');
-    panel.id = 'luanti_restart_panel';
-    panel.setAttribute('role', 'dialog');
-    panel.setAttribute('aria-labelledby', 'luanti_restart_title');
-    panel.innerHTML = restartHTML;
-    document.body.appendChild(panel);
-    document.getElementById('luanti_restart_title').innerText = title;
-    const messageEl = document.getElementById('luanti_restart_message');
-    messageEl.innerText = message;
-    messageEl.style.display = message ? '' : 'none';
-    if (!restart) {
-        document.getElementById('luanti_restart_close').remove();
-        document.getElementById('luanti_restart_button').remove();
-        return;
-    }
-
-    document.getElementById('luanti_restart_close')
-        .addEventListener('click', () => panel.remove());
-    const restartButton = document.getElementById('luanti_restart_button');
-    restartButton.addEventListener('click', () => window.location.reload());
-    restartButton.focus();
+        const answer = (retry) => {
+            document.removeEventListener('keydown', onKey, true);
+            overlay.remove();
+            resolve(retry);
+        };
+        const onKey = (e) => {
+            if (e.key == 'Escape') {
+                e.preventDefault();
+                e.stopPropagation();
+                answer(false);
+            }
+        };
+        document.addEventListener('keydown', onKey, true);
+        document.getElementById('luanti_busy_cancel')
+            .addEventListener('click', () => answer(false));
+        const retryButton = document.getElementById('luanti_busy_retry');
+        retryButton.addEventListener('click', () => answer(true));
+        retryButton.focus();
+    });
 }
 
 class LuantiArgs {
@@ -4067,6 +1677,31 @@ class LuantiArgs {
         if (this.world) args.push('--world', this.world);
         args.push(...this.extra);
         return args;
+    }
+
+    toQueryString() {
+        const params = new URLSearchParams();
+        if (this.go) params.append('go', '');
+        if (this.server) params.append('server', '');
+        if (this.name) params.append('name', this.name);
+        if (this.password) params.append('password', this.password);
+        if (this.gameid) params.append('gameid', this.gameid);
+        if (this.address) params.append('address', this.address);
+        if (this.port) params.append('port', this.port.toString());
+        if (this.world) params.append('world', this.world);
+        const extra_packs = [];
+        this.packs.forEach(v => {
+            if (v != 'base' && v != this.gameid) {
+                extra_packs.push(v);
+            }
+        });
+        if (extra_packs.length) {
+            params.append('packs', extra_packs.join(','));
+        }
+        if (this.extra.length) {
+            params.append('extra', this.extra.join(','));
+        }
+        return params.toString();
     }
 
     static fromQueryString(qs) {
@@ -4099,50 +1734,54 @@ class LuantiArgs {
 
 // Persistent storage
 //
-// With persistent storage the whole /luanti tree survives a reload: worlds,
-// minetest.conf, the cache and anything installed from ContentDB. The wasm
-// module does file operations, so the page never touches OPFS itself, apart
-// from the lock of the 'opfs' mode (StorageLock).
+// When the browser has an origin private file system (OPFS), the whole /luanti
+// tree lives there instead of in memory: worlds, minetest.conf, the cache and
+// anything installed from ContentDB survive a reload, and a data pack only has
+// to be downloaded and unpacked when its contents actually change.
 //
-// Packs are downloaded and unpacked on every run, over whatever an earlier run
-// left there. They are served immutable, so the download is usually cached.
+// The wasm module does the mounting, because OPFS writes are only possible from
+// a worker. The page can still read it though, and doing so here means an
+// already-installed pack is never fetched in the first place.
+//
+// The OPFS tree mirrors the tree the module sees: the OPFS directory `luanti`
+// is what gets mounted at /luanti (see emsdk_wasmfs_opfs_subdir.patch), so a
+// path below is the module's own path without the leading slash.
 
-// The file the lock that keeps two windows apart is taken on, in 'opfs' mode.
-// Nothing reads or writes it; it exists only to be locked. See StorageLock.
+// Mirrors PACK_DB_DIR in mainloop.cpp.
+const PACK_DB_DIR = 'luanti/.packs';
+
+// Where Luanti keeps its worlds. The build runs in place, so path_user is the
+// Luanti root and this is the only place getAvailableWorlds() looks.
+const WORLDS_DIR = 'luanti/worlds';
+const WORLDS_PATH = '/' + WORLDS_DIR;
+
+// Where Luanti looks for games. Mirrors GAMES_DIR in mainloop.cpp.
+const GAMES_DIR = 'luanti/games';
+
+// Luanti settings file
+const CONF_FILE = 'luanti/minetest.conf';
+
+// The file the lock that keeps two windows apart is taken on. Nothing reads or
+// writes it; it exists only to be locked. See StorageLock.
 const LOCK_FILE = 'luanti/.lockfile';
 
-// Handing persistent storage over from one page to the next. A page lets go of
-// it (the volume's files, or the lock in 'opfs' mode) by ending the worker
-// that holds it, and the browser closes the handles some time after that: on
-// a reload, often after the new page has already tried to open them. So a page
-// that lets go writes down when it started to, and a page that finds the
-// storage held keeps trying for STORAGE_HANDOVER_MS if that was less than
-// STORAGE_HANDOVER_MS ago. If not, a window still running Luanti has it, and
-// there is no point waiting.
-const STORAGE_RELEASED_KEY = 'luanti_storage_released';
-const STORAGE_HANDOVER_MS = 5000;
+// These packs install outside /luanti (the CA certificate bundle lands in
+// /etc/ssl/certs, which is always in memory), so they cannot be remembered and
+// must be unpacked on every run.
+const VOLATILE_PACKS = new Set(['certs']);
 
-// Called by a page that holds persistent storage as it starts to let go.
-function noteStorageReleased() {
-    try {
-        localStorage.setItem(STORAGE_RELEASED_KEY, String(Date.now()));
-    } catch (err) {
-        // Without localStorage, a reload may find the storage still held.
-    }
-}
+// These packs are part of the release rather than the content: they are built
+// alongside luanti.wasm and only make sense with it, so they always come from
+// the directory the release was published in, whatever packs directory the
+// page has since picked out for games.
+const RELEASE_PACKS = new Set(['base', 'certs']);
 
-// How long to keep trying to open persistent storage that is held, once it is
-// found to be.
-function storageRetryMs() {
-    let released = 0;
-    try {
-        released = Number(localStorage.getItem(STORAGE_RELEASED_KEY)) || 0;
-    } catch (err) {
-        return 0;
-    }
-    const age = Date.now() - released;
-    return (released > 0 && age >= 0 && age < STORAGE_HANDOVER_MS) ? STORAGE_HANDOVER_MS : 0;
-}
+// The version recorded for a game installed from a zip, in place of the pack
+// version a downloaded game carries. No pack is ever served under this, which
+// is what says a game is the player's own rather than one of ours: there is
+// nowhere to fetch it from and no newer version of it to offer.
+// Mirrors LOCAL_PACK_VERSION in mainloop.cpp.
+const LOCAL_PACK_VERSION = 'local';
 
 // A minetest.conf key and value as the module's parser reads them: one line
 // each, and nothing that would look like the start of another entry.
@@ -4156,27 +1795,254 @@ function confPair(key, value) {
     return [key, value];
 }
 
-// The pack name is inserted into a URL for download. Make sure it is safe.
+// A pack name becomes part of a URL and of a file name. Keep it boring.
+// Mirrors validPackName() in mainloop.cpp.
 function validPackName(name) {
     return /^[A-Za-z0-9_][A-Za-z0-9_.-]{0,63}$/.test(name);
 }
 
-// In 'opfs' mode, only one browser window at a time can run Luanti from
-// persistent storage, or else corruption may occur. So this lock is held for
-// as long as the window is using it. ('volume' mode needs none: the volume's
-// device worker holds exclusive handles on the volume's files. 'memory' mode
-// shares nothing.)
+function opfsSupported() {
+    return (typeof navigator !== 'undefined' && navigator.storage &&
+            typeof navigator.storage.getDirectory === 'function' &&
+            typeof FileSystemDirectoryHandle !== 'undefined' &&
+            typeof FileSystemFileHandle !== 'undefined');
+}
+
+async function opfsListNames(dir) {
+    const names = [];
+    if (typeof dir.keys === 'function') {
+        for await (const name of dir.keys()) {
+            names.push(name);
+        }
+    } else {
+        for await (const [name] of dir) {
+            names.push(name);
+        }
+    }
+    return names;
+}
+
+// Walks `path` from `dir`, one component at a time, since OPFS only ever hands
+// out a single child at a time.
+async function opfsGetDirectory(dir, path, create) {
+    for (const part of path.split('/')) {
+        if (part) {
+            dir = await dir.getDirectoryHandle(part, { create });
+        }
+    }
+    return dir;
+}
+
+// Returns the OPFS root, or null if this browser/origin has no usable one.
+async function openStorageRoot() {
+    if (!opfsSupported()) {
+        return null;
+    }
+    let root;
+    try {
+        root = await navigator.storage.getDirectory();
+        // Creating the pack database doubles as a check that this origin is
+        // actually allowed to write, and creates the directory the module
+        // mounts at /luanti before it tries to.
+        await opfsGetDirectory(root, PACK_DB_DIR, true);
+    } catch (err) {
+        consolePrint(`Could not open persistent storage: ${err}`);
+        return null;
+    }
+    return root;
+}
+
+// What a pack URL says about the contents it serves. Pack paths carry the
+// release id and are served immutable, so the path identifies the contents.
+// The origin is left out, so that a pack stays installed when the same release
+// is later fetched from a different mirror.
+function packVersion(packUrl) {
+    try {
+        return new URL(packUrl, window.location.href).pathname;
+    } catch (err) {
+        return packUrl;
+    }
+}
+
+// The packs recorded as installed, as [{name, version}] sorted by name, or
+// null if the pack database cannot be read.
+async function readInstalledPacks(root) {
+    let entries;
+    try {
+        const dir = await opfsGetDirectory(root, PACK_DB_DIR, false);
+        entries = await opfsListNames(dir);
+    } catch (err) {
+        return null;
+    }
+    const packs = [];
+    for (const entry of entries) {
+        // Only `.ver` is written once an install has fully succeeded.
+        if (!entry.endsWith('.ver')) {
+            continue;
+        }
+        const name = entry.slice(0, -'.ver'.length);
+        if (!validPackName(name)) {
+            continue;
+        }
+        const version = await readPackVersion(root, name);
+        if (version !== null) {
+            packs.push({name: name, version: version});
+        }
+    }
+    packs.sort((a, b) => (a.name < b.name) ? -1 : ((a.name > b.name) ? 1 : 0));
+    return packs;
+}
+
+// The worlds saved in `root`, as [{dir, path, name, gameid, mtime}] sorted by
+// name.
+//
+// A world is a directory under worlds/ holding a world.mt, which says what game
+// it belongs to and, if the player renamed it, what to call it. Worlds without
+// one are old enough that Luanti has to guess at the game, and are left out.
+// Mirrors getAvailableWorlds() in subgames.cpp.
+async function readWorlds(root) {
+    let dir, names;
+    try {
+        dir = await opfsGetDirectory(root, WORLDS_DIR, false);
+        names = await opfsListNames(dir);
+    } catch (err) {
+        return [];
+    }
+    const worlds = [];
+    for (const name of names) {
+        let worldDir, conf;
+        try {
+            worldDir = await dir.getDirectoryHandle(name, { create: false });
+            const handle = await worldDir.getFileHandle('world.mt');
+            conf = parseConf(await (await handle.getFile()).text());
+        } catch (err) {
+            // A file, or a directory that is not a world.
+            continue;
+        }
+        const gameid = conf.get('gameid');
+        if (!gameid) {
+            continue;
+        }
+        worlds.push({
+            dir: name,
+            path: WORLDS_PATH + '/' + name,
+            name: conf.get('world_name') || name,
+            gameid: gameid,
+            mtime: await newestFileTime(worldDir),
+        });
+    }
+    worlds.sort((a, b) => (a.name < b.name) ? -1 : ((a.name > b.name) ? 1 : 0));
+    return worlds;
+}
+
+// When anything directly inside `dir` was last written, in milliseconds since
+// the epoch, or 0 if that cannot be told. A world's map and player databases
+// are only written while it is being served, so for a world directory this is
+// near enough to when it was last played.
+async function newestFileTime(dir) {
+    let newest = 0;
+    let names;
+    try {
+        names = await opfsListNames(dir);
+    } catch (err) {
+        return 0;
+    }
+    for (const name of names) {
+        try {
+            const file = await (await dir.getFileHandle(name)).getFile();
+            if (file.lastModified > newest) {
+                newest = file.lastModified;
+            }
+        } catch (err) {
+            // A subdirectory rather than a file. Nothing to read a time from.
+        }
+    }
+    return newest;
+}
+
+// The `key = value` pairs in a Luanti config file, as a Map. Comments and the
+// group syntax the settings menu writes are skipped over rather than parsed:
+// nothing this reads for is ever written as a group.
+function parseConf(text) {
+    const conf = new Map();
+    const lines = text.split('\n');
+    for (let i = 0; i < lines.length; i++) {
+        const line = lines[i].trim();
+        const eq = line.indexOf('=');
+        if (line === '' || line[0] === '#' || eq < 0) {
+            continue;
+        }
+        const key = line.slice(0, eq).trim();
+        const value = line.slice(eq + 1).trim();
+        if (value === '"""') {
+            // A multi-line value. Its lines are not keys, so skip past them.
+            while (++i < lines.length && lines[i].trim() !== '"""') {
+            }
+            continue;
+        }
+        conf.set(key, value);
+    }
+    return conf;
+}
+
+// Read the contents of file at `path` (relative to directory handle `root`)
+async function opfsReadFile(root, path) {
+    const cut = path.lastIndexOf('/');
+    try {
+        const dir = await opfsGetDirectory(root, path.slice(0, cut), false);
+        const handle = await dir.getFileHandle(path.slice(cut + 1));
+        return await (await handle.getFile()).text();
+    } catch (err) {
+        return null;
+    }
+}
+
+// The settings a previous run left in minetest.conf, as a Map, or null if
+// there is no readable file. Luanti rewrites this file as the player changes
+// settings in-game, so it is where an in-game choice can be read back.
+async function readSavedConf(root) {
+    const text = await opfsReadFile(root, CONF_FILE);
+    return (text === null) ? null : parseConf(text);
+}
+
+// What the game `name` says about itself in its game.conf, as a Map, or null
+// if persistent storage holds no such game.
+async function readGameConf(root, name) {
+    const text = await opfsReadFile(root, GAMES_DIR + '/' + name + '/game.conf');
+    return (text === null) ? null : parseConf(text);
+}
+
+// The version of `name` recorded by a previous run, or null if it is not
+// installed. Written by emloop_install_pack once unpacking succeeded.
+async function readPackVersion(root, name) {
+    try {
+        const dir = await opfsGetDirectory(root, PACK_DB_DIR, false);
+        const handle = await dir.getFileHandle(name + '.ver');
+        return (await (await handle.getFile()).text()).trim();
+    } catch (err) {
+        return null;
+    }
+}
+
+// Only one browser window at a time can run Luanti from persistent storage,
+// or else corruption may occur. So when persistent storage is enabled, this
+// lock is held while the game is running.
 class StorageLock {
     #worker = null;
     #held = false;
 
-    // Returns true on success, false if another window is holding the lock.
-    // Throws if the lock worker could not be loaded.
+    // Returns True on success, false if another window is holding the lock.
     async acquire() {
         if (this.#held) {
             return true;
         }
-        const reply = await this.#ask({ cmd: 'lock', path: LOCK_FILE });
+        let reply;
+        try {
+            reply = await this.#ask({ cmd: 'lock', path: LOCK_FILE });
+        } catch (err) {
+            alert(`Could not lock persistent storage: ${err.message}`);
+            return false;
+        }
         if (reply.ok) {
             this.#held = true;
             return true;
@@ -4190,9 +2056,6 @@ class StorageLock {
     }
 
     release() {
-        if (this.#held) {
-            noteStorageReleased();
-        }
         if (this.#worker) {
             // Ending the worker releases the handle, and still works while the
             // page is being torn down.
@@ -4237,17 +2100,44 @@ class StorageLock {
     }
 }
 
-class LuantiLauncher {
-    // Set once the storage probe has started, after which the storage mode
-    // can no longer be changed.
-    #storageProbeStarted = false;
+// Firefox creates files in persistent storage about ten times slower than
+// other browsers do, and unpacking a game means creating thousands of them,
+// which takes minutes. Firefox forks carry the same engine and the same cost,
+// and they all say Firefox here.
+function isFirefox() {
+    return /Firefox\//.test(navigator.userAgent);
+}
 
-    // In 'opfs' mode, held for as long as this window is the one running the
-    // game. Unused in the other modes.
+function getDefaultStorage() {
+    const params = new URLSearchParams(window.location.search);
+    if (!params.has("storage")) {
+        // Persistent storage is unusably slow on Firefox, so nothing is kept
+        // there unless the parameter below asks for it.
+        return isFirefox() ? 'memory' : 'auto';
+    }
+    const storage = params.get("storage");
+    if (storage != 'auto' && storage != 'memory') {
+        alert(`Invalid storage parameter: ${storage}`);
+        return 'auto';
+    }
+    return storage;
+}
+
+class LuantiLauncher {
+    #storageProbe = null;
+
+    // Set by launch() and cleared again if the player cancels, so that a
+    // launch waiting on another window cannot be started a second time.
+    #launching = false;
+
+    // Held for as long as this window is the one running the game.
     #lock = new StorageLock();
 
-    // Takes over the page: the body is replaced with the full-window terminal,
-    // with the canvas under it, and the wasm module starts loading.
+    // Games installed from a ZIP the player dropped on the page. Persistent
+    // storage remembers these by the version recorded for the pack; this is
+    // what carries one through a visit that is not storing anything.
+    #localPacks = new Set();
+
     constructor() {
         if (mtLauncher !== null) {
             throw new Error("There can be only one launcher");
@@ -4255,153 +2145,421 @@ class LuantiLauncher {
         mtLauncher = this;
         this.args = null;
         this.onprogress = null; // function(name, percent done)
+        this.onready = null; // function()
         this.onerror = null; // function(message)
+        this.onprint = null; // function(text)
         this.onexit = null; // function(status) when main() returns
+        // Called when the player cancels a launch that was blocked by
+        // another window. Defaults to reloading the page.
+        this.oncancel = null;
         this.addedPacks = new Set();
-        this.proxyUrl = "wss://luanti.dustlabs.io:7777/";
-        this.proxyWtUrl = "https://luanti.dustlabs.io:7770/";
-        // See setPeers().
-        this.proxyPeers = [];
+        // pack name -> a promise settled once the module has unpacked it.
+        this.packInstalls = new Map();
+        // pack name -> a promise settled once the module has deleted it.
+        this.packRemovals = new Map();
+        // 'kind:name' -> a promise settled once the module has measured it.
+        this.usageQueries = new Map();
+        // world directory -> a promise settled once the module has deleted it.
+        this.worldDeletions = new Map();
+        // world directory -> a promise settled once the module has packed it.
+        this.worldZips = new Map();
+        // 'kind:name' -> a promise settled once the module has installed it
+        // from a zip.
+        this.zipInstalls = new Map();
+        this.proxyUrl = "wss://luanti.dustlabs.io/proxy";
+        this.packsDir = DEFAULT_PACKS_DIR;
+        this.packsDirIsCors = false;
         this.conf = new Map();
         this.confOverrides = new Map();
-        // 'memory' | 'opfs' | 'volume'. See setStorage().
-        this.storageMode = 'volume';
-        this.storageFailed = false;
-        // Set once the wasm module has mounted persistent storage at /luanti.
+        // 'auto' | 'memory'
+        this.storageMode = getDefaultStorage();
+        // Set once the OPFS probe finishes / once the wasm module has mounted.
+        this.storageRoot = null;
+        this.storageAvailable = false;
         this.storageActive = false;
 
         // The lock would go away on its own when the page is destroyed, but doing it
         // here makes it happen sooner.
         window.addEventListener('pagehide', (event) => {
-            if (!event.persisted && this.#holdsVolume()) {
-                // Before the commit, which can take a while: the page is
-                // letting go from here on. See STORAGE_HANDOVER_MS.
-                noteStorageReleased();
-            }
-            this.#syncVolume();
             if (!event.persisted) {
-                // The device worker would otherwise keep the volume's files
-                // open until this document is destroyed, and a reloaded page
-                // could not open them. Terminating still lets go of them
-                // asynchronously, which the next page allows for by retrying.
-                this.closeVolume();
                 this.#lock.release();
             }
         });
-        // A hidden tab may be discarded without ever seeing pagehide, so the
-        // volume's pending writes are committed as soon as it is hidden.
-        document.addEventListener('visibilitychange', () => {
-            if (document.visibilityState == 'hidden') {
-                this.#syncVolume();
-            }
-        });
 
-        activateBody();
-        showStartPanel();
-        startTerminal().catch((err) => {
-            consolePrint(`Could not start the terminal: ${err.message}`);
-        });
-
-        // The probe runs from the scheduler, on the next animation frame, so
-        // that setStorage() can still be called right after the constructor.
-        mtScheduler.addCondition("storageProbed", () => {
-            this.#storageProbeStarted = true;
-            this.#probeStorage();
-        });
+        mtScheduler.addCondition("storageProbed");
+        this.#storageProbe = this.#probeStorage();
 
         mtScheduler.addCondition("wasmReady", loadWasm);
         mtScheduler.addCondition("fsReady", initFs, ['wasmReady', 'storageProbed']);
         mtScheduler.addCondition("launch_called");
-        mtScheduler.addCondition("ready", () => mtScheduler.setCondition("ready"), ['fsReady']);
+        mtScheduler.addCondition("ready", this.#notifyReady.bind(this), ['fsReady']);
         mtScheduler.addCondition("main_called", callMain, ['ready', 'launch_called']);
         this.addPack('base');
         this.addPack('certs');
     }
 
-    // Chooses where /luanti lives. Must be called straight after the
-    // constructor, before the page returns to the event loop:
-    //   'volume'  persistent, every file inside one OPFS file (the default)
-    //   'opfs'    persistent, one OPFS file for every file
-    //   'memory'  nothing is kept after the page closes
-    // If persistent storage turns out to be unusable, the launcher stops and
-    // says so through onerror, rather than carrying on without it.
-    setStorage(mode) {
-        if (!(mode in STORAGE_MODES)) {
-            throw new Error(`Invalid storage mode: ${mode}`);
-        }
-        if (this.#storageProbeStarted) {
-            throw new Error("setStorage() must be called right after the launcher is created");
-        }
-        this.storageMode = mode;
-    }
-
-    // Stops everything with an error the player gets to see. Called before
-    // the probe has run, it keeps the storage from ever being set up. `busy`
-    // if the storage is in use by another window.
-    failStorage(message, busy = false) {
-        if (this.storageFailed) {
-            return;
-        }
-        this.storageFailed = true;
-        consolePrint(message);
-        if (this.onerror) {
-            this.onerror(message);
-        }
-        startFailed(busy);
-    }
-
-    // Everything that has to happen before the module is asked to mount
-    // /luanti. Only 'opfs' mode has anything to do: take the window lock.
     async #probeStorage() {
-        if (this.storageFailed) {
-            return;
-        }
-        if (this.storageMode == 'opfs') {
-            // A reloaded page may get here before the old page's lock worker
-            // has let go of the lock. See STORAGE_HANDOVER_MS.
-            let deadline = null;
-            let delay = 25;
-            for (;;) {
-                let locked;
-                try {
-                    locked = await this.#lock.acquire();
-                } catch (err) {
-                    this.failStorage(`Could not lock persistent storage: ${err.message}`);
-                    return;
-                }
-                if (locked) {
-                    break;
-                }
-                if (deadline === null) {
-                    deadline = performance.now() + storageRetryMs();
-                }
-                if (performance.now() >= deadline) {
-                    this.failStorage("Persistent storage is in use by another window. " +
-                                     "Close it and reload this page.", true);
-                    return;
-                }
-                await new Promise((resolve) => setTimeout(resolve,
-                    Math.min(delay, Math.max(0, deadline - performance.now()))));
-                delay = Math.min(delay * 2, 500);
-            }
+        if (this.storageMode != 'memory') {
+            this.storageRoot = await openStorageRoot();
+            this.storageAvailable = (this.storageRoot !== null);
         }
         mtScheduler.setCondition("storageProbed");
     }
 
-    // Commits the volume's pending writes, if there is a volume. Not after
-    // exit: emloop_exited() made the last commit, and the module's threads are
-    // gone, one of them possibly still holding the volume's lock.
-    #syncVolume() {
-        if (this.storageMode == 'volume' && this.storageActive && !mtExited &&
-            typeof Module._volume_sync === 'function') {
-            Module._volume_sync();
+    // True once the wasm module has confirmed /luanti is backed by OPFS.
+    // Only meaningful after 'onready'.
+    isPersistent() {
+        return this.storageActive;
+    }
+
+    // True once launch() has been called and not cancelled. Nothing can be
+    // installed or removed after that: the module is running Luanti, or is
+    // about to be once another window lets go of it.
+    isLaunched() {
+        return this.#launching || mtScheduler.isSet("launch_called");
+    }
+
+    // The packs left in persistent storage by this or an earlier visit, as
+    // [{name, version}] sorted by name. Empty without persistent storage,
+    // since nothing outlives the page then.
+    //
+    // This waits for the module to mount /luanti, so it resolves no earlier
+    // than 'onready'.
+    async listInstalledPacks() {
+        await this.#storageProbe;
+        if (!this.storageAvailable || !(await mtFsActive)) {
+            return [];
+        }
+        return (await readInstalledPacks(this.storageRoot)) || [];
+    }
+
+    // The worlds saved in persistent storage, as [{dir, path, name, gameid}]
+    // sorted by name. Empty without persistent storage, since a world made
+    // then only lives as long as the page does.
+    //
+    // Like listInstalledPacks(), this resolves no earlier than 'onready'.
+    async listWorlds() {
+        await this.#storageProbe;
+        if (!this.storageAvailable || !(await mtFsActive)) {
+            return [];
+        }
+        return await readWorlds(this.storageRoot);
+    }
+
+    // The language saved in minetest.conf, or null if there is none to read:
+    // no persistent storage, no file yet, or a code this build does not have.
+    //
+    // Unlike listWorlds() this does not wait for the module to mount /luanti,
+    // so that the page can fill in its language selector without waiting for
+    // the wasm module to load. The file is whatever the last run left behind
+    // either way, since mounting does not write it.
+    async savedLang() {
+        await this.#storageProbe;
+        if (!this.storageAvailable) {
+            return null;
+        }
+        const conf = await readSavedConf(this.storageRoot);
+        const lang = conf ? conf.get('language') : null;
+        // Luanti writes an empty value for "whatever the system says", which
+        // is not something the selector can show.
+        return (lang && SUPPORTED_LANGUAGES_MAP.has(lang)) ? lang : null;
+    }
+
+    // What a language selector on the page should start on: the language the
+    // player last played in, so that a change made in-game is carried over,
+    // and otherwise the default for this visit.
+    //
+    // A ?lang= parameter asks for a language for this visit specifically, so
+    // it wins over what was saved.
+    async initialLang() {
+        if (!new URLSearchParams(window.location.search).has("lang")) {
+            const saved = await this.savedLang();
+            if (saved !== null) {
+                return saved;
+            }
+        }
+        return getDefaultLanguage();
+    }
+
+    // The version the current packs directory would install for `name`. A pack
+    // recorded under a different version is out of date, and adding it again
+    // replaces what is installed.
+    availablePackVersion(name) {
+        return packVersion(this.#packsDirFor(name) + '/' + name + '.pack');
+    }
+
+    // The directory `name` is served from.
+    #packsDirFor(name) {
+        return RELEASE_PACKS.has(name) ? DEFAULT_PACKS_DIR : this.packsDir;
+    }
+
+    // Take `name` back out of persistent storage: everything it installed is
+    // deleted, and it stops counting as installed. Worlds and anything the
+    // player installed themselves are not part of a pack, and stay.
+    //
+    // The module does the deleting, because /luanti is mounted there: deleting
+    // underneath the mount from here would leave it still seeing the files.
+    // How far along it is arrives through onprogress as `remove:<name>`.
+    async removePack(name) {
+        if (mtScheduler.isSet("launch_called")) {
+            throw new Error("Cannot remove packs after launch");
+        }
+        if (!validPackName(name)) {
+            throw new Error(`Invalid pack name: ${name}`);
+        }
+        await this.#storageProbe;
+        // Waiting on the mount also waits for the module to be callable.
+        if (!this.storageAvailable || !(await mtFsActive)) {
+            throw new Error("There is no persistent storage to remove from");
+        }
+        const removal = this.#packRemoval(name);
+        const namePtr = stringToNewUTF8(name);
+        emloop_remove_pack(namePtr);
+        _free(namePtr);
+        if (!(await removal.promise)) {
+            throw new Error(`Could not remove ${name}`);
+        }
+        // Adding it again has to download and unpack it afresh, from the
+        // server: a game that came from a zip is not there any more either.
+        this.#localPacks.delete(name);
+        this.addedPacks.delete(name);
+        this.packInstalls.delete(name);
+        mtScheduler.removeCondition("fetched:" + name);
+        mtScheduler.removeCondition("installed:" + name);
+    }
+
+    // How much space `name` is taking up in persistent storage, in bytes, or
+    // null if that cannot be told. `kind` is 'pack' for an installed pack,
+    // which counts only what the pack itself laid down, or 'world' for a saved
+    // world, which counts everything in it.
+    //
+    // The module does the adding up, on the worker that runs main(). Walking a
+    // whole tree from the page would mean a round trip to the OPFS worker for
+    // every single file, and the page would be sitting still throughout.
+    async diskUsage(kind, name) {
+        await this.#storageProbe;
+        if (!this.storageAvailable || !(await mtFsActive)) {
+            return null;
+        }
+        // After launch the module is running the game and no longer answering.
+        if (mtScheduler.isSet("launch_called")) {
+            return null;
+        }
+        const key = `${kind}:${name}`;
+        const existing = this.usageQueries.get(key);
+        if (existing) {
+            return existing.promise;
+        }
+        const entry = {};
+        entry.promise = new Promise((resolve) => { entry.resolve = resolve; });
+        this.usageQueries.set(key, entry);
+        const kindPtr = stringToNewUTF8(kind);
+        const namePtr = stringToNewUTF8(name);
+        emloop_disk_usage(kindPtr, namePtr);
+        _free(kindPtr);
+        _free(namePtr);
+        return entry.promise;
+    }
+
+    // Internal. Called once the module has measured something.
+    noteUsage(kind, name, bytes) {
+        const key = `${kind}:${name}`;
+        const entry = this.usageQueries.get(key);
+        if (entry) {
+            this.usageQueries.delete(key);
+            entry.resolve(bytes);
         }
     }
 
-    // True once launch() has been called. No packs can be added after that:
-    // the module is running Luanti, or is about to be.
-    isLaunched() {
-        return mtScheduler.isSet("launch_called");
+    // Delete the saved world in the `dir` directory, and everything in it.
+    // There is no undoing this, and no copy anywhere else.
+    //
+    // The module does the deleting, for the same reason it does the deleting
+    // of a pack: /luanti is mounted there. How far along it is arrives through
+    // onprogress as `delete:<dir>`.
+    async deleteWorld(dir) {
+        if (mtScheduler.isSet("launch_called")) {
+            throw new Error("Cannot delete worlds after launch");
+        }
+        await this.#storageProbe;
+        if (!this.storageAvailable || !(await mtFsActive)) {
+            throw new Error("There is no persistent storage to delete from");
+        }
+        if (this.worldDeletions.has(dir)) {
+            throw new Error(`Already deleting ${dir}`);
+        }
+        const entry = {};
+        entry.promise = new Promise((resolve) => { entry.resolve = resolve; });
+        this.worldDeletions.set(dir, entry);
+        const dirPtr = stringToNewUTF8(dir);
+        emloop_delete_world(dirPtr);
+        _free(dirPtr);
+        if (!(await entry.promise)) {
+            throw new Error(`Could not delete ${dir}`);
+        }
+    }
+
+    // Internal. Called once the module is done deleting `dir`, with whether
+    // there was anything there to delete.
+    noteWorldDeleted(dir, ok) {
+        const entry = this.worldDeletions.get(dir);
+        if (entry) {
+            this.worldDeletions.delete(dir);
+            entry.resolve(ok);
+        }
+    }
+
+    // Pack the saved world in the `dir` directory into a zip archive, and
+    // resolve to it as a Blob for the page to hand to the player.
+    //
+    // Reading and compressing happen in the module, which is the only place
+    // that can read the world without a round trip per file. How far along it
+    // is arrives through onprogress as `zip:<dir>`.
+    async zipWorld(dir) {
+        if (mtScheduler.isSet("launch_called")) {
+            throw new Error("Cannot pack worlds after launch");
+        }
+        await this.#storageProbe;
+        if (!this.storageAvailable || !(await mtFsActive)) {
+            throw new Error("There is no persistent storage to read from");
+        }
+        if (this.worldZips.has(dir)) {
+            throw new Error(`Already packing ${dir}`);
+        }
+        const entry = {};
+        entry.promise = new Promise((resolve) => { entry.resolve = resolve; });
+        this.worldZips.set(dir, entry);
+        const dirPtr = stringToNewUTF8(dir);
+        emloop_zip_world(dirPtr);
+        _free(dirPtr);
+        const blob = await entry.promise;
+        if (!blob) {
+            throw new Error(`Could not pack ${dir}`);
+        }
+        return blob;
+    }
+
+    // Internal. Called once the module is done packing `dir`, with the archive
+    // or with null if it could not be made.
+    noteWorldZipped(dir, blob) {
+        const entry = this.worldZips.get(dir);
+        if (entry) {
+            this.worldZips.delete(dir);
+            entry.resolve(blob);
+        }
+    }
+
+    // What persistent storage holds for the game `name`, as {name, title}, or
+    // null if there is no such game. A game the player installed from a zip of
+    // their own has no catalog entry to be named from, so this is where the
+    // page finds a name for it.
+    async gameInfo(name) {
+        await this.#storageProbe;
+        if (!this.storageAvailable || !(await mtFsActive)) {
+            return null;
+        }
+        const conf = await readGameConf(this.storageRoot, name);
+        if (!conf) {
+            return null;
+        }
+        // "name" is what game.conf called the title before it was renamed, and
+        // games old enough to still use it are the ones least likely to be in
+        // the catalog.
+        return {name: name, title: conf.get('title') || conf.get('name') || name};
+    }
+
+    // Whether persistent storage already holds a world directory called `dir`,
+    // whether or not what is in it is a world Luanti would list. Installing
+    // over one replaces everything in it, so what matters is that the
+    // directory is taken, not that it holds a world worth keeping.
+    async worldExists(dir) {
+        await this.#storageProbe;
+        if (!this.storageAvailable || !(await mtFsActive)) {
+            return false;
+        }
+        try {
+            await opfsGetDirectory(this.storageRoot, WORLDS_DIR + '/' + dir, false);
+            return true;
+        } catch (err) {
+            return false;
+        }
+    }
+
+    // Install a world or a game from a zip archive, replacing whatever is
+    // installed under the same name: the old directory is deleted first, so
+    // that files the old one had and the new one does not are not left behind
+    // to be loaded alongside it.
+    //
+    // `kind` is 'world' or 'game'. `name` is the directory to install as, `dir`
+    // for a world and the game's own folder name for a game. `prefix` is the
+    // folder inside the archive that holds it, which is '' when the archive is
+    // that folder itself. `count` is how many entries lie below that prefix,
+    // which the progress reported along the way counts off. `data` is the
+    // archive, as an ArrayBuffer or a typed array.
+    //
+    // A game is recorded as installed under LOCAL_PACK_VERSION, so that it is
+    // listed, measured and uninstalled like a downloaded one, and never looked
+    // for on the server.
+    //
+    // The module does the unpacking, for the same reason it does a pack's:
+    // /luanti is mounted there, and unpacking from here would mean a round trip
+    // to the worker that owns persistent storage for every file in the
+    // archive. How far along it is arrives through onprogress as `wipe:<name>`
+    // while what was there is cleared out, and `unzip:<name>` while the archive
+    // is unpacked.
+    async installZip(kind, name, prefix, count, data) {
+        if (mtScheduler.isSet("launch_called")) {
+            throw new Error("Cannot install after launch");
+        }
+        if (kind != 'world' && kind != 'game') {
+            throw new Error(`Invalid install kind: ${kind}`);
+        }
+        if (kind == 'game' && !validPackName(name)) {
+            throw new Error(`Invalid game name: ${name}`);
+        }
+        await this.#storageProbe;
+        // Waiting on the mount also waits for the module to be callable. This
+        // works without persistent storage, where the install lasts as long as
+        // the page does and no longer.
+        await mtFsActive;
+        const key = `${kind}:${name}`;
+        if (this.zipInstalls.has(key)) {
+            throw new Error(`Already installing ${name}`);
+        }
+        const bytes = (data instanceof Uint8Array) ? data : new Uint8Array(data);
+        // The module takes ownership of this and frees it when it is done.
+        const buf = _malloc(bytes.byteLength);
+        if (!buf) {
+            throw new Error(`Not enough memory to unpack ${name}`);
+        }
+        HEAPU8.set(bytes, buf);
+        const entry = {};
+        entry.promise = new Promise((resolve) => { entry.resolve = resolve; });
+        this.zipInstalls.set(key, entry);
+        const kindPtr = stringToNewUTF8(kind);
+        const namePtr = stringToNewUTF8(name);
+        const prefixPtr = stringToNewUTF8(prefix);
+        emloop_install_zip(kindPtr, namePtr, prefixPtr, count, buf, bytes.byteLength);
+        _free(kindPtr);
+        _free(namePtr);
+        _free(prefixPtr);
+        if (!(await entry.promise)) {
+            throw new Error(`Could not install ${name}`);
+        }
+        if (kind == 'game') {
+            this.#localPacks.add(name);
+        }
+    }
+
+    // Internal. Called once the module is done installing from a zip, with
+    // whether it worked.
+    noteZipInstalled(kind, name, ok) {
+        const key = `${kind}:${name}`;
+        const entry = this.zipInstalls.get(key);
+        if (entry) {
+            this.zipInstalls.delete(key);
+            entry.resolve(ok);
+        }
     }
 
     // Ask the browser not to evict the saved worlds. Chrome decides silently
@@ -4417,22 +2575,26 @@ class LuantiLauncher {
         }
     }
 
-    // url is the proxy's WebSocket URL (wss://). wtUrl is its WebTransport
-    // URL (https://), which is preferred when the browser supports it and the
-    // proxy answers over it, with the WebSocket as the fallback. Leave wtUrl
-    // out to use only the WebSocket.
-    setProxy(url, wtUrl) {
+    setProxy(url) {
         this.proxyUrl = url;
-        this.proxyWtUrl = wtUrl || "";
     }
 
-    // The proxies a game can be opened to the internet on, as an array of
-    // {ws, wt, ips}: each one's WebSocket URL, WebTransport URL, and IP
-    // addresses. Joining a game open on one of them connects to it directly,
-    // whichever proxy was given to setProxy(), so that the host sees where
-    // the player really is.
-    setPeers(peers) {
-        this.proxyPeers = peers;
+    /*
+     * Set the url for the pack files directory
+     * This can be relative or absolute.
+     */
+    setPacksDir(url, is_cors) {
+        this.packsDir = url;
+        this.packsDirIsCors = is_cors;
+    }
+
+    #notifyReady() {
+        mtScheduler.setCondition("ready");
+        if (this.onready) this.onready();
+    }
+
+    isReady() {
+        return mtScheduler.isSet("ready");
     }
 
     // Set a key/value pair in minetest.conf
@@ -4462,18 +2624,26 @@ class LuantiLauncher {
         return lines.join('');
     }
 
-    // Sets language in minetest.conf. Unless `override` is set, this is only a
-    // default: a language minetest.conf already has, such as one the player
-    // picked in-game, is left alone.
-    setLang(lang, override = false) {
+    // Sets language in minetest.conf
+    setLang(lang) {
         if (!SUPPORTED_LANGUAGES_MAP.has(lang)) {
             alert(`Invalid code in setLang: ${lang}`);
         }
-        if (override) {
-            this.overrideConf("language", lang);
-        } else {
-            this.setConf("language", lang);
-        }
+        this.overrideConf("language", lang);
+    }
+
+    // Returns pack status:
+    //   0 - pack has not been added
+    //   1 - pack is downloading
+    //   2 - pack has been installed
+    checkPack(name) {
+       if (!this.addedPacks.has(name)) {
+           return 0;
+       }
+       if (mtScheduler.isSet("installed:" + name)) {
+           return 2;
+       }
+       return 1;
     }
 
     addPacks(packs) {
@@ -4482,29 +2652,89 @@ class LuantiLauncher {
         }
     }
 
-    // Download `name` and unpack it into /luanti, over whatever is there.
-    // main() is not called until every added pack has been unpacked.
+    // The promise for `name`, created on first use. Settled by
+    // notePackInstalled() once the pack is usable.
+    #packInstall(name) {
+        let entry = this.packInstalls.get(name);
+        if (!entry) {
+            entry = {};
+            entry.promise = new Promise((resolve) => { entry.resolve = resolve; });
+            this.packInstalls.set(name, entry);
+        }
+        return entry;
+    }
+
+    // Internal. Called once `name` has been unpacked, or once it turned out
+    // that persistent storage already holds it.
+    notePackInstalled(name) {
+        this.#packInstall(name).resolve();
+    }
+
+    // The promise for the removal of `name`, created when one is asked for.
+    // Unlike an install, a pack can be removed more than once, so the promise
+    // only lasts as long as the removal it belongs to.
+    #packRemoval(name) {
+        const entry = {};
+        entry.promise = new Promise((resolve) => { entry.resolve = resolve; });
+        this.packRemovals.set(name, entry);
+        return entry;
+    }
+
+    // Internal. Called once the module is done deleting `name`, with whether
+    // there was anything there to delete.
+    notePackRemoved(name, ok) {
+        const entry = this.packRemovals.get(name);
+        if (entry) {
+            this.packRemovals.delete(name);
+            entry.resolve(ok);
+        }
+    }
+
+    // Download `name` and unpack it into /luanti. With persistent storage a
+    // pack that is already there is left alone and not downloaded again.
+    //
+    // Resolves once the pack is installed and ready to be used, and rejects if
+    // it could not be downloaded.
     async addPack(name) {
         if (mtScheduler.isSet("launch_called")) {
             throw new Error("Cannot add packs after launch");
         }
         if (this.addedPacks.has(name))
-            return;
+            return this.#packInstall(name).promise;
         if (!validPackName(name)) {
             throw new Error(`Invalid pack name: ${name}`);
         }
         this.addedPacks.add(name);
+        const installDone = this.#packInstall(name).promise;
 
         const fetchedCond = "fetched:" + name;
         const installedCond = "installed:" + name;
-        const packUrl = PACKS_DIR + '/' + name + '.pack';
+        const packUrl = this.#packsDirFor(name) + '/' + name + '.pack';
+        // A release pack is served from the page's own origin.
+        const isCors = this.packsDirIsCors && !RELEASE_PACKS.has(name);
+        // A pack recorded under this version in persistent storage is
+        // already unpacked, and is left alone.
+        const version = VOLATILE_PACKS.has(name) ? '' : this.availablePackVersion(name);
 
         let chunks = [];
         let received = 0;
+        let alreadyInstalled = false;
         // This is done here instead of at the bottom, because it needs to
         // be delayed until after the 'fsReady' condition.
         // TODO: Add the ability to `await` a condition instead.
         const installPack = () => {
+            if (alreadyInstalled) {
+                mtScheduler.setCondition(installedCond);
+                if (this.onprogress) {
+                    this.onprogress(`download:${name}`, 1.0);
+                    this.onprogress(`install:${name}`, 1.0);
+                }
+                // The module is never asked to unpack it, so it will not be
+                // the one to report the pack as installed.
+                this.notePackInstalled(name);
+                return;
+            }
+            // Install
             const data = _malloc(received);
             let offset = 0;
             for (const arr of chunks) {
@@ -4517,19 +2747,52 @@ class LuantiLauncher {
                 this.onprogress(`install:${name}`, 0.0);
             }
             const namePtr = stringToNewUTF8(name);
+            const versionPtr = stringToNewUTF8(version);
             // Takes ownership of `data`. Unpacking happens on the worker that
             // runs main(), and reports back through emloop_pack_installed().
-            emloop_install_pack(namePtr, data, received);
+            emloop_install_pack(namePtr, versionPtr, data, received);
             _free(namePtr);
+            _free(versionPtr);
             mtScheduler.setCondition(installedCond);
         };
         mtScheduler.addCondition(fetchedCond, null);
         mtScheduler.addCondition(installedCond, installPack, ["fsReady", fetchedCond]);
         mtScheduler.addDep("main_called", installedCond);
 
+        // A game the player installed from a zip of their own is in place
+        // already and is served from nowhere, so there is nothing to fetch.
+        if (this.#localPacks.has(name)) {
+            consolePrint(`Pack ${name} was installed from a zip`);
+            alreadyInstalled = true;
+            mtScheduler.setCondition(fetchedCond);
+            return installDone;
+        }
+        if (version) {
+            await this.#storageProbe;
+            // Only trust what the probe found once the module has confirmed
+            // that it really did mount OPFS at /luanti.
+            const installed = (this.storageAvailable && await mtFsActive)
+                ? await readPackVersion(this.storageRoot, name) : null;
+            // What a previous visit installed from a zip, which is remembered
+            // the same way but has no version to compare against.
+            if (installed === LOCAL_PACK_VERSION) {
+                consolePrint(`Pack ${name} was installed from a zip`);
+                this.#localPacks.add(name);
+                alreadyInstalled = true;
+                mtScheduler.setCondition(fetchedCond);
+                return installDone;
+            }
+            if (installed !== null && installed === version) {
+                consolePrint(`Pack ${name} is already installed`);
+                alreadyInstalled = true;
+                mtScheduler.setCondition(fetchedCond);
+                return installDone;
+            }
+        }
+
         let resp;
         try {
-            resp = await fetch(packUrl);
+            resp = await fetch(packUrl, isCors ? { credentials: 'omit' } : {});
             if (!resp.ok) {
                 // Whatever the server sent instead is not a pack.
                 throw new Error(`${packUrl}: HTTP ${resp.status}`);
@@ -4545,9 +2808,6 @@ class LuantiLauncher {
             } else {
                 alert(`Error while loading ${packUrl}. Please refresh page`);
             }
-            // Only counts while starting: a pack added later failing leaves
-            // the game running.
-            startFailed(false);
             throw new Error(`${err}`);
         }
         // This could be null if the header is missing
@@ -4572,75 +2832,99 @@ class LuantiLauncher {
             }
         }
         mtScheduler.setCondition(fetchedCond);
+        return installDone;
     }
 
-    // Start luanti.exe <args>. May be called straight after the constructor:
-    // main() is called once the module is ready and every pack is installed.
+    // Initiate launch of luanti.exe <args>
+    //
+    // The launch may be delayed if there's another window holding the
+    // persistent storage lock. If that happens, a panel will appear prompting
+    // the user to close the other window, then click retry. The user may also
+    // choose to cancel.
     launch(args) {
+        if (!this.isReady()) {
+            throw new Error("launch called before onready");
+        }
         if (!(args instanceof LuantiArgs)) {
             throw new Error("launch called without LuantiArgs");
         }
         if (this.isLaunched()) {
             throw new Error("launch called twice");
         }
+        this.#launching = true;
         this.args = args;
-        // A server has no game window, so the terminal stays up for the
-        // whole run, and the canvas is never shown.
-        terminalMode = this.args.server;
-        if (terminalMode) {
-            canvasContainer.style.display = 'none';
-        }
         // Start asynchronously loading the packs.
         if (this.args.gameid) {
             this.addPack(this.args.gameid);
         }
         this.addPacks(this.args.packs);
-        mtScheduler.setCondition("launch_called");
+        // Final lock check
+        this.#launchWhenFree().catch((err) => {
+            if (this.onerror) {
+                this.onerror(`${err}`);
+            } else {
+                console.error(err);
+            }
+        });
     }
 
-    // Called when Luanti exits, while the module's threads are still there.
-    releaseStorageLock() {
-        if (this.storageMode == 'volume') {
-            this.#syncVolume();
-            // Nothing uses the volume once Luanti has exited (mtExited keeps
-            // every call out of the module), so the device worker can let go
-            // of its files now, and a reload from the exit panel finds them
-            // free. After this returns, once the runtime has shut down and no
-            // thread can be waiting on the worker.
-            setTimeout(() => this.closeVolume(), 0);
-            return;
+    // Waits for any other window to let go of the storage lock, takes it, and
+    // then starts the game. See launch().
+    async #launchWhenFree() {
+        while (!(await this.#takeStorageLock())) {
+            if (!(await askBusy())) {
+                // The lock was never taken, so there is nothing to give
+                // back: the page is as it was and launching again is allowed.
+                this.#launching = false;
+                this.args = null;
+                if (this.oncancel) {
+                    this.oncancel();
+                } else {
+                    window.location.reload();
+                }
+                return;
+            }
         }
+        this.#startGame();
+    }
+
+    // Takes the exclusive lock. Returns true on success, false on failure.
+    // If persistent storage is off, this always returns true.
+    async #takeStorageLock() {
+        await this.#storageProbe;
+        if (!this.storageAvailable || !(await mtFsActive)) {
+            return true;
+        }
+        return await this.#lock.acquire();
+    }
+
+    // Called when Luanti exits
+    releaseStorageLock() {
         this.#lock.release();
     }
 
-    // Whether this page has the volume's files open.
-    #holdsVolume() {
-        return this.storageMode == 'volume' && this.storageActive && !!this.volumeWorker;
-    }
-
-    // Ends the volume's device worker, which lets go of the volume's files.
-    // Nothing may use the volume after this.
-    closeVolume() {
-        if (!this.volumeWorker) {
-            return;
-        }
-        if (this.#holdsVolume()) {
-            noteStorageReleased();
-        }
-        this.volumeWorker.terminate();
-        this.volumeWorker = null;
-    }
-
-    // Internal. Called by callMain(), once the module is ready and every pack
-    // is installed, just before main() is. Work posted to the module runs in
-    // order, so the settings are merged into minetest.conf after the packs
-    // have been unpacked.
-    prepareMain() {
+    // Launches Luanti for real. Only called once the lock is held.
+    #startGame() {
         if (this.storageActive) {
             // Without this the saved worlds are only kept on a best-effort
-            // basis and the browser may evict them. Some browsers may show a
-            // prompt here.
+            // basis and the browser may evict them. This runs just after the
+            // click that called launch(). Some browsers may show a prompt here.
             this.requestPersistence();
+        }
+        // A server has no game window, so the page shows a terminal where the
+        // canvas would have been. activateBody() reads this.
+        terminalMode = this.args.server;
+        if (terminalMode) {
+            // What the page has printed up to here. From this point on the
+            // module prints to the terminal itself.
+            terminalWrite(consoleText.join(''));
+        }
+        activateBody();
+        fixGeometry();
+        if (terminalMode) {
+            startTerminal().catch((err) => {
+                consolePrint(`Could not start the terminal: ${err.message}`);
+            });
         }
         if (this.conf.size > 0 || this.confOverrides.size > 0) {
             const defaults = this.#renderConf(this.conf);
@@ -4658,13 +2942,9 @@ class LuantiLauncher {
         emsocket_init();
         emsocketStarted = true;
         const proxyBuf = stringToNewUTF8(this.proxyUrl);
-        const proxyWtBuf = stringToNewUTF8(this.proxyWtUrl);
-        emsocket_set_proxy(proxyBuf, proxyWtBuf);
+        emsocket_set_proxy(proxyBuf);
         _free(proxyBuf);
-        _free(proxyWtBuf);
-        const peersBuf = stringToNewUTF8(JSON.stringify(this.proxyPeers));
-        emsocket_set_peers(peersBuf);
-        _free(peersBuf);
+        mtScheduler.setCondition("launch_called");
     }
 }
 

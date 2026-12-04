@@ -1,0 +1,9 @@
+twijncraft.local {
+    tls internal
+    encode zstd gzip
+    header {
+        Cross-Origin-Embedder-Policy "require-corp"
+        Cross-Origin-Opener-Policy "same-origin"
+    }
+    reverse_proxy 127.0.0.1:8081
+}

@@ -1,373 +1,763 @@
 <!doctype html>
-<html lang="en-us">
-  <head>
-    <meta charset="utf-8">
-    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-    <title>Luanti for the Web - Play Luanti Online</title>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Twijncraft</title>
+<meta name="theme-color" content="#091426">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+:root{--accent:#45bb67;--accent-dark:#258b56;--accent-light:#8ff0a3;--card-bg:rgba(15,27,51,.9);--panel-start:rgba(24,43,76,.93);--panel-end:rgba(12,24,44,.92);--panel-border:rgba(164,188,255,.25)}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#000;font-family:system-ui,sans-serif;color:#fff}
+#bg{position:fixed;inset:0;width:100%;height:100%}
+#ui{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:20px;padding:24px 16px 40px;overflow:auto}
+#home-header{text-align:center;width:min(100%,1040px)}
+#home-header h1{position:relative;display:table;margin:4px auto 8px;font:900 clamp(42px,8vw,82px)/1 ui-monospace,"Courier New",monospace;letter-spacing:.04em;text-shadow:0 1px #cfd6ff,0 2px #b5bff0,0 3px #9aa6e0,0 4px #8090d0,0 5px #5c6bb0,0 12px 14px rgba(0,0,0,.35);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:pan-y}
+#home-title::after{display:block;width:0;height:3px;margin:9px auto 0;border-radius:4px;background:var(--accent-light);box-shadow:0 0 12px var(--accent-light);content:"";opacity:0;transition:width 2s linear,opacity .12s}
+#home-title.admin-hold{animation:admin-hold-pulse .45s ease-in-out infinite alternate}
+#home-title.admin-hold::after{width:min(190px,70vw);opacity:1}
+#home-title.admin-open{animation:admin-open .2s ease-out forwards}
+@keyframes admin-hold-pulse{to{transform:scale(.985);filter:brightness(1.14)}}
+@keyframes admin-open{to{transform:scale(1.045);filter:brightness(1.2)}}
+#tagline{margin:0 auto 14px;color:#d9e3ff;max-width:560px}
+.eyebrow{text-transform:uppercase;letter-spacing:.2em;color:#9be7b2;font-size:12px;font-weight:800;margin:0}
+#home-layout{width:min(100%,1040px);display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:20px;align-items:start}
+#home-main,#home-side{display:grid;gap:14px;min-width:0}
+.card{width:100%;background:var(--card-bg);border:1px solid var(--panel-border);border-radius:18px;box-shadow:inset 0 1px rgba(255,255,255,.06),0 16px 42px rgba(0,0,0,.36);padding:22px;display:grid;gap:12px;backdrop-filter:blur(14px)}
+label{font-size:13px;opacity:.85}
+input[type=text],input[type=password]{width:100%;padding:11px;font-size:16px;background:#0d1630;color:#fff;border:2px solid #3a4a7a;outline:0}
+input:focus{border-color:#7ee081}
+.row{display:flex;gap:8px}.row input{flex:1}
+button{cursor:pointer;font:inherit;color:#fff;background:#3a4a7a;border:2px solid #0d1630;padding:8px 12px}
+button:hover:not(:disabled){background:#4b5f99}
+#play{padding:14px;font-size:18px;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent-dark));border:1px solid var(--accent-light);border-radius:12px;box-shadow:0 8px 24px rgba(35,183,91,.2);transition:transform .18s,filter .18s}
+#play:hover:not(:disabled){filter:brightness(1.12);transform:translateY(-1px)}#play:disabled{opacity:.65;background:#626b7e;box-shadow:none;cursor:not-allowed;transform:none}
+.bar{height:10px;background:#0d1630;border:2px solid #3a4a7a}.bar i{display:block;height:100%;width:0;background:#7ee081;transition:width .2s}
+#st{font-size:13px;min-height:18px;opacity:.9}#st.err{color:#ff8a8a;opacity:1}
+.opts{display:flex;gap:14px;flex-wrap:wrap;font-size:13px}
+details{width:100%;background:rgba(15,27,51,.82);border:1px solid rgba(164,188,255,.2);border-radius:12px;padding:10px 14px;font-size:14px}
+summary{cursor:pointer;font-weight:700}details p,details li{margin:6px 0}
+#rules-text{white-space:pre-line}
+#mob{display:none;background:rgba(138,90,0,.8);border:1px solid #e6bb58;border-radius:12px;padding:8px 12px;width:min(100%,600px);font-size:13px}
+#join-notice{display:none;padding:10px 12px;border:1px solid #f0bf5a;border-radius:10px;background:rgba(114,76,15,.55);color:#ffe8b0;font-size:13px}
+#join-notice.visible{display:block}
+#cancel-reconnect{display:none;border-radius:10px;background:#8f3945}
+.reconnect-status{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid rgba(126,224,129,.35);border-radius:11px;background:rgba(21,62,47,.58);color:#d9ffe3;font-size:13px;line-height:1.4}
+.reconnect-status[hidden]{display:none}
+.reconnect-status::before{content:"";flex:0 0 9px;width:9px;height:9px;border-radius:50%;background:#7ee081;box-shadow:0 0 12px rgba(126,224,129,.8);animation:reconnect-pulse 1.4s ease-in-out infinite}
+@keyframes reconnect-pulse{50%{opacity:.42;transform:scale(.82)}}
+#fsb{position:fixed;top:10px;right:10px;z-index:2}
+.pill{padding:5px 12px;font-size:13px;background:rgba(20,33,61,.85);border:2px solid #0d1630;border-radius:20px}.pill.ok{color:#7ee081}.pill.bad{color:#ff8a8a}
+#home-side .home-panel{width:100%;padding:18px;border:1px solid var(--panel-border);border-radius:18px;background:linear-gradient(145deg,var(--panel-start),var(--panel-end));box-shadow:0 14px 36px rgba(0,0,0,.28);backdrop-filter:blur(14px)}
+.home-panel h2{font-size:18px;margin:0 0 10px}
+#announcement{border-color:rgba(255,203,94,.55)!important;background:linear-gradient(145deg,rgba(95,65,21,.9),rgba(31,35,48,.94))!important}
+#announcement[hidden],#install-card[hidden]{display:none!important}
+.panel-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.panel-heading h2{margin-bottom:4px}
+#release-list{display:grid;gap:10px;margin-top:12px}
+.release-entry{border-top:1px solid rgba(164,188,255,.18);padding-top:10px}
+.release-meta{display:flex;align-items:center;gap:8px;color:#afbdd9;font-size:12px;margin-bottom:4px}
+.release-version{color:#a7f0bc;font-weight:800}
+.release-entry h3{margin:0 0 4px;font-size:15px}
+.release-entry p{margin:0;color:#d4def2;white-space:pre-wrap;font-size:13px;line-height:1.45}
+#install-instructions{margin:0;color:#d4def2;font-size:13px}
+#install-app{display:none;border-radius:10px;background:#536de8}
+#home-footer{color:#b4c0d9;font-size:12px;text-align:center;padding:2px 0 12px}
+#credit{position:fixed;right:12px;bottom:8px;z-index:2;padding:4px 9px;border:1px solid rgba(164,188,255,.25);border-radius:999px;background:rgba(15,27,51,.7);backdrop-filter:blur(8px);color:#e1e9ff;font-size:12px;font-weight:700;letter-spacing:.04em;text-shadow:0 1px 8px rgba(126,224,129,.45);opacity:.82;pointer-events:none}
+#dc{display:none;position:fixed;inset:0;z-index:9;background:radial-gradient(ellipse at 50% 35%,rgba(38,57,91,.56),transparent 58%),rgba(2,7,17,.88);backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:16px}
+#dc .card{position:relative;max-width:460px;justify-items:center;gap:14px;padding:clamp(22px,6vw,32px);border:1px solid rgba(255,155,155,.32);background:linear-gradient(155deg,rgba(30,43,69,.98),rgba(8,15,29,.98));box-shadow:0 26px 90px rgba(0,0,0,.65),0 0 34px rgba(255,105,105,.1);text-align:center;animation:modal-in .22s ease-out}
+#dc .card::before{content:"!";display:grid;place-items:center;width:58px;height:58px;border:1px solid rgba(255,138,138,.5);border-radius:50%;background:radial-gradient(circle,rgba(255,138,138,.22),rgba(255,138,138,.05));color:#ffb1b1;font-size:30px;font-weight:800;box-shadow:0 0 24px rgba(255,105,105,.18)}
+#dc h2{margin:0;font-size:clamp(22px,6vw,30px)}
+#dc p{margin:0;color:#d9e3f7;line-height:1.5}
+#dc details{width:100%;margin-top:4px;text-align:left}
+#dlog{max-height:180px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}
+#dc-actions{display:grid;width:100%;gap:9px}
+#dc-actions button{min-height:44px;border-radius:11px;font-weight:750}
+#dcancel{background:linear-gradient(135deg,#9a3946,#6f2533);border-color:#b74e5e}
+#dback{background:rgba(58,74,122,.45);border-color:rgba(164,188,255,.3)}
+@keyframes modal-in{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:780px){#ui{padding:54px 14px 30px;gap:16px}#home-layout{grid-template-columns:1fr;max-width:520px}#home-header h1{font-size:clamp(38px,12vw,64px)}#home-main{gap:12px}.card{padding:18px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<button id="fsb" type="button" title="Volledig scherm">⛶</button>
+<div id="ui">
+  <header id="home-header">
+    <p class="eyebrow">Samen bouwen · samen spelen</p>
+    <h1 id="home-title">TWIJNCRAFT</h1>
+    <p id="tagline">Jouw wereld wacht. Log in en bouw mee.</p>
+    <div id="sp" class="pill" aria-live="polite">● Status controleren…</div>
+  </header>
+  <div id="mob">⚠ Touchbediening ingeschakeld. Draai je iPad naar liggend voor meer ruimte.</div>
+  <main id="home-layout">
+    <div id="home-main">
+      <form id="f" class="card" autocomplete="on">
+        <div><label for="u">Gebruikersnaam</label><input id="u" type="text" maxlength="20" autocomplete="username" required></div>
+        <div><label for="p">Wachtwoord</label>
+          <div class="row"><input id="p" type="password" autocomplete="current-password" required><button id="eye" type="button" title="Toon/verberg">👁</button></div></div>
+        <div id="join-notice" role="status">Nieuwe verbindingen zijn tijdelijk geblokkeerd door beheer.</div>
+        <div class="opts">
+          <label><input id="fs" type="checkbox"> Volledig scherm</label>
+          <label><input id="mute" type="checkbox"> Geluid uit</label>
+        </div>
+        <div class="bar"><i id="bar"></i></div>
+        <div id="st">Spel laden… even geduld</div>
+        <div id="reconnect-status" class="reconnect-status" role="status" hidden></div>
+        <button id="cancel-reconnect" type="button">Stop opnieuw verbinden</button>
+        <button id="play" disabled>Speel</button>
+        <small style="opacity:.7">Nieuw hier? maak een naam en het standaardwachtwoord is detwijn02: je kunt het wachtwoord later wijzigen in het menu.</small>
+      </form>
+      <details><summary>Hoe speel je?</summary>
+        <ul id="how-to-play-list"><li><b>W A S D</b> lopen, <b>spatie</b> springen</li><li><b>Muis</b> kijken, <b>links</b> blok breken, <b>rechts</b> plaatsen</li><li><b>T</b> chat, <b>I</b> inventaris, <b>Esc</b> menu</li></ul></details>
+      <details><summary>Regels</summary>
+        <p id="rules-text">Wees aardig, maak niets kapot van anderen, geen scheldwoorden.</p></details>
+    </div>
+    <aside id="home-side">
+      <section id="announcement" class="home-panel" hidden>
+        <h2 id="announcement-title"></h2>
+        <p id="announcement-body"></p>
+      </section>
+      <section id="updates" class="home-panel">
+        <div class="panel-heading"><h2>Nieuw in Twijncraft</h2><span aria-hidden="true">✦</span></div>
+        <div id="release-list" aria-live="polite">Updates laden…</div>
+      </section>
+      <section id="install-card" class="home-panel" hidden>
+        <h2>Speel als app</h2>
+        <p id="install-instructions"></p>
+        <button id="install-app" type="button">Installeer Twijncraft</button>
+      </section>
+    </aside>
+  </main>
+  <footer id="home-footer">Een wereld om samen in te bouwen.</footer>
+</div>
+<span id="credit" aria-label="Gemaakt door Hassantje">Hassantje</span>
+<div id="dc" role="alertdialog" aria-modal="true" aria-labelledby="dt" aria-describedby="dm"><div class="card"><h2 id="dt"></h2><p id="dm"></p><details><summary>Technische details</summary><pre id="dlog"></pre></details><div id="dc-actions"><button id="dcancel" class="danger" type="button" hidden>Stop opnieuw verbinden</button><button id="dback" class="back" style="padding:12px;font-weight:800">Terug naar inloggen</button></div></div></div>
+<script src="%__RELEASE_UUID__%/launcher.js"></script>
+<script>
+// ===== INSTELLINGEN: pas deze drie aan =====
+const CFG = {
+  address: "10.200.109.96",          // IP van de server van je docent
+  port: 30000,
+  proxy: "wss://luanti.leervisie.nl/proxy"
+};
+// ===========================================
+const $ = id => document.getElementById(id);
+const homeTitle = $('home-title');
+const themePalettes = {
+  twilight: {
+    accent:'#45bb67', dark:'#258b56', light:'#8ff0a3',
+    card:'rgba(15,27,51,.9)', start:'rgba(24,43,76,.93)', end:'rgba(12,24,44,.92)',
+    border:'rgba(164,188,255,.25)', skyTop:[225,60,14,40], skyBottom:[200,70,30,42]
+  },
+  forest: {
+    accent:'#57c987', dark:'#26764e', light:'#a5ffd1',
+    card:'rgba(12,38,34,.92)', start:'rgba(18,67,53,.94)', end:'rgba(8,33,33,.93)',
+    border:'rgba(129,230,177,.28)', skyTop:[153,48,10,26], skyBottom:[177,55,18,34]
+  },
+  sunset: {
+    accent:'#ff9b60', dark:'#b64e62', light:'#ffd1a6',
+    card:'rgba(48,24,48,.92)', start:'rgba(86,39,62,.94)', end:'rgba(35,24,52,.93)',
+    border:'rgba(255,185,158,.28)', skyTop:[278,42,13,28], skyBottom:[337,55,23,37]
+  },
+  ocean: {
+    accent:'#278ba8', dark:'#1d5e8a', light:'#a8ebff',
+    card:'rgba(9,31,48,.92)', start:'rgba(19,60,89,.94)', end:'rgba(8,28,47,.93)',
+    border:'rgba(131,216,245,.28)', skyTop:[196,58,12,28], skyBottom:[217,62,18,36]
+  },
+  lavender: {
+    accent:'#7554c8', dark:'#50358f', light:'#dfcdff',
+    card:'rgba(32,23,55,.92)', start:'rgba(61,42,91,.94)', end:'rgba(27,22,49,.93)',
+    border:'rgba(205,179,255,.28)', skyTop:[264,42,12,30], skyBottom:[301,54,20,36]
+  },
+  ember: {
+    accent:'#ba6b29', dark:'#853f35', light:'#ffe0a6',
+    card:'rgba(46,27,29,.92)', start:'rgba(91,48,38,.94)', end:'rgba(41,25,36,.93)',
+    border:'rgba(255,192,132,.3)', skyTop:[27,52,13,30], skyBottom:[348,50,19,38]
+  }
+};
+let activeTheme = themePalettes.twilight;
+function applyTheme(name) {
+  activeTheme = themePalettes[name] || themePalettes.twilight;
+  const style = document.documentElement.style;
+  style.setProperty('--accent', activeTheme.accent);
+  style.setProperty('--accent-dark', activeTheme.dark);
+  style.setProperty('--accent-light', activeTheme.light);
+  style.setProperty('--card-bg', activeTheme.card);
+  style.setProperty('--panel-start', activeTheme.start);
+  style.setProperty('--panel-end', activeTheme.end);
+  style.setProperty('--panel-border', activeTheme.border);
+}
+window.applyTwijncraftTheme = applyTheme;
+applyTheme('twilight');
+window.setTwijncraftServerTarget = (host, port) => {
+  if (typeof host === 'string') CFG.address = host;
+  if (Number.isInteger(port) && port > 0 && port <= 65535) CFG.port = port;
+};
+let titleHoldTimer = null;
+let titleHoldPointer = null;
+function cancelTitleHold() {
+  clearTimeout(titleHoldTimer);
+  titleHoldTimer = null;
+  titleHoldPointer = null;
+  homeTitle.classList.remove('admin-hold');
+}
+homeTitle.addEventListener('pointerdown', event => {
+  if (!event.isPrimary || event.button !== 0) return;
+  cancelTitleHold();
+  titleHoldPointer = { id: event.pointerId, x: event.clientX, y: event.clientY };
+  homeTitle.classList.remove('admin-open');
+  homeTitle.classList.add('admin-hold');
+  titleHoldTimer = setTimeout(() => {
+    titleHoldTimer = null;
+    titleHoldPointer = null;
+    homeTitle.classList.remove('admin-hold');
+    homeTitle.classList.add('admin-open');
+    setTimeout(() => location.assign('admin'), 180);
+  }, 2000);
+});
+homeTitle.addEventListener('pointerup', cancelTitleHold);
+homeTitle.addEventListener('pointercancel', cancelTitleHold);
+homeTitle.addEventListener('pointerleave', cancelTitleHold);
+homeTitle.addEventListener('pointermove', event => {
+  if (!titleHoldPointer || titleHoldPointer.id !== event.pointerId) return;
+  if (Math.hypot(event.clientX - titleHoldPointer.x, event.clientY - titleHoldPointer.y) > 12) {
+    cancelTitleHold();
+  }
+});
+homeTitle.addEventListener('contextmenu', event => event.preventDefault());
+window.addEventListener('blur', cancelTitleHold);
 
-    <!--
-      For search engines and link previews. The page launches straight into
-      the game, and the launcher clears <body>, so this all lives in <head>.
-    -->
-    <meta name="description" content="Play Luanti online, free in your web browser. Luanti (formerly Minetest) is the open-source voxel game engine. No install needed. Ported to WebAssembly with Emscripten by paradust. MIT-licensed source on GitHub.">
-    <meta name="author" content="paradust (paradust7)">
-    <link rel="canonical" href="https://luanti.dustlabs.io/">
-    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32">
-    <link rel="icon" type="image/png" href="/favicon.png" sizes="96x96">
-
-    <meta property="og:type" content="website">
-    <meta property="og:site_name" content="Luanti for the Web">
-    <meta property="og:title" content="Luanti for the Web">
-    <meta property="og:description" content="Play Luanti online, directly in your web browser. No install needed. Luanti (formerly Minetest), ported to WebAssembly by paradust.">
-    <meta property="og:url" content="https://luanti.dustlabs.io/">
-    <meta property="og:image" content="https://luanti.dustlabs.io/preview.png">
-    <meta property="og:image:type" content="image/png">
-    <meta property="og:image:width" content="1200">
-    <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="Luanti running in a web browser: a grassy hillside above the sea">
-    <meta name="twitter:card" content="summary_large_image">
-
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@graph": [
-        {
-          "@type": ["VideoGame", "WebApplication"],
-          "@id": "https://luanti.dustlabs.io/#app",
-          "name": "Luanti for the Web",
-          "alternateName": ["Play Luanti Online", "Luanti WASM", "Minetest in the browser"],
-          "url": "https://luanti.dustlabs.io/",
-          "description": "Play Luanti online. Luanti (formerly Minetest), the free open-source voxel game engine, ported to the web with Emscripten and WebAssembly. Runs in the browser with no install, supports singleplayer, joining multiplayer servers, and hosting a world for friends.",
-          "image": "https://luanti.dustlabs.io/preview.png",
-          "screenshot": "https://luanti.dustlabs.io/preview.png",
-          "applicationCategory": "GameApplication",
-          "genre": ["Sandbox", "Voxel"],
-          "gamePlatform": "Web browser",
-          "operatingSystem": "Any",
-          "browserRequirements": "Requires JavaScript and WebAssembly",
-          "playMode": ["SinglePlayer", "MultiPlayer"],
-          "isAccessibleForFree": true,
-          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-          "author": { "@id": "https://github.com/paradust7#person" },
-          "isBasedOn": {
-            "@type": "SoftwareApplication",
-            "name": "Luanti",
-            "alternateName": "Minetest",
-            "url": "https://www.luanti.org/"
-          },
-          "license": "https://opensource.org/licenses/MIT",
-          "sameAs": ["https://github.com/paradust7/luanti-wasm"],
-          "discussionUrl": "https://discord.gg/sPdgUPcm4p"
-        },
-        {
-          "@type": "SoftwareSourceCode",
-          "name": "luanti-wasm",
-          "description": "Emscripten / WebAssembly port of Luanti.",
-          "codeRepository": "https://github.com/paradust7/luanti-wasm",
-          "license": "https://opensource.org/licenses/MIT",
-          "programmingLanguage": ["C++", "JavaScript"],
-          "runtimePlatform": "WebAssembly (Emscripten)",
-          "author": { "@id": "https://github.com/paradust7#person" },
-          "targetProduct": { "@id": "https://luanti.dustlabs.io/#app" }
-        },
-        {
-          "@type": "Person",
-          "@id": "https://github.com/paradust7#person",
-          "name": "paradust",
-          "alternateName": "paradust7",
-          "url": "https://github.com/paradust7"
-        }
-      ]
+// Achtergrond: zwevende blokken + rustige dag/nacht
+const cv = $('bg'), g = cv.getContext('2d'); let W, H, t = 0, raf;
+const rs = () => { W = cv.width = innerWidth; H = cv.height = innerHeight; };
+addEventListener('resize', rs); rs();
+const cubes = Array.from({length: 28}, () => ({x: Math.random(), y: Math.random(), s: 18 + Math.random() * 46, v: .00005 + Math.random() * .00012, h: 90 + Math.random() * 130}));
+const itemSprites = [
+  {rows:['..BBB..','.BWWWB.','BWWWWW.','...S...','...S...','..S....','.S.....'], colors:{B:'#6687c9',W:'#c7d9ff',S:'#9a6844'}},
+  {rows:['...Y...','..YRY..','..YRY..','..RRR..','..RRR..','...S...','...S...'], colors:{Y:'#ffe48a',R:'#e37d43',S:'#9a6844'}},
+  {rows:['...L...','..LLL..','.RRRRR.','RRRRRRR','RRRRRRR','.RRRRR.','..RRR..'], colors:{L:'#6dc77a',R:'#dc5966'}},
+  {rows:['...G...','..GGG..','.GWWWG.','GGWWWWG','GGGWWGG','.GGGGG.','..GGG..'], colors:{G:'#56d5c6',W:'#d5fff2'}}
+];
+const items = Array.from({length:10}, () => ({x:Math.random(),y:Math.random(),s:20+Math.random()*18,v:.00004+Math.random()*.00008,a:(Math.random()-.5)*.24,sprite:Math.floor(Math.random()*itemSprites.length)}));
+function cube(px, py, a, h) {
+  const b = a / 2, f = (c, pts) => { g.fillStyle = c; g.beginPath(); pts.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](p[0], p[1])); g.fill(); };
+  f(`hsl(${h},45%,72%)`, [[px, py - b], [px + a, py], [px, py + b], [px - a, py]]);
+  f(`hsl(${h},40%,52%)`, [[px - a, py], [px, py + b], [px, py + b + a], [px - a, py + a]]);
+  f(`hsl(${h},38%,38%)`, [[px + a, py], [px, py + b], [px, py + b + a], [px + a, py + a]]);
+}
+function drawItem(item) {
+  const sprite = itemSprites[item.sprite], unit = item.s / 7;
+  g.save();
+  g.globalAlpha = .48;
+  g.translate(item.x * W, item.y * H);
+  g.rotate(item.a);
+  sprite.rows.forEach((row, y) => [...row].forEach((pixel, x) => {
+    if (pixel !== '.') {
+      g.fillStyle = sprite.colors[pixel];
+      g.fillRect((x - 3.5) * unit, (y - 3.5) * unit, unit, unit);
     }
-    </script>
-  </head>
-  <body style="background-color: black">
-    <noscript>
-      <div style="color: #ddd; font-family: sans-serif; max-width: 40em; margin: 2em auto; line-height: 1.5">
-        <h1>Luanti for the Web</h1>
-        <p>Play Luanti online. Luanti (formerly Minetest), the free open-source voxel game engine,
-          ported to the web with Emscripten and WebAssembly by paradust.</p>
-        <p><strong>JavaScript and WebAssembly must be enabled to play.</strong></p>
-        <p>
-          <a style="color: #8cf" href="https://github.com/paradust7/luanti-wasm">Source code on GitHub</a> (MIT License)
-          |
-          <a style="color: #8cf" href="https://discord.gg/sPdgUPcm4p">Discord</a>
-        </p>
-      </div>
-    </noscript>
-    <script type="text/javascript" src="%__RELEASE_UUID__%/launcher.js"></script>
-    <script type="text/javascript">
+  }));
+  g.restore();
+}
+function draw() {
+  t += .0006; const d = (Math.sin(t) + 1) / 2, gr = g.createLinearGradient(0, 0, 0, H);
+  const [th, ts, tl, tr] = activeTheme.skyTop, [bh, bs, bl, br] = activeTheme.skyBottom;
+  gr.addColorStop(0, `hsl(${th},${ts}%,${tl + d * tr}%)`);
+  gr.addColorStop(1, `hsl(${bh},${bs}%,${bl + d * br}%)`);
+  g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  cubes.forEach(c => { c.y -= c.v * 16; if (c.y < -.1) { c.y = 1.1; c.x = Math.random(); } cube(c.x * W, c.y * H, c.s, c.h); });
+  items.forEach(item => { item.y -= item.v * 16; if (item.y < -.12) { item.y = 1.12; item.x = Math.random(); } drawItem(item); });
+  raf = requestAnimationFrame(draw);
+}
+draw();
 
-      // The regional proxies. Each speaks both WebTransport and WebSocket.
-      // WT is preferred, with fallback to WS on connect failure.
-      //
-      // The IP addresses are needed so that the client can detect when it is
-      // connecting to a UDP port on a proxy. In this case, instead of
-      // making an indirect connection (proxy to proxy), the connection is
-      // made directly to the target proxy using the DIAL command.
-      //
-      // The IP and hostnames must stay in sync.
-      const PROXY_REGIONS = [
-          ['na.dustlabs.io', 'North America (Dallas)', ['155.138.243.195']],
-          ['sa.dustlabs.io', 'South America (Sao Paulo)', ['216.238.102.62']],
-          ['eu.dustlabs.io', 'Europe (Frankfurt)', ['95.179.241.42']],
-          ['as.dustlabs.io', 'Asia (Singapore)', ['45.76.150.239']],
-          ['oc.dustlabs.io', 'Australia (Melbourne)', ['67.219.103.159']],
-      ];
+// Kleine extra's
+function classifyDevice(userAgent, platform, maxTouchPoints) {
+  const isIPad = /iPad/i.test(userAgent)
+    || (/Mac/i.test(platform) && /Macintosh/i.test(userAgent) && maxTouchPoints > 1);
+  const isMobile = isIPad || /Android|iPhone|iPod/i.test(userAgent);
+  return { isIPad, isMobile };
+}
+const { isIPad, isMobile: touchDevice } = classifyDevice(
+  navigator.userAgent,
+  navigator.userAgentData?.platform || navigator.platform,
+  navigator.maxTouchPoints
+);
+if (touchDevice) {
+  $('fs').checked = true;
+  $('fs').disabled = true;
+}
+if (touchDevice) {
+  $('mob').textContent = 'Touchbediening ingeschakeld. Op iPhone en iPad geeft de geïnstalleerde app de beste schermvullende ervaring.';
+  $('mob').style.display = 'block';
+}
+try { $('u').value = localStorage.getItem('tw_user') || ''; }
+catch (error) { console.warn('Could not restore the saved game username:', error); }
+const RECONNECT_STORAGE_KEY = 'twijncraft-reconnect';
+function readReconnectState() {
+  try {
+    const raw = sessionStorage.getItem(RECONNECT_STORAGE_KEY);
+    if (!raw) return null;
+    sessionStorage.removeItem(RECONNECT_STORAGE_KEY);
+    const value = JSON.parse(raw);
+    if (
+      !value || typeof value.username !== 'string' || typeof value.password !== 'string'
+      || !Number.isInteger(value.attempts) || value.attempts < 0
+      || typeof value.mute !== 'boolean'
+    ) return null;
+    return value;
+  } catch (error) {
+    console.error('Could not restore the tab-only reconnect session:', error);
+    return null;
+  }
+}
+let reconnectState = readReconnectState();
+let reconnectCountdown = null, reconnectLaunchStarted = false;
+let gameReconnectActive = false, reconnectOnlineChecks = 0, reconnectAt = 0;
+function setReconnectStatus(message) {
+  const status = $('reconnect-status');
+  if (!status) return;
+  status.textContent = message;
+  status.hidden = !message;
+}
+if (reconnectState) {
+  $('u').value = reconnectState.username;
+  $('p').value = reconnectState.password;
+  $('mute').checked = reconnectState.mute;
+  $('cancel-reconnect').style.display = 'inline-flex';
+  setReconnectStatus('Automatisch opnieuw verbinden staat klaar.');
+}
+$('eye').onclick = () => { $('p').type = $('p').type === 'password' ? 'text' : 'password'; };
+function requestFullscreen() {
+  const request = document.documentElement.requestFullscreen;
+  if (typeof request !== 'function') {
+    msg('Volledig scherm wordt niet door deze browser ondersteund. Installeer Twijncraft als app voor de beste mobiele ervaring.', true);
+    return;
+  }
+  try {
+    Promise.resolve(request.call(document.documentElement)).catch(error => {
+      console.warn('Fullscreen request was rejected:', error);
+      msg('Volledig scherm kon niet worden ingeschakeld. Tik op het scherm of gebruik de schermknop.', true);
+    });
+  } catch (error) {
+    console.warn('Fullscreen request failed:', error);
+    msg('Volledig scherm kon niet worden ingeschakeld. Tik op het scherm of gebruik de schermknop.', true);
+  }
+}
+function exitFullscreen() {
+  const exit = document.exitFullscreen;
+  if (typeof exit === 'function') Promise.resolve(exit.call(document)).catch(() => {});
+}
+$('fsb').onclick = () => document.fullscreenElement ? exitFullscreen() : requestFullscreen();
+const msg = (s, e) => { const el = $('st'); if (!el) return; el.textContent = s; el.className = e ? 'err' : ''; };
 
-      // Used when no proxy answers in time.
-      const DEFAULT_PROXY_HOST = 'eu.dustlabs.io';
+// Spel laden
+const args = LuantiArgs.fromQueryString(location.search);
+const mtl = new LuantiLauncher(), prog = {};
+mtl.addPacks(args.packs);
+const logs = [];
+let joinGateLoaded = false, joinBlocked = false;
+window.setJoinGate = blocked => {
+  joinGateLoaded = true;
+  joinBlocked = blocked === true;
+  const notice = $('join-notice');
+  if (notice) notice.classList.toggle('visible', joinBlocked);
+  updatePlayButton();
+  if (gameReady) {
+    msg(joinBlocked
+      ? 'Nieuwe verbindingen zijn tijdelijk geblokkeerd door beheer.'
+      : serverOnline ? 'Klaar! Log in en speel.' : 'Server niet bereikbaar. Probeer het later opnieuw.',
+    joinBlocked || !serverOnline);
+  }
+  maybeStartAutoReconnect();
+};
 
-      // How long the proxies get to answer before one is picked.
-      const PROXY_PROBE_MS = 2000;
+function clearReconnectStorage() {
+  try {
+    sessionStorage.removeItem(RECONNECT_STORAGE_KEY);
+  } catch (error) {
+    console.error('Could not clear the tab-only reconnect session:', error);
+  }
+}
+function cancelAutoReconnect(reloadAfter = false) {
+  clearInterval(reconnectCountdown);
+  reconnectCountdown = null;
+  reconnectState = null;
+  reconnectLaunchStarted = false;
+  gameReconnectActive = false;
+  clearReconnectStorage();
+  const reconnectButton = $('cancel-reconnect');
+  if (reconnectButton) reconnectButton.style.display = 'none';
+  setReconnectStatus('');
+  const cancelButton = $('dcancel');
+  if (cancelButton) cancelButton.hidden = true;
+  if (reloadAfter) {
+    location.reload();
+    return;
+  }
+  msg('Automatisch opnieuw verbinden is geannuleerd. Je kunt handmatig opnieuw inloggen.');
+}
+$('cancel-reconnect').addEventListener('click', () => cancelAutoReconnect());
+if ($('dcancel')) $('dcancel').onclick = () => cancelAutoReconnect(true);
+$('dback').onclick = () => {
+  cancelAutoReconnect();
+  location.reload();
+};
+function maybeStartAutoReconnect() {
+  if (!reconnectState || reconnectLaunchStarted || !gameReady || gameStarted) return;
+  if (!joinGateLoaded) {
+    setReconnectStatus('Website-instellingen laden voordat we opnieuw verbinden…');
+    return;
+  }
+  if (joinBlocked) {
+    setReconnectStatus('Nieuwe verbindingen zijn tijdelijk geblokkeerd. We wachten.');
+    msg('Opnieuw verbinden wacht totdat spelen weer is ingeschakeld.', true);
+    return;
+  }
+  if (!serverOnline) {
+    setReconnectStatus('Server offline. We proberen opnieuw zodra deze bereikbaar is.');
+    msg('Server offline. Opnieuw verbinden zodra de server beschikbaar is.', true);
+    return;
+  }
+  reconnectLaunchStarted = true;
+  setReconnectStatus('Server online. Opnieuw verbinden…');
+  const reconnectButton = $('cancel-reconnect');
+  if (reconnectButton) reconnectButton.style.display = 'inline-flex';
+  msg('Opnieuw verbinden…', false);
+  setTimeout(() => {
+    if (!reconnectState || gameStarted || !serverOnline || joinBlocked) {
+      reconnectLaunchStarted = false;
+      maybeStartAutoReconnect();
+      return;
+    }
+    $('f').requestSubmit();
+  }, 250);
+}
+function scheduleReconnect(reason, diagnostic) {
+  if (!reconnectState) return false;
+  if (gameReconnectActive) return true;
+  reconnectState.attempts += 1;
+  const delaySeconds = Math.min(30, 2 ** Math.min(reconnectState.attempts, 5));
+  try {
+    sessionStorage.setItem(RECONNECT_STORAGE_KEY, JSON.stringify(reconnectState));
+  } catch (error) {
+    console.error('Could not save the tab-only reconnect session:', error);
+    reconnectState = null;
+    gameStarted = false;
+    end(
+      'Verbinding verbroken',
+      `${reason} Automatisch opnieuw verbinden is niet beschikbaar; log opnieuw in om het te proberen.`,
+      diagnostic
+    );
+    return true;
+  }
+  gameReconnectActive = true;
+  reconnectOnlineChecks = 0;
+  reconnectAt = Date.now() + delaySeconds * 1000;
+  setReconnectStatus('');
+  end(
+    'Verbinding onderbroken',
+    `${reason} We blijven je verbinding controleren en starten het spel opnieuw zodra wifi en server terug zijn.`,
+    diagnostic
+  );
+  const cancelButton = $('dcancel');
+  if (cancelButton) cancelButton.hidden = false;
+  const reconnectButton = $('cancel-reconnect');
+  if (reconnectButton) reconnectButton.style.display = 'none';
+  clearInterval(reconnectCountdown);
+  reconnectCountdown = setInterval(() => {
+    const message = $('dm');
+    if (!message) return;
+    if (navigator.onLine === false || !serverOnline) {
+      message.textContent = `${reason} Geen verbinding met wifi of de server. We blijven controleren.`;
+      return;
+    }
+    const remaining = Math.max(0, Math.ceil((reconnectAt - Date.now()) / 1000));
+    message.textContent = remaining > 0
+      ? `${reason} Verbinding terug. Opnieuw proberen over ${remaining} seconden.`
+      : `${reason} Verbinding terug. Opnieuw verbinden…`;
+  }, 1000);
+  return true;
+}
+function updateGameConnectivity(online) {
+  if (!gameStarted || !reconnectState) return;
+  if (!online || navigator.onLine === false) {
+    reconnectOnlineChecks = 0;
+    if (!gameReconnectActive) {
+      const diagnostic = logs.slice(-12).filter(line => line.trim() && !isChatOutput(line)).join('\n');
+      const reason = navigator.onLine === false
+        ? 'Je wifi- of internetverbinding is weggevallen.'
+        : 'De game-server is tijdelijk niet bereikbaar.';
+      scheduleReconnect(reason, diagnostic);
+    }
+    return;
+  }
+  if (!gameReconnectActive) return;
+  reconnectOnlineChecks += 1;
+  if (reconnectOnlineChecks < 2 || Date.now() < reconnectAt) return;
+  try {
+    sessionStorage.setItem(RECONNECT_STORAGE_KEY, JSON.stringify(reconnectState));
+  } catch (error) {
+    console.error('Could not save the tab-only reconnect session:', error);
+    clearInterval(reconnectCountdown);
+    reconnectCountdown = null;
+    gameReconnectActive = false;
+    gameStarted = false;
+    reconnectState = null;
+    clearReconnectStorage();
+    end(
+      'Verbinding hersteld',
+      'Je internet is terug, maar automatisch opnieuw verbinden kan niet worden opgeslagen. Ga terug en log opnieuw in.',
+      logs.slice(-12).join('\n')
+    );
+    return;
+  }
+  clearInterval(reconnectCountdown);
+  reconnectCountdown = null;
+  location.reload();
+}
+function end(t, m, diagnostic = '') {
+  if (document.fullscreenElement) exitFullscreen();
+  let dc = $('dc');
+  if (!dc) {
+    dc = document.createElement('div');
+    dc.id = 'dc';
+    const card = document.createElement('div');
+    card.className = 'card';
+    const title = document.createElement('h2');
+    title.id = 'dt';
+    const message = document.createElement('p');
+    message.id = 'dm';
+    const details = document.createElement('details');
+    const summary = document.createElement('summary');
+    summary.textContent = 'Technische details';
+    const output = document.createElement('pre');
+    output.id = 'dlog';
+    details.append(summary, output);
+    const actions = document.createElement('div');
+    actions.id = 'dc-actions';
+    const cancel = document.createElement('button');
+    cancel.id = 'dcancel';
+    cancel.className = 'danger';
+    cancel.type = 'button';
+    cancel.textContent = 'Annuleer automatisch opnieuw verbinden';
+    cancel.hidden = true;
+    cancel.onclick = () => cancelAutoReconnect(true);
+    const button = document.createElement('button');
+    button.id = 'dback';
+    button.textContent = 'Terug naar inloggen';
+    button.style.cssText = 'padding:12px;font-weight:800';
+    button.onclick = () => {
+      cancelAutoReconnect();
+      location.reload();
+    };
+    actions.append(cancel, button);
+    card.append(title, message, details, actions);
+    dc.appendChild(card);
+    document.body.appendChild(dc);
+  }
+  const dt = $('dt'), dm = $('dm'), dl = $('dlog');
+  if (dt) dt.textContent = t;
+  if (dm) dm.textContent = m;
+  if (dl) dl.textContent = diagnostic;
+  dc.style.display = 'flex';
+}
+let gameStarted = false, connectionMessage = '', gameReady = false, serverOnline = false;
+function updatePlayButton() {
+  const play = $('play');
+  if (play) play.disabled = !gameReady || !serverOnline || !joinGateLoaded || joinBlocked;
+}
+const connectionFailure = /kicked|kick reason|lost connection|disconnect(?:ed|ion)?|connection (?:timed? out|refused|closed|lost|failed)|failed to connect|could not connect|unable to connect|server rejected|authentication failed|access denied|timeout|timed out/i;
+const transientConnectionFailure = /lost connection|disconnected from server|server disconnected|connection (?:timed? out|refused|closed|lost|failed|reset)|failed to connect|could not connect|unable to connect|network (?:error|failure|unreachable)|networkerror|failed to fetch|fetch failed|timed out|timeout|unreachable|socket error|broken pipe|could not resolve|host not found/i;
+const nonRetryableConnectionFailure = /kicked|kick reason|ban(?:ned)?|authentication failed|password|server rejected|access denied|invalid credentials/i;
+const connectionEstablished = /connected to server|connection established|login successful|joined server/i;
+const isChatOutput = line => /\bCHAT:/.test(line);
+mtl.onprint = t => {
+  const line = String(t);
+  logs.push(line);
+  if (logs.length > 80) logs.shift();
+  if (gameStarted && !isChatOutput(line) && connectionFailure.test(line)) {
+    connectionMessage = line;
+  } else if (gameStarted && !isChatOutput(line) && connectionEstablished.test(line)) {
+    connectionMessage = '';
+  }
+};
+mtl.onprogress = (n, p) => {
+  prog[n] = Math.max(0, Math.min(1, Number(p) || 0));
+  const bar = $('bar'), values = Object.values(prog);
+  if (!bar || values.length === 0) return;
+  const percent = Math.round(100 * values.reduce((total, value) => total + value, 0) / values.length);
+  bar.style.width = `${percent}%`;
+  msg(`Spel laden… ${percent}%`, false);
+};
+mtl.onready = () => {
+  if (!$('bar')) return; $('bar').style.width = '100%';
+  gameReady = true;
+  updatePlayButton();
+  msg(!joinGateLoaded
+    ? 'Website-instellingen controleren…'
+    : joinBlocked
+      ? 'Nieuwe verbindingen zijn tijdelijk geblokkeerd door beheer.'
+      : serverOnline ? 'Klaar! Log in en speel.' : 'Server niet bereikbaar. Probeer het later opnieuw.',
+  !joinGateLoaded || joinBlocked || !serverOnline);
+  maybeStartAutoReconnect();
+};
+mtl.onerror = e => {
+  const error = String(e);
+  msg('Fout bij laden: ' + error, true);
+  if ($('ui')) return;
+  const failureText = `${connectionMessage}\n${logs.join('\n')}\n${error}`;
+  const diagnostic = logs.slice(-12).filter(line => line.trim() && !isChatOutput(line)).join('\n')
+    || error;
+  if (
+    gameStarted
+    && reconnectState
+    && transientConnectionFailure.test(failureText)
+    && !nonRetryableConnectionFailure.test(failureText)
+    && scheduleReconnect(error, diagnostic)
+  ) return;
+  gameStarted = false;
+  reconnectState = null;
+  clearReconnectStorage();
+  end('Er ging iets mis', error, diagnostic);
+};
+mtl.onexit = s => {
+  const output = logs.slice(-80);
+  const hit = output.slice().reverse().find(l => !isChatOutput(l) && /error|fail|timeout|timed?\s*out|denied|kick|ban|disconnect|password|invalid|protocol|full|refused|unreachable|closed|lost|exception|socket/i.test(l));
+  const failureText = `${connectionMessage}\n${output.join('\n')}`;
+  const reason = connectionMessage || hit || (s !== 0
+    ? `Het spel is gestopt met foutcode ${s}.`
+    : 'De verbinding is beëindigd. Bekijk de technische details voor de laatste meldingen.');
+  const diagnostic = output.slice(-12).filter(l => l.trim() && !isChatOutput(l)).join('\n') || 'Geen technische uitvoer ontvangen.';
+  if (
+    gameStarted
+    && reconnectState
+    && (transientConnectionFailure.test(failureText) || (Number.isFinite(s) && s !== 0))
+    && !nonRetryableConnectionFailure.test(failureText)
+    && scheduleReconnect(reason, diagnostic)
+  ) return;
+  gameStarted = false;
+  reconnectState = null;
+  clearReconnectStorage();
+  end('Verbinding gestopt', reason, diagnostic);
+};
 
-      // PINGs sent to each proxy, one after another. The best round trip
-      // counts.
-      const PROXY_PINGS = 3;
-
-      function proxyUrls(host) {
-          return [`wss://${host}:7777/`, `https://${host}:7770/`];
+// Live serverstatus (de proxy controleert de server en meldt dat op /status)
+const sUrl = CFG.proxy.replace(/^ws/, 'http').replace(/\/proxy$/, '') + '/status';
+async function fetchStatus(url) {
+  if (typeof AbortController !== 'function') {
+    return fetch(url, {cache: 'no-store'});
+  }
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 5000);
+  try {
+    return await fetch(url, {cache: 'no-store', signal: controller.signal});
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+let pollRunning = false, pollTimer = null;
+async function poll() {
+  if (pollRunning) return;
+  const p = $('sp');
+  if (!p && !gameStarted) return;
+  pollRunning = true;
+  try {
+    const response = await fetchStatus(sUrl);
+    if (!response.ok) throw new Error(`Server status request failed (${response.status})`);
+    const r = await response.json();
+    serverOnline = r.online === true;
+    if (p) {
+      let playerLabel = ' · spelersmelding ontbreekt';
+      let playerTooltip = 'Geen spelersaantal ontvangen in de afgelopen 45 seconden. Controleer of de statusmod actief is.';
+      try {
+        const playerResponse = await fetchStatus('api/server-status');
+        if (!playerResponse.ok) throw new Error(`Player status request failed (${playerResponse.status})`);
+        const playerStatus = await playerResponse.json();
+        if (playerStatus.online === true && Number.isInteger(playerStatus.players) && playerStatus.players >= 0) {
+          playerLabel = ` · ${playerStatus.players} ${playerStatus.players === 1 ? 'speler' : 'spelers'}`;
+          playerTooltip = 'Live spelersaantal ontvangen van de server.';
+        }
+      } catch (error) {
+        playerLabel = ' · spelersstatus niet beschikbaar';
+        playerTooltip = 'De website kon de spelersstatus niet ophalen.';
+        console.error('Could not load the live player count:', error);
       }
+      p.textContent = serverOnline
+        ? '● Server online' + playerLabel + (r.ms != null ? ' (' + r.ms + ' ms)' : '')
+        : '● Server niet bereikbaar';
+      p.title = serverOnline ? playerTooltip : '';
+      p.className = 'pill ' + (serverOnline ? 'ok' : 'bad');
+    }
+    updatePlayButton();
+    if (p && gameReady) msg(joinBlocked
+      ? 'Nieuwe verbindingen zijn tijdelijk geblokkeerd door beheer.'
+      : serverOnline ? 'Klaar! Log in en speel.' : 'Server niet bereikbaar. Probeer het later opnieuw.',
+    joinBlocked || !serverOnline);
+    updateGameConnectivity(serverOnline);
+  } catch (error) {
+    console.error('Could not load the game-server status:', error);
+    serverOnline = false;
+    if (p) {
+      p.textContent = '● Status onbekend';
+      p.title = '';
+      p.className = 'pill';
+    }
+    updatePlayButton();
+    if (p && gameReady) msg('Serverstatus onbekend. Spelen is tijdelijk uitgeschakeld.', true);
+    updateGameConnectivity(false);
+  } finally {
+    pollRunning = false;
+    clearTimeout(pollTimer);
+    pollTimer = setTimeout(poll, gameStarted ? 5000 : 15000);
+  }
+  maybeStartAutoReconnect();
+}
+window.addEventListener('offline', () => updateGameConnectivity(false));
+window.addEventListener('online', () => { if (gameStarted) poll(); });
+poll();
 
-      // ?proxy= picks the proxy, for testing. The probe still runs, and what
-      // it found is printed, but this wins. A value that starts one of the
-      // PROXY_REGIONS hosts picks that host (?proxy=eu is eu.dustlabs.io);
-      // anything else is taken as a hostname of its own.
-      function proxyOverride() {
-          const value = (new URLSearchParams(window.location.search).get('proxy') || '').trim();
-          if (!value) {
-              return null;
-          }
-          const lower = value.toLowerCase();
-          const match = PROXY_REGIONS.find(([host]) => host.startsWith(lower));
-          return match ? match[0] : value;
-      }
-
-      // Connects to every proxy at once and PINGs each over its WebSocket.
-      // Resolves to [wsUrl, wtUrl] for the one with the best round trip, once
-      // every proxy has answered or failed, or after PROXY_PROBE_MS at most.
-      // Only the PINGs are timed: the connection itself takes several round
-      // trips (TCP, TLS), and more for a cold DNS lookup.
-      function chooseProxy() {
-          return new Promise((resolve) => {
-              const start = performance.now();
-              const since = (t) => Math.round(performance.now() - t);
-              let decided = false;
-
-              const probes = PROXY_REGIONS.map(([host, region]) => {
-                  const probe = {
-                      host, region, ws: null, connected: false, done: false,
-                      pongs: 0, best: Infinity, sentAt: 0,
-                  };
-                  const stop = () => {
-                      probe.done = true;
-                      probe.ws.onopen = probe.ws.onmessage = null;
-                      probe.ws.onerror = probe.ws.onclose = null;
-                      probe.ws.close();
-                  };
-                  const fail = (why) => {
-                      if (probe.done || decided) {
-                          return;
-                      }
-                      consolePrint(`Proxy ${host}: ${why} after ${since(start)} ms`);
-                      stop();
-                      settleIfDone();
-                  };
-                  const ping = () => {
-                      probe.sentAt = performance.now();
-                      probe.ws.send(`PING ${probe.pongs}`);
-                  };
-                  probe.stop = stop;
-                  try {
-                      probe.ws = new WebSocket(proxyUrls(host)[0]);
-                  } catch (err) {
-                      consolePrint(`Proxy ${host}: ${err.message}`);
-                      probe.done = true;
-                      return probe;
-                  }
-                  probe.ws.onopen = () => {
-                      probe.connected = true;
-                      consolePrint(`Proxy ${host}: connected in ${since(start)} ms`);
-                      ping();
-                  };
-                  probe.ws.onmessage = (event) => {
-                      if (event.data !== `PONG ${probe.pongs}`) {
-                          fail(`unexpected reply ${JSON.stringify(String(event.data))}`);
-                          return;
-                      }
-                      const rtt = since(probe.sentAt);
-                      probe.pongs++;
-                      probe.best = Math.min(probe.best, rtt);
-                      consolePrint(`Proxy ${host}: pong in ${rtt} ms`);
-                      if (probe.pongs < PROXY_PINGS) {
-                          ping();
-                      } else {
-                          // The first proxy through every PING wins outright.
-                          stop();
-                          decide(probe);
-                      }
-                  };
-                  probe.ws.onerror = () => fail('connection error');
-                  probe.ws.onclose = (event) => fail(`connection closed (code ${event.code})`);
-                  return probe;
-              });
-
-              function settleIfDone() {
-                  if (probes.length == PROXY_REGIONS.length && probes.every(p => p.done)) {
-                      decide();
-                  }
-              }
-
-              // finished is the proxy that just answered every PING, if any.
-              // Otherwise the decision falls to the best round trip so far.
-              function decide(finished = null) {
-                  if (decided) {
-                      return;
-                  }
-                  decided = true;
-                  clearTimeout(timer);
-                  for (const probe of probes) {
-                      if (probe.done) {
-                          continue;
-                      }
-                      if (finished) {
-                          // Not given its full time, so not a timeout.
-                      } else if (!probe.connected) {
-                          consolePrint(`Proxy ${probe.host}: timed out connecting`);
-                      } else if (probe.pongs == 0) {
-                          consolePrint(`Proxy ${probe.host}: timed out waiting for pong`);
-                      }
-                      probe.stop();
-                  }
-                  // Lowest round trip wins. A tie goes to the earlier region.
-                  let winner = finished;
-                  for (const probe of (finished ? [] : probes)) {
-                      if (probe.pongs > 0 && (!winner || probe.best < winner.best)) {
-                          winner = probe;
-                      }
-                  }
-                  const override = proxyOverride();
-                  if (winner) {
-                      consolePrint(`Selected proxy ${winner.host}, ${winner.region} (${winner.best} ms)`);
-                  } else {
-                      consolePrint(`No proxy answered, ${override ? 'the default would be' : 'using the default'} ${DEFAULT_PROXY_HOST}`);
-                  }
-                  if (override) {
-                      consolePrint(`Using proxy ${override}, as ?proxy= asks`);
-                      resolve(proxyUrls(override));
-                  } else {
-                      resolve(proxyUrls(winner ? winner.host : DEFAULT_PROXY_HOST));
-                  }
-              }
-
-              const timer = setTimeout(decide, PROXY_PROBE_MS);
-              // Every proxy may already have failed, synchronously.
-              settleIfDone();
-          });
-      }
-
-      // Started before anything else, so the probe overlaps the downloads.
-      const proxyChoice = chooseProxy();
-
-      function printFatal(message) {
-          consolePrint("**************** FATAL ERROR ******************");
-          consolePrint(`${message}`);
-          consolePrint("***********************************************");
-      }
-
-      // What the packs the launcher always loads are, in words.
-      const PACK_DESCRIPTIONS = {
-          base: 'Luanti files',
-          certs: 'TLS certificates',
-      };
-
-      // Turns a launcher task name, "<action>:<subject>", into something a
-      // player can make sense of.
-      function describeTask(task) {
-          if (task == 'wasm_module') {
-              return 'Loading wasm module';
-          }
-          const sep = task.indexOf(':');
-          const action = (sep < 0) ? task : task.slice(0, sep);
-          const subject = (sep < 0) ? '' : task.slice(sep + 1);
-          const pack = PACK_DESCRIPTIONS[subject] || `pack ${subject}`;
-          switch (action) {
-              case 'download': return `Downloading ${pack}`;
-              case 'install': return `Installing ${pack}`;
-              default: return `Task ${task}`;
-          }
-      }
-
-      // The last percentage printed for each task. Progress comes in far more
-      // often than is worth printing, and sometimes repeats, so a task is only
-      // printed when it first starts, when it has moved up by at least 10%,
-      // and when it reaches 100%. Each value is printed at most once.
-      const lastPrinted = new Map();
-
-      function reportProgress(task, progress) {
-          const percent = Math.max(0, Math.min(100, Math.floor(progress * 100)));
-          const last = lastPrinted.get(task);
-          if (last !== undefined) {
-              if (last == 100 && percent < 100) {
-                  // Finished before, so this is the same task run again
-                  // (say, a world zipped a second time). Start over.
-              } else if (percent == last) {
-                  return;
-              } else if (percent < 100 && percent < last + 10) {
-                  return;
-              }
-          }
-          lastPrinted.set(task, percent);
-          consolePrint(`${describeTask(task)}: ${percent}%`);
-      }
-
-      // Everything happens on the terminal the launcher puts up, until the
-      // game draws its first frame.
-      function startLuanti() {
-          const params = new URLSearchParams(window.location.search);
-          const args = LuantiArgs.fromQueryString(window.location.search);
-
-          const mtl = new LuantiLauncher();
-          mtl.onprogress = reportProgress;
-          mtl.onexit = (status) => {
-              consolePrint(`Luanti exited with status ${status}. Reload to play again.`);
-              showRestartPanel();
-          };
-          mtl.onerror = printFatal;
-
-          // ?storage=volume (the default), opfs or memory. See setStorage().
-          const storage = params.get('storage') || 'volume';
-          try {
-              mtl.setStorage(storage);
-          } catch (err) {
-              // Stops the launcher before it sets any storage up.
-              mtl.failStorage(`${err.message}. Use ?storage=memory, ?storage=opfs or ?storage=volume.`);
-              return;
-          }
-
-          consolePrint("Luanti Arguments: " + JSON.stringify(args.toArray(), null, '    '));
-          consolePrint("Data Packs: " + JSON.stringify(args.packs, null, '    '));
-          consolePrint("Storage: " + storage);
-
-          // The browser's language is only a default, and a language already
-          // in minetest.conf (say, one picked in-game) is kept. A ?lang=
-          // parameter asks for a language for this visit, so it replaces it.
-          mtl.setLang(getDefaultLanguage(), params.has('lang'));
-
-          // Launching waits for the proxy probe started at the top of the
-          // page. The launcher's own loading (the wasm module, the base and
-          // certs packs) is already under way meanwhile.
-          mtl.setPeers(PROXY_REGIONS.map(([host, region, ips]) => {
-              const [ws, wt] = proxyUrls(host);
-              return {ws, wt, ips};
-          }));
-          proxyChoice.then(([wsUrl, wtUrl]) => {
-              mtl.setProxy(wsUrl, wtUrl);
-              mtl.launch(args);
-          });
-      }
-
-      startLuanti();
-    </script>
-  </body>
+$('f').addEventListener('submit', e => {
+  e.preventDefault();
+  if (!gameReady) return msg('Het spel is nog niet klaar om te starten.', true);
+  if (!joinGateLoaded) return msg('Website-instellingen laden. Probeer het zo opnieuw.', true);
+  if (joinBlocked) return msg('Nieuwe verbindingen zijn tijdelijk geblokkeerd door beheer.', true);
+  if (!serverOnline) return msg('Server niet bereikbaar. Probeer het later opnieuw.', true);
+  const n = $('u').value.trim(), p = $('p').value;
+  if (!/^[A-Za-z0-9_-]{1,20}$/.test(n)) return msg('Gebruik 1–20 letters, cijfers, _ of -', true);
+  if (!p) return msg('Vul een wachtwoord in', true);
+  try { localStorage.setItem('tw_user', n); }
+  catch (error) { console.warn('Could not save the game username:', error); }
+  if (touchDevice || $('fs').checked) requestFullscreen();
+  if (!reconnectState || reconnectState.username !== n || reconnectState.password !== p) {
+    reconnectState = { username: n, password: p, mute: $('mute').checked, attempts: 0 };
+  }
+  reconnectLaunchStarted = false;
+  $('cancel-reconnect').style.display = 'none';
+  args.address = CFG.address; args.port = CFG.port; args.name = n; args.password = p; args.go = true;
+  mtl.setConf('viewing_range', 85);
+  mtl.setConf('max_block_send_distance', 5);
+  mtl.setConf('max_block_generate_distance', 5);
+  if ($('mute').checked) mtl.setConf('mute_sound', 'true');
+  if (touchDevice) {
+    mtl.setConf('touch_controls', 'true');
+    mtl.setConf('touch_gui', 'true');
+  }
+  mtl.setProxy(CFG.proxy);
+  mtl.setLang(getDefaultLanguage());
+  cancelAnimationFrame(raf);
+  $('ui').remove(); $('bg').remove(); $('fsb').remove();
+  gameStarted = true;
+  mtl.launch(args);
+});
+</script>
+<script src="%__RELEASE_UUID__%/app.js" defer></script>
+</body>
 </html>

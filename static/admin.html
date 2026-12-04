@@ -1,0 +1,698 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#091426">
+  <title>Twijncraft · Beheer</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --surface: rgba(15, 28, 51, .92);
+      --surface-raised: rgba(25, 43, 72, .9);
+      --line: rgba(154, 184, 231, .16);
+      --muted: #aebed9;
+      --text: #f1f5ff;
+      --secure-green: #65d998;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 30px;
+      overflow-x: hidden;
+      background:
+        radial-gradient(ellipse at 8% 0, var(--theme-glow), transparent 34rem),
+        radial-gradient(ellipse at 92% 38%, var(--theme-glow-soft), transparent 28rem),
+        #081426;
+      color: var(--text);
+      font: 15px/1.5 system-ui, sans-serif;
+    }
+
+    body[data-theme=twilight] {
+      --accent: #45bb67;
+      --accent-dark: #258b56;
+      --accent-light: #8ff0a3;
+      --accent-tint: rgba(69, 187, 103, .14);
+      --accent-border: rgba(143, 240, 163, .28);
+      --accent-shadow: rgba(69, 187, 103, .2);
+      --theme-glow: rgba(41, 76, 119, .52);
+      --theme-glow-soft: rgba(37, 139, 86, .16);
+      --surface: rgba(12, 24, 44, .92);
+      --surface-raised: rgba(24, 43, 76, .93);
+      --line: rgba(164, 188, 255, .25);
+    }
+
+    body[data-theme=forest] {
+      --accent: #57c987;
+      --accent-dark: #26764e;
+      --accent-light: #a5ffd1;
+      --accent-tint: rgba(87, 201, 135, .14);
+      --accent-border: rgba(129, 230, 177, .28);
+      --accent-shadow: rgba(87, 201, 135, .2);
+      --theme-glow: rgba(40, 105, 79, .5);
+      --theme-glow-soft: rgba(38, 118, 78, .18);
+      --surface: rgba(8, 33, 33, .93);
+      --surface-raised: rgba(18, 67, 53, .94);
+      --line: rgba(129, 230, 177, .28);
+    }
+
+    body[data-theme=sunset] {
+      --accent: #ff9b60;
+      --accent-dark: #b64e62;
+      --accent-light: #ffd1a6;
+      --accent-tint: rgba(255, 155, 96, .14);
+      --accent-border: rgba(255, 185, 158, .28);
+      --accent-shadow: rgba(255, 155, 96, .2);
+      --theme-glow: rgba(117, 66, 94, .5);
+      --theme-glow-soft: rgba(182, 78, 98, .18);
+      --surface: rgba(35, 24, 52, .93);
+      --surface-raised: rgba(86, 39, 62, .94);
+      --line: rgba(255, 185, 158, .28);
+    }
+
+    body[data-theme=ocean] {
+      --accent: #278ba8;
+      --accent-dark: #1d5e8a;
+      --accent-light: #a8ebff;
+      --accent-tint: rgba(39, 139, 168, .14);
+      --accent-border: rgba(131, 216, 245, .28);
+      --accent-shadow: rgba(39, 139, 168, .2);
+      --theme-glow: rgba(34, 96, 119, .5);
+      --theme-glow-soft: rgba(29, 94, 138, .18);
+      --surface: rgba(8, 28, 47, .93);
+      --surface-raised: rgba(19, 60, 89, .94);
+      --line: rgba(131, 216, 245, .28);
+    }
+
+    body[data-theme=lavender] {
+      --accent: #7554c8;
+      --accent-dark: #50358f;
+      --accent-light: #dfcdff;
+      --accent-tint: rgba(117, 84, 200, .15);
+      --accent-border: rgba(205, 179, 255, .28);
+      --accent-shadow: rgba(117, 84, 200, .22);
+      --theme-glow: rgba(96, 66, 122, .5);
+      --theme-glow-soft: rgba(80, 53, 143, .2);
+      --surface: rgba(27, 22, 49, .93);
+      --surface-raised: rgba(61, 42, 91, .94);
+      --line: rgba(205, 179, 255, .28);
+    }
+
+    body[data-theme=ember] {
+      --accent: #ba6b29;
+      --accent-dark: #853f35;
+      --accent-light: #ffe0a6;
+      --accent-tint: rgba(186, 107, 41, .16);
+      --accent-border: rgba(255, 192, 132, .3);
+      --accent-shadow: rgba(186, 107, 41, .22);
+      --theme-glow: rgba(122, 77, 54, .5);
+      --theme-glow-soft: rgba(133, 63, 53, .2);
+      --surface: rgba(41, 25, 36, .93);
+      --surface-raised: rgba(91, 48, 38, .94);
+      --line: rgba(255, 192, 132, .3);
+    }
+
+    body::before {
+      position: fixed;
+      z-index: -1;
+      inset: 0;
+      background-image: linear-gradient(rgba(255,255,255,.018) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.018) 1px, transparent 1px);
+      background-size: 34px 34px;
+      content: "";
+      mask-image: linear-gradient(to bottom, black, transparent 76%);
+      pointer-events: none;
+    }
+
+    main { width: min(1240px, 100%); margin: 0 auto; }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 26px;
+    }
+
+    .identity { display: flex; align-items: center; gap: 15px; }
+
+    .brand-mark {
+      position: relative;
+      display: grid;
+      width: 48px;
+      height: 48px;
+      flex: 0 0 48px;
+      place-items: center;
+      border: 1px solid var(--accent-border);
+      border-radius: 15px;
+      background: linear-gradient(145deg, var(--accent-tint), var(--surface));
+      box-shadow: inset 0 1px rgba(255,255,255,.12), 0 8px 24px rgba(0,0,0,.2);
+    }
+
+    .brand-mark::before,
+    .brand-mark::after {
+      position: absolute;
+      display: block;
+      border-radius: 4px;
+      content: "";
+      transform: rotate(45deg);
+    }
+
+    .brand-mark::before {
+      width: 20px;
+      height: 20px;
+      background: linear-gradient(145deg, var(--accent-light), var(--accent));
+      box-shadow: 0 3px 10px var(--accent-shadow);
+    }
+
+    .brand-mark::after {
+      right: 6px;
+      bottom: 6px;
+      width: 10px;
+      height: 10px;
+      background: var(--accent-dark);
+    }
+
+    .eyebrow {
+      margin: 0 0 3px;
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 850;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+
+    h1 { margin: 0; font-size: clamp(24px, 4vw, 32px); line-height: 1.15; letter-spacing: -.035em; }
+    h2 { margin: 0; font-size: 21px; line-height: 1.25; letter-spacing: -.02em; }
+    h3 { margin: 0; font-size: 16px; }
+
+    .topbar-actions { display: flex; align-items: center; justify-content: flex-end; gap: 12px; }
+
+    .access-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 11px;
+      border: 1px solid rgba(119, 222, 164, .2);
+      border-radius: 999px;
+      background: rgba(37, 100, 72, .18);
+      color: #c6f4d2;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .access-badge::before {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--secure-green);
+      box-shadow: 0 0 12px rgba(101, 217, 152, .72);
+      content: "";
+    }
+
+    button,
+    .home-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 43px;
+      padding: 10px 15px;
+      border: 1px solid transparent;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+      box-shadow: 0 7px 20px var(--accent-shadow);
+      color: white;
+      font: inherit;
+      font-weight: 760;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform .18s ease, filter .18s ease, border-color .18s ease, background .18s ease;
+    }
+
+    button:hover:not(:disabled),
+    .home-link:hover { transform: translateY(-2px); filter: brightness(1.08); }
+
+    button.secondary {
+      border-color: var(--line);
+      background: rgba(56, 76, 111, .55);
+      box-shadow: none;
+    }
+
+    button.danger {
+      border-color: rgba(255, 143, 154, .22);
+      background: rgba(139, 54, 72, .45);
+      box-shadow: none;
+    }
+
+    button:disabled { opacity: .55; cursor: not-allowed; }
+
+    #status {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 20px;
+      padding: 12px 15px;
+      border: 1px solid rgba(119, 222, 164, .2);
+      border-radius: 13px;
+      background: rgba(31, 92, 63, .18);
+      color: #c2f0ce;
+      font-size: 14px;
+      font-weight: 650;
+      animation: status-in .2s ease-out both;
+    }
+
+    #status:empty { display: none; }
+    #status::before { color: var(--accent); content: "✓"; font-size: 17px; }
+    #status.error { border-color: rgba(255, 143, 154, .24); background: rgba(128, 42, 57, .2); color: #ffc0c5; }
+    #status.error::before { color: #ff9aa6; content: "!"; }
+
+    .panel {
+      padding: 26px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: linear-gradient(145deg, var(--surface-raised), var(--surface));
+      box-shadow: 0 18px 48px rgba(0, 0, 0, .22), inset 0 1px rgba(255, 255, 255, .035);
+      animation: panel-in .34s cubic-bezier(.2,.8,.2,1) both;
+      scroll-margin-top: 20px;
+    }
+
+    @keyframes panel-in {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes status-in {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    #login-panel { width: min(540px, 100%); margin: clamp(44px, 8vh, 86px) auto; padding: clamp(26px, 5vw, 38px); }
+    #login-panel h2 { margin-bottom: 7px; font-size: 26px; }
+    .login-copy { margin: 0 0 22px; color: var(--muted); }
+    #login-form button { width: 100%; margin-top: 9px; }
+
+    #admin-panel {
+      display: grid;
+      grid-template-columns: 238px minmax(0, 1fr);
+      align-items: start;
+      gap: 22px;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding: 17px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--surface);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, .16), inset 0 1px rgba(255,255,255,.03);
+      backdrop-filter: blur(14px);
+    }
+
+    .sidebar-intro { padding: 3px 5px 13px; border-bottom: 1px solid var(--line); }
+    .sidebar-intro span { display: block; margin-bottom: 4px; color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+    .sidebar-intro strong { font-size: 14px; }
+    .side-nav { display: grid; gap: 5px; }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-height: 44px;
+      padding: 8px 10px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      color: #c5d2e8;
+      font-size: 13px;
+      font-weight: 650;
+      text-decoration: none;
+      transition: color .16s ease, background .16s ease, border-color .16s ease, transform .16s ease;
+    }
+
+    .nav-link:hover,
+    .nav-link:focus-visible {
+      transform: translateX(2px);
+      border-color: var(--accent-border);
+      background: var(--accent-tint);
+      color: white;
+    }
+
+    .nav-number {
+      display: grid;
+      width: 27px;
+      height: 27px;
+      flex: 0 0 27px;
+      place-items: center;
+      border: 1px solid var(--accent-border);
+      border-radius: 8px;
+      background: var(--accent-tint);
+      color: var(--accent-light);
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .sidebar-note {
+      margin: 0;
+      padding: 12px;
+      border: 1px solid var(--accent-border);
+      border-radius: 12px;
+      background: var(--accent-tint);
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .sidebar-note strong { display: block; margin-bottom: 3px; color: #dce5ff; }
+    .sidebar .logout-button { width: 100%; }
+    .admin-content { display: grid; min-width: 0; gap: 18px; }
+    .section-heading { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 22px; }
+    .section-number { display: grid; width: 39px; height: 39px; flex: 0 0 39px; place-items: center; border: 1px solid var(--accent-border); border-radius: 12px; background: var(--accent-tint); color: var(--accent-light); font-size: 12px; font-weight: 850; }
+    .section-heading .eyebrow { margin-bottom: 4px; font-size: 10px; }
+    .section-copy { margin: 5px 0 0; color: var(--muted); font-size: 13px; }
+
+    label { display: grid; gap: 7px; margin: 12px 0; color: #e6edfb; font-size: 13px; font-weight: 680; }
+    input,
+    textarea,
+    select {
+      width: 100%;
+      min-height: 44px;
+      padding: 11px 12px;
+      border: 1px solid rgba(151, 177, 219, .28);
+      border-radius: 10px;
+      background: rgba(6, 17, 35, .76);
+      color: white;
+      font: inherit;
+      transition: border-color .16s ease, box-shadow .16s ease, background .16s ease;
+    }
+
+    input:hover,
+    textarea:hover,
+    select:hover { border-color: rgba(158, 184, 228, .48); }
+
+    input:focus,
+    textarea:focus,
+    select:focus { border-color: var(--accent-light); background: rgba(7, 19, 36, .95); box-shadow: 0 0 0 3px var(--accent-tint); outline: none; }
+    input[type=checkbox] { width: 18px; height: 18px; flex: 0 0 18px; margin: 0; accent-color: var(--accent); }
+    textarea { min-height: 112px; resize: vertical; }
+    .field-hint { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; font-weight: 450; line-height: 1.45; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 14px; }
+    .form-grid label { min-width: 0; }
+    .form-grid button { align-self: end; justify-self: start; margin: 12px 0; }
+
+    .website-grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(280px, 1.1fr); align-items: start; gap: 22px; }
+    .setting-toggle {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      margin: 0 0 14px;
+      padding: 14px;
+      border: 1px solid rgba(255, 176, 120, .2);
+      border-radius: 12px;
+      background: rgba(129, 83, 47, .12);
+      cursor: pointer;
+    }
+
+    .setting-toggle input { margin-top: 2px; }
+    .setting-toggle strong { display: block; color: #fff0dc; font-size: 13px; }
+    .setting-toggle small { display: block; margin-top: 4px; color: #d3c4b5; font-size: 12px; font-weight: 450; line-height: 1.45; }
+    .preview-wrap { padding: 14px; border: 1px solid var(--line); border-radius: 16px; background: rgba(4, 14, 29, .45); }
+    .preview-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 10px; color: #e5ecfb; font-size: 12px; font-weight: 750; }
+    .preview-heading span:last-child { color: var(--accent); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; }
+
+    .preview {
+      --preview-accent: #45bb67;
+      --preview-dark: #258b56;
+      --preview-panel: #142a4a;
+      display: grid;
+      min-height: 174px;
+      align-content: space-between;
+      gap: 15px;
+      padding: 18px;
+      border: 1px solid rgba(255,255,255,.18);
+      border-radius: 14px;
+      background: radial-gradient(ellipse at top, #324e77, #0b1730 76%);
+      transition: background .25s ease, border-color .25s ease;
+    }
+
+    .preview[data-theme=forest] { --preview-accent: #57c987; --preview-dark: #26764e; --preview-panel: #123b32; border-color: rgba(87, 201, 135, .4); background: radial-gradient(ellipse at top, #28694f, #071e20 76%); }
+    .preview[data-theme=sunset] { --preview-accent: #ff9b60; --preview-dark: #b64e62; --preview-panel: #43233e; border-color: rgba(255, 155, 96, .4); background: radial-gradient(ellipse at top, #75425e, #201a34 76%); }
+    .preview[data-theme=ocean] { --preview-accent: #278ba8; --preview-dark: #1d5e8a; --preview-panel: #102d45; border-color: rgba(95, 197, 225, .42); background: radial-gradient(ellipse at top, #226077, #071a2a 76%); }
+    .preview[data-theme=lavender] { --preview-accent: #7554c8; --preview-dark: #50358f; --preview-panel: #302249; border-color: rgba(191, 165, 255, .42); background: radial-gradient(ellipse at top, #60427a, #20172f 76%); }
+    .preview[data-theme=ember] { --preview-accent: #ba6b29; --preview-dark: #853f35; --preview-panel: #472d2d; border-color: rgba(255, 196, 126, .44); background: radial-gradient(ellipse at top, #7a4d36, #261b2b 76%); }
+    .preview-brand { overflow-wrap: anywhere; font: 900 clamp(12px, 2vw, 22px) ui-monospace, monospace; letter-spacing: .07em; text-shadow: 0 3px 8px #0008; }
+    .preview-content { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 13px; border: 1px solid #ffffff24; border-radius: 12px; background: var(--preview-panel); transition: background .25s ease; }
+    .preview-content p { margin: 3px 0 0; color: #d9e3ff; font-size: 12px; }
+    .preview-content button { min-height: 36px; padding: 7px 12px; background: linear-gradient(135deg, var(--preview-accent), var(--preview-dark)); box-shadow: none; }
+    .hint { margin: 10px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .section-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 17px; }
+    .release { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 8px 14px; padding: 17px 0; border-top: 1px solid var(--line); }
+    .release h3 { grid-column: 1; }
+    .release small { grid-column: 1; color: var(--muted); }
+    .release p { grid-column: 1; margin: 0; color: #d3def0; white-space: pre-wrap; }
+    .release button { grid-column: 2; grid-row: 1 / span 3; align-self: center; }
+    #release-form { margin-top: 20px; padding: 18px; border: 1px solid var(--line); border-radius: 14px; background: rgba(5, 16, 33, .38); }
+    #release-form h3 { margin-bottom: 10px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    [hidden] { display: none !important; }
+    :focus-visible { outline: 2px solid var(--accent-light); outline-offset: 3px; }
+
+    @media (max-width: 900px) {
+      body { padding: 22px; }
+      #admin-panel { grid-template-columns: minmax(0, 1fr); gap: 15px; }
+      .sidebar { position: static; min-width: 0; gap: 11px; }
+      .sidebar-intro { padding-bottom: 10px; }
+      .side-nav { width: 100%; min-width: 0; max-width: 100%; grid-template-columns: repeat(5, minmax(max-content, 1fr)); gap: 5px; overflow-x: auto; padding-bottom: 2px; }
+      .nav-link { justify-content: center; gap: 7px; padding: 7px 8px; }
+      .nav-link:hover, .nav-link:focus-visible { transform: translateY(-1px); }
+      .sidebar-note { display: none; }
+      .sidebar .logout-button { width: auto; align-self: flex-end; }
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 16px; }
+      header { align-items: flex-start; flex-direction: column; gap: 15px; }
+      .topbar-actions { width: 100%; justify-content: space-between; }
+      .access-badge { font-size: 11px; }
+      .home-link { min-height: 40px; padding: 8px 11px; font-size: 12px; }
+      #login-panel { margin: 32px auto; }
+      .panel { padding: 20px; border-radius: 17px; }
+      .section-heading { gap: 11px; margin-bottom: 17px; }
+      .section-number { width: 34px; height: 34px; flex-basis: 34px; }
+      .website-grid { grid-template-columns: 1fr; gap: 10px; }
+      .side-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: visible; }
+      .nav-link { justify-content: flex-start; }
+      .form-grid { grid-template-columns: 1fr; gap: 0; }
+      .form-grid button { justify-self: stretch; }
+      .release { grid-template-columns: minmax(0, 1fr); }
+      .release h3, .release small, .release p, .release button { grid-column: 1; grid-row: auto; }
+      .release button { justify-self: start; }
+      #release-form { padding: 14px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body data-theme="twilight">
+  <main>
+    <header>
+      <div class="identity">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <div>
+          <p class="eyebrow">Twijncraft · beheer</p>
+          <h1>Beheercentrum</h1>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span class="access-badge">Beveiligde omgeving</span>
+        <a class="home-link" href="./">Bekijk homepage <span aria-hidden="true">↗</span></a>
+      </div>
+    </header>
+    <p id="status" role="status" aria-live="polite"></p>
+    <section id="login-panel" class="panel">
+      <p class="eyebrow">Alleen voor beheerders</p>
+      <h2>Welkom terug</h2>
+      <p class="login-copy">Log in om je homepage, updates en website-instellingen te beheren.</p>
+      <form id="login-form">
+        <label for="admin-password">Adminwachtwoord
+          <input id="admin-password" type="password" autocomplete="current-password" required>
+        </label>
+        <button type="submit" disabled>Inloggen <span aria-hidden="true">→</span></button>
+      </form>
+    </section>
+    <div id="admin-panel" hidden>
+      <aside class="sidebar" aria-label="Beheer navigatie">
+        <div class="sidebar-intro">
+          <span>Werkruimte</span>
+          <strong>Twijncraft website</strong>
+        </div>
+        <nav class="side-nav" aria-label="Beheeronderdelen">
+          <a class="nav-link" href="#website-settings"><span class="nav-number">01</span>Website & thema</a>
+          <a class="nav-link" href="#account-security"><span class="nav-number">02</span>Beveiliging</a>
+          <a class="nav-link" href="#announcement"><span class="nav-number">03</span>Homepagebericht</a>
+          <a class="nav-link" href="#game-info"><span class="nav-number">04</span>Spelinfo</a>
+          <a class="nav-link" href="#release-notes"><span class="nav-number">05</span>Updates</a>
+        </nav>
+        <p class="sidebar-note"><strong>Beheer veilig</strong>Je sessie wordt automatisch beëindigd na inactiviteit.</p>
+        <button id="logout" class="secondary logout-button" type="button">Uitloggen <span aria-hidden="true">↗</span></button>
+      </aside>
+      <div class="admin-content">
+        <section id="website-settings" class="panel">
+          <div class="section-heading">
+            <span class="section-number">01</span>
+            <div>
+              <p class="eyebrow">Publieke website</p>
+              <h2>Website & thema</h2>
+              <p class="section-copy">Bepaal hoe spelers Twijncraft zien, wanneer ze kunnen starten en met welke server ze verbinden.</p>
+            </div>
+          </div>
+          <form id="site-settings-form">
+            <div class="website-grid">
+              <div>
+                <label class="setting-toggle" for="join-blocked">
+                  <input id="join-blocked" type="checkbox">
+                  <span><strong>Speel-knop blokkeren</strong><small>Voorkom nieuwe starts via de website. Dit verbreekt geen bestaande verbindingen.</small></span>
+                </label>
+                <label for="homepage-title">Homepage-titel
+                  <input id="homepage-title" type="text" maxlength="32" required>
+                  <span class="field-hint">Deze titel verschijnt bovenaan de homepage en in het voorbeeld.</span>
+                </label>
+                <label for="server-host">Luanti-server IP-adres
+                  <input id="server-host" type="text" inputmode="decimal" maxlength="15" placeholder="10.200.109.96" required>
+                  <span class="field-hint">Dit adres wordt gebruikt voor spelers en de serverstatus. Poort 30000 blijft hetzelfde.</span>
+                </label>
+                <label for="theme-select">Homepage-thema
+                  <select id="theme-select">
+                    <option value="twilight">Twilight · blauw en groen</option>
+                    <option value="forest">Forest · groen</option>
+                    <option value="sunset">Sunset · warm paars</option>
+                    <option value="ocean">Ocean · blauw en turquoise</option>
+                    <option value="lavender">Lavender · paars</option>
+                    <option value="ember">Ember · warm oranje</option>
+                  </select>
+                </label>
+              </div>
+              <div class="preview-wrap">
+                <p class="preview-heading"><span>Homepagevoorbeeld</span><span>Thema-preview</span></p>
+                <div id="theme-preview" class="preview" data-theme="twilight" aria-live="polite">
+                  <div id="theme-preview-title" class="preview-brand">TWIJNCRAFT</div>
+                  <div class="preview-content"><div><strong>Jouw wereld wacht</strong><p>Serverstatus wordt live getoond</p></div><button type="button" tabindex="-1" aria-hidden="true">Speel</button></div>
+                </div>
+                <p class="hint">Je keuze wordt zichtbaar voor iedereen zodra je opslaat.</p>
+              </div>
+            </div>
+            <div class="section-actions"><button type="submit">Instellingen publiceren <span aria-hidden="true">→</span></button></div>
+          </form>
+        </section>
+        <section id="account-security" class="panel">
+          <div class="section-heading">
+            <span class="section-number">02</span>
+            <div>
+              <p class="eyebrow">Account</p>
+              <h2>Beveiliging</h2>
+              <p class="section-copy">Gebruik een sterk wachtwoord van minimaal 12 tekens.</p>
+            </div>
+          </div>
+          <form id="password-form">
+            <div class="form-grid">
+              <label for="current-password">Huidig wachtwoord
+                <input id="current-password" type="password" autocomplete="current-password" required>
+              </label>
+              <label for="new-password">Nieuw wachtwoord
+                <input id="new-password" type="password" autocomplete="new-password" minlength="12" maxlength="256" required>
+              </label>
+              <label for="confirm-password">Nieuw wachtwoord herhalen
+                <input id="confirm-password" type="password" autocomplete="new-password" minlength="12" maxlength="256" required>
+              </label>
+              <button type="submit">Wachtwoord wijzigen <span aria-hidden="true">→</span></button>
+            </div>
+          </form>
+        </section>
+        <section id="announcement" class="panel">
+          <div class="section-heading">
+            <span class="section-number">03</span>
+            <div>
+              <p class="eyebrow">Homepage</p>
+              <h2>Bericht voor spelers</h2>
+              <p class="section-copy">Deel onderhoud, nieuws of een korte mededeling met iedereen.</p>
+            </div>
+          </div>
+          <form id="announcement-form">
+            <label class="setting-toggle" for="announcement-enabled">
+              <input id="announcement-enabled" type="checkbox">
+              <span><strong>Bericht tonen op de homepage</strong><small>Zet dit uit om het bericht te verbergen zonder het te verwijderen.</small></span>
+            </label>
+            <label for="announcement-title">Titel
+              <input id="announcement-title" maxlength="100">
+            </label>
+            <label for="announcement-body">Bericht
+              <textarea id="announcement-body" maxlength="1000"></textarea>
+            </label>
+            <div class="section-actions"><button type="submit">Bericht opslaan</button></div>
+          </form>
+        </section>
+        <section id="game-info" class="panel">
+          <div class="section-heading">
+            <span class="section-number">04</span>
+            <div>
+              <p class="eyebrow">Spelersinformatie</p>
+              <h2>Spelinfo & regels</h2>
+              <p class="section-copy">Help nieuwe spelers op weg en houd de afspraken duidelijk.</p>
+            </div>
+          </div>
+          <form id="homepage-info-form">
+            <label for="homepage-how-to-play">Hoe speel je? <span class="field-hint">Gebruik een nieuwe regel voor elke stap.</span>
+              <textarea id="homepage-how-to-play" maxlength="3000"></textarea>
+            </label>
+            <label for="homepage-rules">Regels
+              <textarea id="homepage-rules" maxlength="3000"></textarea>
+            </label>
+            <div class="section-actions"><button type="submit">Spelinfo opslaan</button></div>
+          </form>
+        </section>
+        <section id="release-notes" class="panel">
+          <div class="section-heading">
+            <span class="section-number">05</span>
+            <div>
+              <p class="eyebrow">Nieuws & wijzigingen</p>
+              <h2>Updates</h2>
+              <p class="section-copy">Deel wat er nieuw is in Twijncraft.</p>
+            </div>
+          </div>
+          <div id="release-admin-list"></div>
+          <form id="release-form">
+            <h3>Nieuwe update toevoegen</h3>
+            <div class="form-grid">
+              <label for="release-version">Versie
+                <input id="release-version" maxlength="40" placeholder="bijv. 2026.12" required>
+              </label>
+              <label for="release-date">Datum
+                <input id="release-date" type="date" required>
+              </label>
+              <label for="release-title">Titel
+                <input id="release-title" maxlength="100" required>
+              </label>
+              <label for="release-notes">Wat is er nieuw?
+                <textarea id="release-notes" maxlength="1500"></textarea>
+              </label>
+            </div>
+            <div class="actions">
+              <button type="submit">Update toevoegen</button>
+              <button id="save-all" class="secondary" type="button">Alle wijzigingen opslaan</button>
+            </div>
+          </form>
+        </section>
+      </div>
+    </div>
+  </main>
+  <script src="admin.js" defer></script>
+</body>
+</html>
