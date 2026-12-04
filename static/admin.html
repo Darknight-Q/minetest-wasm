@@ -188,7 +188,13 @@
     h2 { margin: 0; font-size: 21px; line-height: 1.25; letter-spacing: -.02em; }
     h3 { margin: 0; font-size: 16px; }
 
-    .topbar-actions { display: flex; align-items: center; justify-content: flex-end; gap: 12px; }
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 12px;
+    }
 
     .access-badge {
       display: inline-flex;
@@ -212,6 +218,21 @@
       box-shadow: 0 0 12px rgba(101, 217, 152, .72);
       content: "";
     }
+
+    .version-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 8px 11px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .version-badge strong { color: var(--text); }
 
     button,
     .home-link {
@@ -480,6 +501,7 @@
       header { align-items: flex-start; flex-direction: column; gap: 15px; }
       .topbar-actions { width: 100%; justify-content: space-between; }
       .access-badge { font-size: 11px; }
+      .version-badge { font-size: 11px; }
       .home-link { min-height: 40px; padding: 8px 11px; font-size: 12px; }
       #login-panel { margin: 32px auto; }
       .panel { padding: 20px; border-radius: 17px; }
@@ -512,6 +534,7 @@
         </div>
       </div>
       <div class="topbar-actions">
+        <span class="version-badge">Versie <strong id="installed-version">Niet vastgelegd</strong></span>
         <span class="access-badge">Beveiligde omgeving</span>
         <a class="home-link" href="./">Bekijk homepage <span aria-hidden="true">↗</span></a>
       </div>

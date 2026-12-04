@@ -16,6 +16,13 @@ function showStatus(message, isError = false) {
     statusMessage.classList.toggle('error', isError);
 }
 
+function setInstalledVersion(version) {
+    const label = document.getElementById('installed-version');
+    label.textContent = typeof version === 'string' && version.trim()
+        ? version.trim()
+        : 'Niet vastgelegd';
+}
+
 async function requestJson(url, options = {}, retryAfterSessionRefresh = true) {
     const response = await fetch(url, {
         ...options,
@@ -64,6 +71,7 @@ async function requestJson(url, options = {}, retryAfterSessionRefresh = true) {
         }
         throw error;
     }
+    if (url === 'api/admin/session') setInstalledVersion(result.appVersion);
     return result;
 }
 

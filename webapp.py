@@ -399,6 +399,9 @@ def create_app(test_config=None):
         DATABASE_PATH=os.environ.get(
             "TW_DATABASE_PATH", str(ROOT / "instance" / "twijncraft.sqlite3")
         ),
+        APP_VERSION_FILE=os.environ.get(
+            "TW_APP_VERSION_FILE", str(ROOT / "APP_VERSION")
+        ),
         WEB_ROOT=os.environ.get("TW_WEB_ROOT", str(ROOT / "www")),
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SECURE=True,
@@ -419,8 +422,16 @@ def create_app(test_config=None):
         )
 
     database_path = Path(app.config["DATABASE_PATH"])
+    app_version_file = Path(app.config["APP_VERSION_FILE"])
     web_root = Path(app.config["WEB_ROOT"])
     _initialize_database(database_path, app.config["ADMIN_PASSWORD_HASH"])
+
+    def installed_app_version():
+        try:
+            version = app_version_file.read_text(encoding="utf-8").strip()
+        except FileNotFoundError:
+            return "Not recorded"
+        return version or "Not recorded"
 
     app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1)
     login_attempts = defaultdict(deque)
@@ -596,12 +607,17 @@ def create_app(test_config=None):
                 authenticated=True,
                 csrfToken=token,
                 idleTimeoutSeconds=app.config["ADMIN_IDLE_TIMEOUT_SECONDS"],
+                appVersion=installed_app_version(),
             )
         token = session.get("login_csrf")
         if not token:
             token = secrets.token_urlsafe(32)
             session["login_csrf"] = token
-        return jsonify(authenticated=False, csrfToken=token)
+        return jsonify(
+            authenticated=False,
+            csrfToken=token,
+            appVersion=installed_app_version(),
+        )
 
     @app.post("/api/admin/login")
     def admin_login():

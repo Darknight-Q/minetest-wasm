@@ -221,6 +221,7 @@ latest release with:
 To select a specific published version, pass its tag, for example `sudo twijncraft-update v1.0.0`.
 This updater manages only the Twijncraft website/admin app; it does not replace the Luanti engine,
 game-server mod, WebSocket proxy, or Nginx site configuration.
+The admin panel shows the installed release tag after an update has been applied.
 
 #### Enable live player count
 

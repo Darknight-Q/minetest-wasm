@@ -109,5 +109,7 @@ done
 
 echo "Installing Twijncraft release $RELEASE_TAG."
 bash "$WORK_DIR/release/deploy/debian/install.sh"
+printf '%s\n' "$RELEASE_TAG" > "$WORK_DIR/APP_VERSION"
+install -o root -g twijncraft -m 0640 "$WORK_DIR/APP_VERSION" /opt/twijncraft/APP_VERSION
 systemctl restart twijncraft
 systemctl --no-pager --full status twijncraft
