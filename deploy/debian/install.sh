@@ -104,5 +104,5 @@ systemctl daemon-reload
 systemctl enable --now twijncraft
 
 echo "Twijncraft is installed. Add 'include snippets/twijncraft-client.conf;' inside the HTTPS"
-echo "server block for luanti.leervisie.nl, keep its existing /proxy WebSocket location, then run:"
+echo "server block for twijncraft.leervisie.nl to route /client, /proxy, and /status, then run:"
 echo "  nginx -t && systemctl reload nginx"

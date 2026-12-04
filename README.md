@@ -99,10 +99,9 @@ certs.pack) on every run.
 Network Play
 ------------
 
-By default, the proxy server is set to `luanti.dustlabs.io` (in static/launcher.js),
-which is the test development server. This is necessary for ContentDB and network play, since
-websites cannot open normal TCP/UDP sockets. This proxy is located in California. There are
-regional proxies which may perform better depending on your location.
+For this deployment, the default proxy server is `twijncraft.leervisie.nl` (in
+`static/launcher.js`). This is necessary for ContentDB and network play, since websites cannot open
+normal TCP/UDP sockets. Other regional proxies may perform better depending on your location.
 
 North America (Dallas)    - na.dustlabs.io
 South America (Sao Paulo) - sa.dustlabs.io
@@ -152,9 +151,10 @@ use Safari's **Share → Add to Home Screen**.
 
 ### Debian deployment with Nginx
 
-The production layout serves the app at `https://luanti.leervisie.nl/client/` and keeps the
-existing WebSocket game proxy at `wss://luanti.leervisie.nl/proxy`. The app uses relative asset
-and API URLs, so the `/client` prefix is preserved for the homepage, admin, API, and PWA.
+The production layout serves the app at `https://twijncraft.leervisie.nl/client/`, the WebSocket
+game proxy at `wss://twijncraft.leervisie.nl/proxy`, and its health endpoint at
+`https://twijncraft.leervisie.nl/status`. The app uses relative asset and API URLs, so the `/client`
+prefix is preserved for the homepage, admin, API, and PWA.
 
 Build the complete web bundle first; the installer requires `www/index.html` and will stop if the
 Luanti WebAssembly build has not created it:
@@ -171,13 +171,15 @@ service account, installs the app under `/opt/twijncraft`, creates `/etc/twijncr
 prompts for an admin password, and starts the systemd service. Keep that environment file
 root-readable only. It also installs the Nginx snippet without changing your existing site config.
 
-Inside the existing HTTPS `server` block for `luanti.leervisie.nl`, add:
+Inside the HTTPS `server` block for `twijncraft.leervisie.nl`, add:
 
     include snippets/twijncraft-client.conf;
 
-Keep the current `/proxy` WebSocket and `/status` health-check locations in that same server
-block; the snippet only handles `/client`. The homepage still uses the existing `/status` endpoint
-to decide whether the game can be launched. Then validate and reload Nginx:
+The snippet routes `/client` to the website and `/proxy` plus `/status` to the local game proxy on
+port 9000. Existing Nginx snippet files are not overwritten automatically; update
+`/etc/nginx/snippets/twijncraft-client.conf` manually on an existing server. Ensure DNS for
+`twijncraft.leervisie.nl` points to this server and its HTTPS certificate covers that name. Then
+validate and reload Nginx:
 
     sudo nginx -t
     sudo systemctl reload nginx
@@ -189,8 +191,8 @@ uses a different local address, set `TW_SERVER_TARGET_URL` in the proxy service 
 address plus `/api/server-target` (for example,
 `http://127.0.0.1:8081/api/server-target`) and restart the proxy service.
 
-Open `https://luanti.leervisie.nl/client/`. The hidden admin page is
-`https://luanti.leervisie.nl/client/admin`. The homepage shows “spelers onbekend” until the Luanti
+Open `https://twijncraft.leervisie.nl/client/`. The hidden admin page is
+`https://twijncraft.leervisie.nl/client/admin`. The homepage shows “spelers onbekend” until the Luanti
 server reports a heartbeat.
 
 #### GitHub release install and updates
@@ -234,7 +236,7 @@ Add these settings to the server's `minetest.conf` (append the mod name to any e
 `secure.http_mods` list instead of replacing its other entries):
 
     secure.http_mods = twijncraft_status
-    twijncraft_status_url = https://luanti.leervisie.nl/client/api/player-count
+    twijncraft_status_url = https://twijncraft.leervisie.nl/client/api/player-count
     twijncraft_status_token = <the matching TW_PLAYER_COUNT_TOKEN>
 
 Use the app's actual URL prefix in `twijncraft_status_url`: keep `/client` when the homepage is
@@ -258,7 +260,7 @@ reporting token into a support message.
 
 Check the public status response with:
 
-    curl -fsS https://luanti.leervisie.nl/client/api/server-status
+    curl -fsS https://twijncraft.leervisie.nl/client/api/server-status
 
 It will report `online: false` until the first mod heartbeat arrives. Use the same URL prefix as
 the homepage (for a root install, request `/api/server-status`). If it stays false, the game-server
