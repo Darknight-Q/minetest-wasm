@@ -143,7 +143,7 @@ summary{cursor:pointer;font-weight:700}details p,details li{margin:6px 0}
 <script>
 // ===== INSTELLINGEN: pas deze drie aan =====
 const CFG = {
-  address: "10.200.109.96",          // IP van de server van je docent
+  address: "10.200.109.88",          // IP van de server van je docent
   port: 30000,
   proxy: "wss://twijncraft.leervisie.nl/proxy"
 };
@@ -200,6 +200,21 @@ window.setTwijncraftServerTarget = (host, port) => {
   if (typeof host === 'string') CFG.address = host;
   if (Number.isInteger(port) && port > 0 && port <= 65535) CFG.port = port;
 };
+async function refreshTwijncraftServerTarget() {
+  const response = await fetch('api/server-target', { cache: 'no-store' });
+  if (!response.ok) throw new Error(`Server target request failed (${response.status})`);
+  const target = await response.json();
+  if (
+    !target
+    || typeof target.host !== 'string'
+    || !Number.isInteger(target.port)
+    || target.port < 1
+    || target.port > 65535
+  ) {
+    throw new Error('The server target response is invalid.');
+  }
+  window.setTwijncraftServerTarget(target.host, target.port);
+}
 let titleHoldTimer = null;
 let titleHoldPointer = null;
 function cancelTitleHold() {
@@ -570,9 +585,10 @@ function end(t, m, diagnostic = '') {
   dc.style.display = 'flex';
 }
 let gameStarted = false, connectionMessage = '', gameReady = false, serverOnline = false;
+let launchPending = false;
 function updatePlayButton() {
   const play = $('play');
-  if (play) play.disabled = !gameReady || !serverOnline || !joinGateLoaded || joinBlocked;
+  if (play) play.disabled = launchPending || !gameReady || !serverOnline || !joinGateLoaded || joinBlocked;
 }
 const connectionFailure = /kicked|kick reason|lost connection|disconnect(?:ed|ion)?|connection (?:timed? out|refused|closed|lost|failed)|failed to connect|could not connect|unable to connect|server rejected|authentication failed|access denied|timeout|timed out/i;
 const transientConnectionFailure = /lost connection|disconnected from server|server disconnected|connection (?:timed? out|refused|closed|lost|failed|reset)|failed to connect|could not connect|unable to connect|network (?:error|failure|unreachable)|networkerror|failed to fetch|fetch failed|timed out|timeout|unreachable|socket error|broken pipe|could not resolve|host not found/i;
@@ -724,8 +740,26 @@ window.addEventListener('offline', () => updateGameConnectivity(false));
 window.addEventListener('online', () => { if (gameStarted) poll(); });
 poll();
 
-$('f').addEventListener('submit', e => {
+$('f').addEventListener('submit', async e => {
   e.preventDefault();
+  if (!gameReady) return msg('Het spel is nog niet klaar om te starten.', true);
+  if (!joinGateLoaded) return msg('Website-instellingen laden. Probeer het zo opnieuw.', true);
+  if (joinBlocked) return msg('Nieuwe verbindingen zijn tijdelijk geblokkeerd door beheer.', true);
+  if (!serverOnline) return msg('Server niet bereikbaar. Probeer het later opnieuw.', true);
+  if (launchPending) return;
+  launchPending = true;
+  updatePlayButton();
+  try {
+    await refreshTwijncraftServerTarget();
+  } catch (error) {
+    console.error('Could not refresh the game server address:', error);
+    msg('Het serveradres kon niet worden bijgewerkt. Vernieuw de pagina en probeer opnieuw.', true);
+    launchPending = false;
+    updatePlayButton();
+    return;
+  }
+  launchPending = false;
+  updatePlayButton();
   if (!gameReady) return msg('Het spel is nog niet klaar om te starten.', true);
   if (!joinGateLoaded) return msg('Website-instellingen laden. Probeer het zo opnieuw.', true);
   if (joinBlocked) return msg('Nieuwe verbindingen zijn tijdelijk geblokkeerd door beheer.', true);

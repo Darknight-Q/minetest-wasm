@@ -190,6 +190,8 @@ refreshes it automatically. By default it expects the app at `http://127.0.0.1:8
 uses a different local address, set `TW_SERVER_TARGET_URL` in the proxy service environment to that
 address plus `/api/server-target` (for example,
 `http://127.0.0.1:8081/api/server-target`) and restart the proxy service.
+The homepage also reloads the saved Luanti server address immediately before each game launch.
+Private `10.x.x.x` addresses work only when the proxy host can route to that network.
 
 Open `https://twijncraft.leervisie.nl/client/`. The hidden admin page is
 `https://twijncraft.leervisie.nl/client/admin`. The homepage shows “spelers onbekend” until the Luanti

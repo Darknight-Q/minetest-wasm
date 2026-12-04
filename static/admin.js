@@ -244,7 +244,7 @@ function fillEditor(value) {
     document.getElementById('join-blocked').checked = value.join_blocked === true;
     document.getElementById('theme-select').value = value.theme || 'twilight';
     document.getElementById('homepage-title').value = value.site_title || 'TWIJNCRAFT';
-    document.getElementById('server-host').value = value.server_host || '10.200.109.96';
+    document.getElementById('server-host').value = value.server_host || '10.200.109.88';
     updateThemePreview();
     renderReleases();
 }
@@ -257,7 +257,7 @@ async function loadEditor() {
         const publicContent = await requestJson('api/content');
         document.getElementById('theme-select').value = publicContent.theme || 'twilight';
         document.getElementById('homepage-title').value = publicContent.site_title || 'TWIJNCRAFT';
-        document.getElementById('server-host').value = publicContent.server_host || '10.200.109.96';
+        document.getElementById('server-host').value = publicContent.server_host || '10.200.109.88';
         updateThemePreview();
         showLoggedIn(false);
         setLoginReady(true);
