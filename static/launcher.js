@@ -475,6 +475,10 @@ var emsocket_get_joincode;
 
 // Called when the wasm module is ready
 function emloop_ready() {
+    var cwrap = Module.cwrap;
+    if (typeof cwrap !== "function") {
+        throw new Error("The Emscripten cwrap runtime method is not available");
+    }
     emloop_init_fs = cwrap("emloop_init_fs", null, ["number"]);
     emloop_install_pack = cwrap("emloop_install_pack", null, ["number", "number", "number", "number"]);
     emloop_remove_pack = cwrap("emloop_remove_pack", null, ["number"]);
