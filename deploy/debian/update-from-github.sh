@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-REPOSITORY="paradust7/minetest-wasm"
+REPOSITORY="Darknight-Q/minetest-wasm"
 ASSET="twijncraft-release.tar.gz"
 REQUESTED_TAG="${1:-latest}"
 

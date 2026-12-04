@@ -2,6 +2,8 @@ build/
 build-*/
 install/
 www/
+instance/
+*.sqlite3
 deploy.sh
 sources/zlib
 sources/libjpeg

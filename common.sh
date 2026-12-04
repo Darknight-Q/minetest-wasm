@@ -45,9 +45,9 @@ mkdir -p "$SOURCES_DIR" "$BUILD_DIR" "$INSTALL_DIR"
 
 export MAKEFLAGS="-j$(nproc)"
 
-export CFLAGS="$COMMON_CFLAGS -pthread -fwasm-exceptions -sJSPI"
-export CXXFLAGS="$COMMON_CFLAGS -pthread -fwasm-exceptions -sJSPI"
-export LDFLAGS="$COMMON_LDFLAGS -pthread -fwasm-exceptions -sJSPI"
+export CFLAGS="$COMMON_CFLAGS -pthread -fexceptions -sASYNCIFY"
+export CXXFLAGS="$COMMON_CFLAGS -pthread -fexceptions -sASYNCIFY"
+export LDFLAGS="$COMMON_LDFLAGS -pthread -fexceptions -sASYNCIFY"
 
 export EMSDK_ROOT="$EMSDK"
 export EMSDK_SYSLIB="${EMSDK_ROOT}/upstream/emscripten/cache/sysroot/lib/wasm32-emscripten"

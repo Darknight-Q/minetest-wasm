@@ -9,15 +9,17 @@ let idleTimeoutMs = 30 * 60 * 1000;
 let lastActivityAt = Date.now();
 let inactivityTimer = null;
 let heartbeatTimer = null;
+let sessionRecoveryPromise = null;
 
 function showStatus(message, isError = false) {
     statusMessage.textContent = message;
     statusMessage.classList.toggle('error', isError);
 }
 
-async function requestJson(url, options = {}) {
+async function requestJson(url, options = {}, retryAfterSessionRefresh = true) {
     const response = await fetch(url, {
         ...options,
+        credentials: 'same-origin',
         headers: {
             ...(options.headers || {}),
             'Content-Type': 'application/json'
@@ -34,21 +36,63 @@ async function requestJson(url, options = {}) {
             && url !== 'api/admin/login'
             && url !== 'api/admin/session'
         ) {
-            await handleSessionExpired();
+            let state;
+            try {
+                state = await refreshAdminSession();
+            } catch (refreshError) {
+                showStatus(`Admin-sessie controleren mislukt: ${refreshError.message}`, true);
+                throw error;
+            }
+            if (state.authenticated) {
+                showLoggedIn(true);
+                startAdminTimers(state.idleTimeoutSeconds);
+                if (retryAfterSessionRefresh) {
+                    const headers = { ...(options.headers || {}) };
+                    if (Object.prototype.hasOwnProperty.call(headers, 'X-CSRF-Token')) {
+                        headers['X-CSRF-Token'] = state.csrfToken;
+                    }
+                    return requestJson(url, { ...options, headers }, false);
+                }
+                showStatus('De admin-aanvraag werd geweigerd nadat de sessie was vernieuwd. Log opnieuw in en probeer opnieuw.', true);
+            } else {
+                await handleSessionExpired(
+                    'Je admin-sessie is verlopen. Log opnieuw in.',
+                    true,
+                    state
+                );
+            }
         }
         throw error;
     }
     return result;
 }
 
-async function handleSessionExpired(message = 'Je admin-sessie is verlopen. Log opnieuw in.', isError = true) {
+function refreshAdminSession() {
+    if (!sessionRecoveryPromise) {
+        sessionRecoveryPromise = requestJson('api/admin/session')
+            .then(state => {
+                csrfToken = state.csrfToken;
+                return state;
+            })
+            .finally(() => {
+                sessionRecoveryPromise = null;
+            });
+    }
+    return sessionRecoveryPromise;
+}
+
+async function handleSessionExpired(
+    message = 'Je admin-sessie is verlopen. Log opnieuw in.',
+    isError = true,
+    sessionState = null
+) {
     stopAdminTimers();
     csrfToken = '';
     showLoggedIn(false);
     setLoginReady(false);
     showStatus(message, isError);
     try {
-        const state = await requestJson('api/admin/session');
+        const state = sessionState || await refreshAdminSession();
         csrfToken = state.csrfToken;
     } catch (error) {
         showStatus(`Login-token vernieuwen mislukt: ${error.message}`, true);
@@ -64,6 +108,10 @@ function showLoggedIn(value) {
 
 function setLoginReady(ready) {
     loginSubmitButton.disabled = !ready;
+}
+
+function showAdminRequestError(error) {
+    if (error.status !== 401) showStatus(error.message, true);
 }
 
 function stopAdminTimers() {
@@ -121,11 +169,8 @@ function startAdminTimers(timeoutSeconds = 1800) {
                 body: '{}'
             });
         } catch (error) {
-            if (error.status === 401) {
-                showStatus('Je admin-sessie is verlopen. Log opnieuw in.', true);
-            } else {
-                showStatus(`Sessie vernieuwen mislukt: ${error.message}`, true);
-            }
+            if (error.status === 401) showAdminRequestError(error);
+            else showStatus(`Sessie vernieuwen mislukt: ${error.message}`, true);
         }
     }, 60000);
 }
@@ -305,7 +350,7 @@ async function saveContent() {
         fillEditor(content);
         showStatus('Opgeslagen. De homepage is bijgewerkt.');
     } catch (error) {
-        showStatus(error.message, true);
+        showAdminRequestError(error);
     }
 }
 
@@ -341,7 +386,7 @@ document.getElementById('site-settings-form').addEventListener('submit', async e
         content.server_host = saved.server_host;
         showStatus('Website-instellingen opgeslagen en gepubliceerd.');
     } catch (error) {
-        showStatus(error.message, true);
+        showAdminRequestError(error);
     }
 });
 
@@ -366,7 +411,7 @@ document.getElementById('password-form').addEventListener('submit', async event 
         form.reset();
         showStatus('Wachtwoord gewijzigd. Andere admin-sessies zijn afgemeld.');
     } catch (error) {
-        showStatus(error.message, true);
+        showAdminRequestError(error);
     }
 });
 
@@ -386,12 +431,14 @@ document.getElementById('logout').addEventListener('click', async () => {
         setLoginReady(true);
         showStatus('Je bent uitgelogd.');
     } catch (error) {
-        showStatus(error.message, true);
+        showAdminRequestError(error);
         setLoginReady(true);
     }
 });
 
 loadEditor().catch(error => {
     setLoginReady(true);
-    showStatus(`Beheersessie laden mislukt: ${error.message}. Probeer opnieuw in te loggen.`, true);
+    if (error.status !== 401) {
+        showStatus(`Beheersessie laden mislukt: ${error.message}. Probeer opnieuw in te loggen.`, true);
+    }
 });

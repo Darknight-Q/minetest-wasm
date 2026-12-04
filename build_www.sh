@@ -49,16 +49,19 @@ apply_substitutions htaccess_toplevel   "$WWW_DIR"/.htaccess
 apply_substitutions index.html  "$WWW_DIR"/index.html
 apply_substitutions htaccess_release "$RELEASE_DIR"/.htaccess
 apply_substitutions launcher.js "$RELEASE_DIR"/launcher.js
+apply_substitutions app.js "$RELEASE_DIR"/app.js
 apply_substitutions worker.js "$RELEASE_DIR"/worker.js
 apply_substitutions lockworker.js "$RELEASE_DIR"/lockworker.js
-apply_substitutions volworker.js "$RELEASE_DIR"/volworker.js
+apply_substitutions sw.js "$WWW_DIR"/sw.js
+apply_substitutions htaccess_packs "$PACKS_DIR"/.htaccess
+cp manifest.webmanifest "$WWW_DIR"/manifest.webmanifest
+cp admin.html "$WWW_DIR"/admin.html
+cp admin.js "$WWW_DIR"/admin.js
+cp icon.svg "$WWW_DIR"/icon.svg
+cp offline.html "$WWW_DIR"/offline.html
 popd
-
-# The location of these are specified by absolute URL in index.html.
-# This assumes $WWW_DIR is the the webserver's root folder.
-pushd "$BASE_DIR/static"
-cp favicon.ico favicon.png preview.png "$WWW_DIR"/
-popd
+mkdir -p "$WWW_DIR"/icons
+python3 "$BASE_DIR"/tools/generate_pwa_icons.py "$WWW_DIR"/icons
 
 # xterm.js, which is the whole interface for a server-only run. Fetching it is
 # a no-op once the tarballs are in sources/, so this stays correct for a build

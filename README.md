@@ -206,7 +206,7 @@ After the first release is published, bootstrap a clean Debian install or update
 from the latest release by downloading and reviewing the installer, then running it as root:
 
     curl -fsSLo /tmp/twijncraft-update.sh \
-      https://raw.githubusercontent.com/paradust7/minetest-wasm/main/deploy/debian/update-from-github.sh
+      https://raw.githubusercontent.com/Darknight-Q/minetest-wasm/main/deploy/debian/update-from-github.sh
     sed -n '1,240p' /tmp/twijncraft-update.sh
     sudo bash /tmp/twijncraft-update.sh
 
