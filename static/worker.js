@@ -9,6 +9,10 @@ function workerPrint(text) {
     }
 }
 
+if (typeof globalThis.alert !== 'function') {
+    globalThis.alert = (message) => workerPrint(`[SDL message] ${message}`);
+}
+
 Module['print'] = workerPrint;
 Module['printErr'] = workerPrint;
 
