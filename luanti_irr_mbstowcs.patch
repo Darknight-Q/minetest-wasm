@@ -1,0 +1,21 @@
+diff --git a/irr/include/irrString.h b/irr/include/irrString.h
+index 48c107f55..3c622501d6d3 100644
+--- a/irr/include/irrString.h
++++ b/irr/include/irrString.h
+@@ -10,5 +10,6 @@
+ #include <algorithm>
+ #include <cstdio>
+ #include <cstring>
++#include <cstdlib>
+ #include <cwchar>
+ #include <cassert>
+@@ -896,8 +897,8 @@ inline size_t multibyteToWString(stringw &destination, const core::stringc &source)
+ #if defined(_MSC_VER)
+ #pragma warning(push)
+ #pragma warning(disable : 4996) // 'mbstowcs': This function or variable may be unsafe. Consider using mbstowcs_s instead.
+ #endif
+-		const size_t written = mbstowcs(&destination[0], source.c_str(), (size_t)sourceSize);
++		const size_t written = std::mbstowcs(&destination[0], source.c_str(), (size_t)sourceSize);
+ #if defined(_MSC_VER)
+ #pragma warning(pop)
+ #endif

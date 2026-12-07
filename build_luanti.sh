@@ -9,6 +9,11 @@ if ! git -C "$SOURCES_DIR/luanti" apply --reverse --check "$PACK_INSTALL_PATCH" 
   git -C "$SOURCES_DIR/luanti" apply "$PACK_INSTALL_PATCH"
 fi
 
+IRR_MBSTOWCS_PATCH="$BASE_DIR/luanti_irr_mbstowcs.patch"
+if ! git -C "$SOURCES_DIR/luanti" apply --reverse --check "$IRR_MBSTOWCS_PATCH" >/dev/null 2>&1; then
+  git -C "$SOURCES_DIR/luanti" apply "$IRR_MBSTOWCS_PATCH"
+fi
+
 pushd "$BUILD_DIR"
 if ! $INCREMENTAL; then
   rm -rf luanti
