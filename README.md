@@ -234,6 +234,16 @@ This updater manages only the Twijncraft website/admin app; it does not replace 
 game-server mod, WebSocket proxy, or Nginx site configuration.
 The admin panel shows the installed release tag after an update has been applied.
 
+On a clean install, open the admin page after the installer starts the service and sign in with the
+admin password chosen during installation. A one-time browser wizard configures the homepage title,
+Luanti server address, and theme, then checks HTTPS/cross-origin headers, the website API, the
+configured game target, proxy-to-Luanti status, browser WebSocket access, player reporting, and PWA
+readiness. It explains failed checks and lets the admin correct settings and rescan, or explicitly
+finish despite warnings/errors. A player-count report and PWA service worker can be optional for
+basic online play. The wizard does not install or configure operating-system packages, systemd,
+HTTPS, Nginx, the Luanti server, or the WebSocket proxy; those still need to be ready as described
+above. Existing installations are not shown the wizard after updating.
+
 #### Enable live player count
 
 The player count is an aggregate only; no player names are sent to the website. The installer

@@ -3,6 +3,8 @@ const adminPanel = document.getElementById('admin-panel');
 const statusMessage = document.getElementById('status');
 const releaseAdminList = document.getElementById('release-admin-list');
 const loginSubmitButton = document.querySelector('#login-form button[type="submit"]');
+const firstRunDialog = document.getElementById('first-run-setup');
+const firstRunStatus = document.getElementById('first-run-status');
 let csrfToken = '';
 let content = null;
 let idleTimeoutMs = 30 * 60 * 1000;
@@ -10,6 +12,7 @@ let lastActivityAt = Date.now();
 let inactivityTimer = null;
 let heartbeatTimer = null;
 let sessionRecoveryPromise = null;
+let firstRunCheckedSettings = null;
 
 function showStatus(message, isError = false) {
     statusMessage.textContent = message;
@@ -23,8 +26,7 @@ function setInstalledVersion(version) {
         : 'Niet vastgelegd';
 }
 
-function renderDiagnostics(results) {
-    const list = document.getElementById('diagnostic-results');
+function renderDiagnostics(results, list = document.getElementById('diagnostic-results')) {
     const fragment = document.createDocumentFragment();
     const stateLabels = {
         success: 'OK',
@@ -124,6 +126,30 @@ async function runDiagnostics() {
         description: 'De website en gameverbinding worden gecontroleerd.'
     }]);
 
+    try {
+        const results = await collectDiagnosticResults();
+        renderDiagnostics(results);
+        updated.textContent = `Laatste controle: ${new Intl.DateTimeFormat('nl-NL', {
+            hour: '2-digit',
+            minute: '2-digit'
+        }).format(new Date())}.`;
+    } finally {
+        button.disabled = false;
+        button.textContent = 'Controles opnieuw uitvoeren';
+    }
+}
+
+function isValidIPv4Address(address) {
+    if (typeof address !== 'string') return false;
+    const parts = address.split('.');
+    return parts.length === 4 && parts.every(part =>
+        /^\d{1,3}$/.test(part)
+        && Number(part) <= 255
+        && (part === '0' || !part.startsWith('0'))
+    );
+}
+
+async function collectDiagnosticResults() {
     const checks = [
         runDiagnosticCheck('Browseromgeving', async () => {
             if (!window.isSecureContext) {
@@ -134,14 +160,19 @@ async function runDiagnostics() {
             }
             return { state: 'success', description: 'HTTPS en cross-origin isolation zijn actief.' };
         }),
+        runDiagnosticCheck('Webserver', async () => {
+            const health = await fetchDiagnosticJson('healthz');
+            if (health.status !== 'ok') throw new Error('De webserver gaf geen gezonde status terug.');
+            return { state: 'success', description: 'De Twijncraft-webservice reageert.' };
+        }),
         runDiagnosticCheck('Website-API', async () => {
             await fetchDiagnosticJson('api/content');
             return { state: 'success', description: 'De homepage-API reageert.' };
         }),
         runDiagnosticCheck('Game-serveradres', async () => {
             const target = await fetchDiagnosticJson('api/server-target');
-            if (typeof target.host !== 'string' || !Number.isInteger(target.port)) {
-                throw new Error('Het opgeslagen serveradres is ongeldig.');
+            if (!isValidIPv4Address(target.host) || target.port !== 30000) {
+                throw new Error('Het opgeslagen IPv4-adres of de gamepoort is ongeldig. Controleer het serveradres in Website & thema.');
             }
             return { state: 'success', description: `Ingesteld doel: ${target.host}:${target.port}.` };
         }),
@@ -167,6 +198,19 @@ async function runDiagnostics() {
                 description: 'Geen recent spelersaantal. Controleer of twijncraft_status actief is en de URL en token kloppen.'
             };
         }),
+        runDiagnosticCheck('PWA-installatie', async () => {
+            if (!window.isSecureContext) {
+                return { state: 'warning', description: 'Open de site via HTTPS met een geldig certificaat om de browser-app te installeren.' };
+            }
+            if (!('serviceWorker' in navigator)) {
+                return { state: 'warning', description: 'Deze browser ondersteunt geen offline service worker.' };
+            }
+            const registration = await navigator.serviceWorker.getRegistration();
+            if (!registration || !registration.active) {
+                return { state: 'warning', description: 'De service worker is nog niet actief. Open de homepage en laad die opnieuw om de browser-app en offline startpagina te activeren.' };
+            }
+            return { state: 'success', description: 'De service worker is actief.' };
+        }),
         runDiagnosticCheck('Geïnstalleerde versie', async () => {
             const version = document.getElementById('installed-version').textContent.trim();
             if (!version || version === 'Niet vastgelegd' || version === 'Not recorded') {
@@ -176,16 +220,7 @@ async function runDiagnostics() {
         })
     ];
 
-    try {
-        renderDiagnostics(await Promise.all(checks));
-        updated.textContent = `Laatste controle: ${new Intl.DateTimeFormat('nl-NL', {
-            hour: '2-digit',
-            minute: '2-digit'
-        }).format(new Date())}.`;
-    } finally {
-        button.disabled = false;
-        button.textContent = 'Controles opnieuw uitvoeren';
-    }
+    return Promise.all(checks);
 }
 
 async function requestJson(url, options = {}, retryAfterSessionRefresh = true) {
@@ -414,6 +449,34 @@ function fillEditor(value) {
     renderReleases();
 }
 
+async function showFirstRunWizard() {
+    const setup = await requestJson('api/admin/setup');
+    if (setup.completed) {
+        if (firstRunDialog.open) firstRunDialog.close();
+        return;
+    }
+
+    document.getElementById('first-run-title-input').value = content.site_title || 'TWIJNCRAFT';
+    document.getElementById('first-run-host-input').value = content.server_host || '127.0.0.1';
+    document.getElementById('first-run-theme').value = content.theme || 'twilight';
+    firstRunStatus.textContent = '';
+    firstRunStatus.classList.remove('success');
+    firstRunCheckedSettings = null;
+    document.getElementById('first-run-results').hidden = true;
+    document.getElementById('setup-continue').hidden = true;
+    document.getElementById('setup-check').textContent = 'Instellingen opslaan en controleren';
+    if (!firstRunDialog.open) firstRunDialog.showModal();
+    document.getElementById('first-run-title-input').focus();
+}
+
+async function loadAuthenticatedAdmin(state) {
+    csrfToken = state.csrfToken;
+    fillEditor(await requestJson('api/admin/content'));
+    showLoggedIn(true);
+    startAdminTimers(state.idleTimeoutSeconds);
+    await showFirstRunWizard();
+}
+
 async function loadEditor() {
     const state = await requestJson('api/admin/session');
     csrfToken = state.csrfToken;
@@ -428,9 +491,7 @@ async function loadEditor() {
         setLoginReady(true);
         return;
     }
-    fillEditor(await requestJson('api/admin/content'));
-    showLoggedIn(true);
-    startAdminTimers(state.idleTimeoutSeconds);
+    await loadAuthenticatedAdmin(state);
 }
 
 document.getElementById('login-form').addEventListener('submit', async event => {
@@ -443,9 +504,7 @@ document.getElementById('login-form').addEventListener('submit', async event => 
             const state = await requestJson('api/admin/session');
             csrfToken = state.csrfToken;
             if (state.authenticated) {
-                fillEditor(await requestJson('api/admin/content'));
-                showLoggedIn(true);
-                startAdminTimers(state.idleTimeoutSeconds);
+                await loadAuthenticatedAdmin(state);
                 showStatus('Je bent ingelogd.');
                 return;
             }
@@ -462,9 +521,7 @@ document.getElementById('login-form').addEventListener('submit', async event => 
             const state = await requestJson('api/admin/session');
             csrfToken = state.csrfToken;
             if (state.authenticated) {
-                fillEditor(await requestJson('api/admin/content'));
-                showLoggedIn(true);
-                startAdminTimers(state.idleTimeoutSeconds);
+                await loadAuthenticatedAdmin(state);
                 showStatus('Je bent ingelogd.');
                 return;
             }
@@ -474,11 +531,8 @@ document.getElementById('login-form').addEventListener('submit', async event => 
                 body: JSON.stringify({ password })
             });
         }
-        csrfToken = result.csrfToken;
         document.getElementById('admin-password').value = '';
-        fillEditor(await requestJson('api/admin/content'));
-        showLoggedIn(true);
-        startAdminTimers(result.idleTimeoutSeconds);
+        await loadAuthenticatedAdmin(result);
         showStatus('Je bent ingelogd.');
     } catch (error) {
         showStatus(error.message, true);
@@ -561,6 +615,128 @@ document.getElementById('site-settings-form').addEventListener('submit', async e
         showStatus('Website-instellingen opgeslagen en gepubliceerd.');
     } catch (error) {
         showAdminRequestError(error);
+    }
+});
+
+document.getElementById('setup-later').addEventListener('click', () => {
+    firstRunDialog.close();
+    showStatus('De eerste installatie is nog niet afgerond. De wizard verschijnt opnieuw bij je volgende admin-login.');
+});
+
+firstRunDialog.addEventListener('cancel', event => {
+    event.preventDefault();
+    firstRunDialog.close();
+    showStatus('De eerste installatie is nog niet afgerond. De wizard verschijnt opnieuw bij je volgende admin-login.');
+});
+
+function currentFirstRunSettings() {
+    return JSON.stringify({
+        site_title: document.getElementById('first-run-title-input').value,
+        server_host: document.getElementById('first-run-host-input').value,
+        theme: document.getElementById('first-run-theme').value
+    });
+}
+
+function invalidateFirstRunChecks() {
+    if (firstRunCheckedSettings === null) return;
+    firstRunCheckedSettings = null;
+    document.getElementById('first-run-results').hidden = true;
+    document.getElementById('setup-continue').hidden = true;
+    document.getElementById('setup-check').textContent = 'Instellingen opslaan en controleren';
+    firstRunStatus.classList.remove('success');
+    firstRunStatus.textContent = 'Instellingen gewijzigd. Sla op en voer de controles opnieuw uit voordat je afrondt.';
+}
+
+['first-run-title-input', 'first-run-host-input', 'first-run-theme'].forEach(id => {
+    const field = document.getElementById(id);
+    field.addEventListener('input', invalidateFirstRunChecks);
+    field.addEventListener('change', invalidateFirstRunChecks);
+});
+
+document.getElementById('first-run-form').addEventListener('submit', async event => {
+    event.preventDefault();
+    const checkButton = document.getElementById('setup-check');
+    const continueButton = document.getElementById('setup-continue');
+    const resultsList = document.getElementById('first-run-results');
+    const fields = event.currentTarget.querySelectorAll('input, select');
+    firstRunCheckedSettings = null;
+    continueButton.hidden = true;
+    const serverHost = document.getElementById('first-run-host-input').value.trim();
+    if (!isValidIPv4Address(serverHost)) {
+        resultsList.hidden = true;
+        firstRunStatus.classList.remove('success');
+        firstRunStatus.textContent = 'Vul een geldig IPv4-adres in, bijvoorbeeld 127.0.0.1. Gebruik het adres dat de gameproxy kan bereiken.';
+        return;
+    }
+    resultsList.hidden = false;
+    renderDiagnostics([{
+        title: 'Installatiecontrole',
+        state: 'running',
+        description: 'Instellingen opslaan en verbindingen controleren…'
+    }], resultsList);
+    firstRunStatus.classList.remove('success');
+    firstRunStatus.textContent = 'Instellingen opslaan en controles uitvoeren…';
+    checkButton.disabled = true;
+    fields.forEach(field => { field.disabled = true; });
+    try {
+        const settings = await requestJson('api/admin/site-settings', {
+            method: 'PUT',
+            headers: { 'X-CSRF-Token': csrfToken },
+            body: JSON.stringify({
+                join_blocked: content.join_blocked === true,
+                theme: document.getElementById('first-run-theme').value,
+                site_title: document.getElementById('first-run-title-input').value,
+                server_host: serverHost
+            })
+        });
+        content = { ...content, ...settings };
+        fillEditor(content);
+        const results = await collectDiagnosticResults();
+        renderDiagnostics(results, resultsList);
+        const errors = results.filter(result => result.state === 'error').length;
+        const warnings = results.filter(result => result.state === 'warning').length;
+        firstRunCheckedSettings = currentFirstRunSettings();
+        if (errors || warnings) {
+            firstRunStatus.textContent = `Controle klaar: ${errors} fout(en), ${warnings} aandachtspunt(en). Lees de uitleg hieronder. Je kunt instellingen aanpassen en opnieuw controleren, of doorgaan ondanks de meldingen.`;
+            firstRunStatus.classList.remove('success');
+            continueButton.textContent = 'Doorgaan ondanks meldingen';
+        } else {
+            firstRunStatus.textContent = 'Alle uitgevoerde controles zijn geslaagd. Je kunt de setup afronden.';
+            firstRunStatus.classList.add('success');
+            continueButton.textContent = 'Setup afronden';
+        }
+        resultsList.hidden = false;
+        continueButton.hidden = false;
+        checkButton.textContent = 'Instellingen opslaan en opnieuw controleren';
+    } catch (error) {
+        firstRunStatus.textContent = error.message;
+        firstRunStatus.classList.remove('success');
+    } finally {
+        checkButton.disabled = false;
+        fields.forEach(field => { field.disabled = false; });
+    }
+});
+
+document.getElementById('setup-continue').addEventListener('click', async event => {
+    const button = event.currentTarget;
+    if (firstRunCheckedSettings === null || firstRunCheckedSettings !== currentFirstRunSettings()) {
+        invalidateFirstRunChecks();
+        return;
+    }
+    button.disabled = true;
+    firstRunStatus.textContent = 'Setup afronden…';
+    try {
+        await requestJson('api/admin/setup', {
+            method: 'PUT',
+            headers: { 'X-CSRF-Token': csrfToken },
+            body: JSON.stringify({ completed: true })
+        });
+        firstRunDialog.close();
+        showStatus('Eerste setup afgerond. De instellingen en controles zijn opgeslagen.');
+    } catch (error) {
+        firstRunStatus.textContent = error.message;
+    } finally {
+        button.disabled = false;
     }
 });
 

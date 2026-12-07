@@ -58,6 +58,35 @@ class SharedAdminTests(unittest.TestCase):
         self.assertTrue(authenticated["authenticated"])
         self.assertEqual(authenticated["appVersion"], "v0.1.3")
 
+    def test_browser_setup_is_pending_on_fresh_install_and_can_be_completed(self):
+        self.assertEqual(self.client.get("/api/admin/setup").status_code, 401)
+        csrf = self._login()
+
+        pending = self.client.get("/api/admin/setup")
+        self.assertEqual(pending.status_code, 200)
+        self.assertFalse(pending.get_json()["completed"])
+
+        missing_csrf = self.client.put(
+            "/api/admin/setup", json={"completed": True}
+        )
+        self.assertEqual(missing_csrf.status_code, 403)
+
+        invalid = self.client.put(
+            "/api/admin/setup",
+            json={"completed": False},
+            headers={"X-CSRF-Token": csrf},
+        )
+        self.assertEqual(invalid.status_code, 400)
+
+        completed = self.client.put(
+            "/api/admin/setup",
+            json={"completed": True},
+            headers={"X-CSRF-Token": csrf},
+        )
+        self.assertEqual(completed.status_code, 200)
+        self.assertTrue(completed.get_json()["completed"])
+        self.assertTrue(self.client.get("/api/admin/setup").get_json()["completed"])
+
     def test_public_content_has_seeded_release(self):
         response = self.client.get("/api/content")
 
@@ -143,6 +172,15 @@ class SharedAdminTests(unittest.TestCase):
             content["homepage_info"]["rules"],
             "Wees aardig, maak niets kapot van anderen, geen scheldwoorden.",
         )
+        legacy_client = app.test_client()
+        csrf = legacy_client.get("/api/admin/session").get_json()["csrfToken"]
+        login = legacy_client.post(
+            "/api/admin/login",
+            json={"password": "test-password"},
+            headers={"X-CSRF-Token": csrf},
+        )
+        self.assertEqual(login.status_code, 200)
+        self.assertTrue(legacy_client.get("/api/admin/setup").get_json()["completed"])
         create_app(legacy_config)
         with sqlite3.connect(legacy_path) as connection:
             release_count = connection.execute(

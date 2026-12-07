@@ -165,6 +165,17 @@ def _initialize_database(path, initial_admin_password_hash):
                 connection.execute(
                     "INSERT INTO app_meta (key, value) VALUES ('content_seeded', '1')"
                 )
+            setup_state = connection.execute(
+                "SELECT value FROM app_meta WHERE key = 'browser_setup_completed'"
+            ).fetchone()
+            if setup_state is None:
+                connection.execute(
+                    "INSERT INTO app_meta (key, value) VALUES (?, ?)",
+                    (
+                        "browser_setup_completed",
+                        "0" if seeded is None else "1",
+                    ),
+                )
             release_migration_key = "release_2026_12_student_facing"
             release_migration = connection.execute(
                 "SELECT value FROM app_meta WHERE key = ?",
@@ -618,6 +629,34 @@ def create_app(test_config=None):
             csrfToken=token,
             appVersion=installed_app_version(),
         )
+
+    @app.get("/api/admin/setup")
+    @admin_required
+    def admin_setup_state():
+        with closing(_connect(database_path)) as connection:
+            setup_state = connection.execute(
+                "SELECT value FROM app_meta WHERE key = 'browser_setup_completed'"
+            ).fetchone()
+        return jsonify(completed=setup_state["value"] == "1")
+
+    @app.put("/api/admin/setup")
+    @admin_required
+    def complete_admin_setup():
+        if not csrf_matches("csrf_token"):
+            return jsonify(error="Refresh the page and try again."), 403
+        payload = request.get_json(silent=True)
+        if not isinstance(payload, dict) or payload.get("completed") is not True:
+            return jsonify(error="Confirm that the browser setup is complete."), 400
+        with closing(_connect(database_path)) as connection:
+            with connection:
+                connection.execute(
+                    """
+                    INSERT INTO app_meta (key, value)
+                    VALUES ('browser_setup_completed', '1')
+                    ON CONFLICT(key) DO UPDATE SET value = '1'
+                    """
+                )
+        return jsonify(completed=True)
 
     @app.post("/api/admin/login")
     def admin_login():

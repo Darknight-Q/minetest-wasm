@@ -489,6 +489,19 @@
     .diagnostic-item.warning .diagnostic-state { color: #ffd18b; }
     .diagnostic-item.error .diagnostic-state { color: #ff9aa6; }
     .diagnostic-item.running .diagnostic-state { color: var(--accent-light); }
+    #first-run-setup { width: min(600px, calc(100% - 24px)); max-height: calc(100dvh - 28px); overflow: auto; margin: auto; padding: clamp(20px, 4vw, 32px); border: 1px solid var(--line); border-radius: 20px; background: linear-gradient(145deg, #162744, #0b1425); color: #f4f7ff; box-shadow: 0 28px 90px #000b; }
+    #first-run-setup::backdrop { background: rgba(1, 6, 16, .82); backdrop-filter: blur(8px); }
+    #first-run-setup h2 { margin: 4px 0 10px; }
+    #first-run-setup > p { line-height: 1.55; }
+    #first-run-setup .hint { margin-bottom: 18px; }
+    #first-run-setup details { margin: 14px 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: rgba(5, 16, 33, .38); }
+    #first-run-setup summary { cursor: pointer; font-weight: 750; }
+    #first-run-setup details ul { margin: 10px 0 0; padding-left: 22px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+    #first-run-setup details li + li { margin-top: 6px; }
+    #first-run-status { min-height: 1.4em; color: #ff9aa6; font-size: 13px; }
+    #first-run-status.success { color: #8ce2a7; }
+    #first-run-results { max-height: 260px; overflow: auto; margin: 10px 0; }
+    .setup-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 16px; }
     .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
     [hidden] { display: none !important; }
     :focus-visible { outline: 2px solid var(--accent-light); outline-offset: 3px; }
@@ -562,6 +575,47 @@
       </form>
     </section>
     <div id="admin-panel" hidden>
+      <dialog id="first-run-setup" aria-labelledby="first-run-title" aria-describedby="first-run-copy">
+        <p class="eyebrow">Eerste installatie</p>
+        <h2 id="first-run-title">Welkom bij je nieuwe Twijncraft-server</h2>
+        <p id="first-run-copy">Stel de belangrijkste website-instellingen in. Je kunt deze later altijd aanpassen onder Website & thema.</p>
+        <p class="hint">De terminalinstallatie maakt de servergeheimen aan en vraagt om een adminwachtwoord. Bewaar dat wachtwoord. Deze wizard stelt alleen de website in; hij installeert geen serverdiensten of HTTPS.</p>
+        <details>
+          <summary>Wat moet klaarstaan voordat je kunt spelen?</summary>
+          <ul>
+            <li>Je domein moet naar deze server wijzen en een geldig HTTPS-certificaat hebben. Nginx moet de Twijncraft-routes voor /client, /proxy en /status doorsturen.</li>
+            <li>De Luanti-server en WebSocket-proxy moeten draaien. De proxy moet het ingevulde IPv4-adres op poort 30000 kunnen bereiken.</li>
+            <li>Spelersaantallen zijn optioneel; daarvoor zijn de twijncraft_status-mod en het bijpassende token nodig.</li>
+          </ul>
+        </details>
+        <p class="hint">Na opslaan controleren we de browser, website-API, Luanti-server en proxy. Bij problemen leggen we de uitslag uit; je kunt opnieuw controleren of bewust doorgaan.</p>
+        <form id="first-run-form">
+          <label for="first-run-title-input">Homepage-titel
+            <input id="first-run-title-input" type="text" maxlength="32" required>
+          </label>
+          <label for="first-run-host-input">Luanti-serveradres (IPv4)
+            <input id="first-run-host-input" type="text" inputmode="decimal" maxlength="15" placeholder="127.0.0.1" required>
+            <span class="field-hint">Gebruik 127.0.0.1 als de Luanti-server en gameproxy hier draaien; anders het IPv4-adres dat de gameproxy kan bereiken. De poort blijft 30000.</span>
+          </label>
+          <label for="first-run-theme">Homepage-thema
+            <select id="first-run-theme">
+              <option value="twilight">Twilight · blauw en groen</option>
+              <option value="forest">Forest · groen</option>
+              <option value="sunset">Sunset · warm paars</option>
+              <option value="ocean">Ocean · blauw en turquoise</option>
+              <option value="lavender">Lavender · paars</option>
+              <option value="ember">Ember · warm oranje</option>
+            </select>
+          </label>
+          <p id="first-run-status" role="status" aria-live="polite"></p>
+          <ul id="first-run-results" class="diagnostic-list" aria-live="polite" hidden></ul>
+          <div class="setup-actions">
+            <button id="setup-later" class="secondary" type="button">Later instellen</button>
+            <button id="setup-continue" class="secondary" type="button" hidden>Setup afronden</button>
+            <button id="setup-check" type="submit">Instellingen opslaan en controleren <span aria-hidden="true">→</span></button>
+          </div>
+        </form>
+      </dialog>
       <aside class="sidebar" aria-label="Beheer navigatie">
         <div class="sidebar-intro">
           <span>Werkruimte</span>

@@ -591,10 +591,37 @@ function end(t, m, diagnostic = '') {
   dc.style.display = 'flex';
 }
 let gameStarted = false, connectionMessage = '', gameReady = false, serverOnline = false;
-let launchPending = false;
+let launchPending = false, loadingFailed = false;
+const startupPacks = new Set(['base', 'certs', ...args.packs]);
 function updatePlayButton() {
   const play = $('play');
   if (play) play.disabled = launchPending || !gameReady || !serverOnline || !joinGateLoaded || joinBlocked;
+}
+function updateStartupProgress() {
+  if (loadingFailed) return;
+  const values = Object.values(prog);
+  const measured = values.length
+    ? Math.round(100 * values.reduce((total, value) => total + value, 0) / values.length)
+    : 0;
+  const packsReady = [...startupPacks].every(name => mtl.checkPack(name) === 2);
+  const wasReady = gameReady;
+  gameReady = mtl.isReady() && packsReady;
+  const percent = gameReady ? 100 : Math.min(99, measured);
+  const bar = $('bar');
+  if (bar) bar.style.width = `${percent}%`;
+
+  if (gameReady) {
+    msg(!joinGateLoaded
+      ? 'Website-instellingen controleren…'
+      : joinBlocked
+        ? 'Nieuwe verbindingen zijn tijdelijk geblokkeerd door beheer.'
+        : serverOnline ? 'Klaar! Log in en speel.' : 'Server niet bereikbaar. Probeer het later opnieuw.',
+    !joinGateLoaded || joinBlocked || !serverOnline);
+  } else {
+    msg(`Spel laden… ${percent}%`, false);
+  }
+  updatePlayButton();
+  if (gameReady && !wasReady) maybeStartAutoReconnect();
 }
 const connectionFailure = /kicked|kick reason|lost connection|disconnect(?:ed|ion)?|connection (?:timed? out|refused|closed|lost|failed)|failed to connect|could not connect|unable to connect|server rejected|authentication failed|access denied|timeout|timed out/i;
 const transientConnectionFailure = /lost connection|disconnected from server|server disconnected|connection (?:timed? out|refused|closed|lost|failed|reset)|failed to connect|could not connect|unable to connect|network (?:error|failure|unreachable)|networkerror|failed to fetch|fetch failed|timed out|timeout|unreachable|socket error|broken pipe|could not resolve|host not found/i;
@@ -613,25 +640,16 @@ mtl.onprint = t => {
 };
 mtl.onprogress = (n, p) => {
   prog[n] = Math.max(0, Math.min(1, Number(p) || 0));
-  const bar = $('bar'), values = Object.values(prog);
-  if (!bar || values.length === 0) return;
-  const percent = Math.round(100 * values.reduce((total, value) => total + value, 0) / values.length);
-  bar.style.width = `${percent}%`;
-  msg(`Spel laden… ${percent}%`, false);
+  updateStartupProgress();
+  if (n.startsWith('install:') && prog[n] >= 1) {
+    queueMicrotask(updateStartupProgress);
+  }
 };
 mtl.onready = () => {
-  if (!$('bar')) return; $('bar').style.width = '100%';
-  gameReady = true;
-  updatePlayButton();
-  msg(!joinGateLoaded
-    ? 'Website-instellingen controleren…'
-    : joinBlocked
-      ? 'Nieuwe verbindingen zijn tijdelijk geblokkeerd door beheer.'
-      : serverOnline ? 'Klaar! Log in en speel.' : 'Server niet bereikbaar. Probeer het later opnieuw.',
-  !joinGateLoaded || joinBlocked || !serverOnline);
-  maybeStartAutoReconnect();
+  updateStartupProgress();
 };
 mtl.onerror = e => {
+  loadingFailed = true;
   const error = String(e);
   msg('Fout bij laden: ' + error, true);
   if ($('ui')) return;
