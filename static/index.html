@@ -625,11 +625,33 @@ function updateStartupProgress() {
 }
 const connectionFailure = /kicked|kick reason|lost connection|disconnect(?:ed|ion)?|connection (?:timed? out|refused|closed|lost|failed)|failed to connect|could not connect|unable to connect|server rejected|authentication failed|access denied|timeout|timed out/i;
 const transientConnectionFailure = /lost connection|disconnected from server|server disconnected|connection (?:timed? out|refused|closed|lost|failed|reset)|failed to connect|could not connect|unable to connect|network (?:error|failure|unreachable)|networkerror|failed to fetch|fetch failed|timed out|timeout|unreachable|socket error|broken pipe|could not resolve|host not found/i;
-const nonRetryableConnectionFailure = /kicked|kick reason|ban(?:ned)?|authentication failed|password|server rejected|access denied|invalid credentials/i;
-const connectionEstablished = /connected to server|connection established|login successful|joined server/i;
+const nonRetryableConnectionFailure = /kicked|kick reason|ban(?:ned)?|authentication failed|(?:incorrect|invalid|wrong) password|password (?:is )?(?:incorrect|invalid|wrong)|server rejected|access denied|invalid credentials/i;
+const connectionEstablished = /connected to\b|connection established|login successful|joined server/i;
 const isChatOutput = line => /\bCHAT:/.test(line);
+// Luanti can print the password option and its value on separate lines.
+let redactNextPasswordValue = false;
+function sanitizeDiagnosticLine(value) {
+  const line = String(value);
+  if (redactNextPasswordValue && line.trim()) {
+    redactNextPasswordValue = false;
+    return '';
+  }
+  if (/^\s*--password\s*$/i.test(line)) {
+    redactNextPasswordValue = true;
+    return line.replace(/--password\s*$/i, '--password [REDACTED]');
+  }
+  return line
+    .replace(/(--password(?:\s+|=))(?:"[^"]*"|'[^']*'|[^\s]+)/gi, '$1[REDACTED]')
+    .replace(/(\bpassword\s*[:=]\s*)(?:"[^"]*"|'[^']*'|[^\s&,]+)/gi, '$1[REDACTED]')
+    .replace(/([?&]password=)[^&\s]*/gi, '$1[REDACTED]');
+}
+function sanitizeDiagnosticText(value) {
+  return String(value).split(/(\r?\n)/).map(part =>
+    /^\r?\n$/.test(part) ? part : sanitizeDiagnosticLine(part)
+  ).join('');
+}
 mtl.onprint = t => {
-  const line = String(t);
+  const line = sanitizeDiagnosticText(t);
   logs.push(line);
   if (logs.length > 80) logs.shift();
   if (gameStarted && !isChatOutput(line) && connectionFailure.test(line)) {
@@ -650,7 +672,7 @@ mtl.onready = () => {
 };
 mtl.onerror = e => {
   loadingFailed = true;
-  const error = String(e);
+  const error = sanitizeDiagnosticText(e);
   msg('Fout bij laden: ' + error, true);
   if ($('ui')) return;
   const failureText = `${connectionMessage}\n${logs.join('\n')}\n${error}`;
@@ -670,11 +692,18 @@ mtl.onerror = e => {
 };
 mtl.onexit = s => {
   const output = logs.slice(-80);
-  const hit = output.slice().reverse().find(l => !isChatOutput(l) && /error|fail|timeout|timed?\s*out|denied|kick|ban|disconnect|password|invalid|protocol|full|refused|unreachable|closed|lost|exception|socket/i.test(l));
+  const hit = output.slice().reverse().find(l => !isChatOutput(l) && /error|fail|timeout|timed?\s*out|denied|kick|ban|disconnect|authentication|(?:incorrect|invalid|wrong)\s+password|password\s+(?:is\s+)?(?:incorrect|invalid|wrong)|invalid credentials|protocol|full|refused|unreachable|closed|lost|exception|socket/i.test(l));
   const failureText = `${connectionMessage}\n${output.join('\n')}`;
+  const normalExitAfterConnection = Number.isFinite(s)
+    && s === 0
+    && !connectionMessage
+    && !hit
+    && connectionEstablished.test(failureText);
   const reason = connectionMessage || hit || (s !== 0
     ? `Het spel is gestopt met foutcode ${s}.`
-    : 'De verbinding is beëindigd. Bekijk de technische details voor de laatste meldingen.');
+    : normalExitAfterConnection
+      ? 'Het spel is afgesloten met exitcode 0 nadat de serververbinding was gestart. Dit wijst niet op een wachtwoordfout; controleer de serverlog als de verbinding onverwacht werd gesloten.'
+      : 'De verbinding is beëindigd. Bekijk de technische details voor de laatste meldingen.');
   const diagnostic = output.slice(-12).filter(l => l.trim() && !isChatOutput(l)).join('\n') || 'Geen technische uitvoer ontvangen.';
   if (
     gameStarted
@@ -686,7 +715,7 @@ mtl.onexit = s => {
   gameStarted = false;
   reconnectState = null;
   clearReconnectStorage();
-  end('Verbinding gestopt', reason, diagnostic);
+  end(normalExitAfterConnection ? 'Spel afgesloten' : 'Verbinding gestopt', reason, diagnostic);
 };
 
 // Live serverstatus (de proxy controleert de server en meldt dat op /status)
