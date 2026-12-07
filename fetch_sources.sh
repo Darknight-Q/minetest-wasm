@@ -22,4 +22,5 @@ getrepo zstd "https://github.com/facebook/zstd.git" f8745da6ff1ad1e7bab384bd1f9d
 
 # These repos are part of the fork
 getrepo webshims "https://github.com/paradust7/webshims.git" 10e51e9432d7f28fd0c446042536122c7eef88e5
-getrepo luanti "https://github.com/paradust7/luanti.git" 27e23e447ba6e0d0c67bd9e63aac19c703d1f3c0
+# Keep the Luanti revision aligned with the C API wrapped by static/launcher.js.
+getrepo luanti "https://github.com/paradust7/luanti.git" e1022faf6656ca430f45004b9368b57fa2c3c5a1

@@ -1,7 +1,18 @@
 diff --git a/src/mainloop.cpp b/src/mainloop.cpp
-index a61a459ff..31695e967 100644
+index a61a459ff..c2374345a 100644
 --- a/src/mainloop.cpp
 +++ b/src/mainloop.cpp
+@@ -572,7 +572,9 @@ static bool unpack(const std::string &name, void *data, size_t size, std::string
+     } else if (archive_read_support_format_tar(a) != ARCHIVE_OK) {
+         std::cout << "emloop_install_pack failed: tar not supported" << std::endl;
+     } else if (archive_read_open_memory(a, data, size) != ARCHIVE_OK) {
+-        std::cout << "emloop_install_pack failed: invalid archive" << std::endl;
++        const char *error = archive_error_string(a);
++        std::cout << "emloop_install_pack failed for " << name << " (" << size
++                  << " bytes): " << (error ? error : "invalid archive") << std::endl;
+     } else if (extract_archive(a, name, size, manifest)) {
+         std::cout << "emloop_install_pack: Installed " << name << " successfully" << std::endl;
+         ok = true;
 @@ -583,10 +583,10 @@ static bool unpack(const std::string &name, void *data, size_t size, std::string
      return ok;
  }
