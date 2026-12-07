@@ -4,6 +4,11 @@ source common.sh
 
 INCREMENTAL=${INCREMENTAL:-false}
 
+PACK_INSTALL_PATCH="$BASE_DIR/luanti_pack_install_sync.patch"
+if ! git -C "$SOURCES_DIR/luanti" apply --reverse --check "$PACK_INSTALL_PATCH" >/dev/null 2>&1; then
+  git -C "$SOURCES_DIR/luanti" apply "$PACK_INSTALL_PATCH"
+fi
+
 pushd "$BUILD_DIR"
 if ! $INCREMENTAL; then
   rm -rf luanti

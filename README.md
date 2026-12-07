@@ -144,6 +144,8 @@ Press and hold the Twijncraft title for two seconds to open admin login. Game lo
 percentage. After a temporary connection failure, the client retries with increasing delays up to
 30 seconds until the player cancels; the password is kept only in the current tab's session storage
 between page reloads, not in local storage.
+The client waits for the base game files to finish unpacking before starting Luanti and reports an
+error if that installation fails.
 
 The site also has an installable PWA shell for phones, tablets, and supported desktop browsers. It
 needs HTTPS; the game itself still needs a network connection and cannot be played offline. On

@@ -530,14 +530,25 @@ function emloop_pack_progress(name, fraction) {
 }
 
 // Called by the wasm module once a pack has finished unpacking.
-function emloop_pack_installed(name) {
+function emloop_pack_installed(name, ok) {
     if (!mtLauncher) {
         return;
     }
-    if (mtLauncher.onprogress) {
+    const installed = ok != 0;
+    if (installed && mtLauncher.onprogress) {
         mtLauncher.onprogress(`install:${name}`, 1.0);
     }
-    mtLauncher.notePackInstalled(name);
+    mtLauncher.notePackInstalled(name, installed);
+    if (installed) {
+        mtScheduler.setCondition(`installed:${name}`);
+    } else {
+        const message = `Could not install required game files (${name}). Refresh the page and try again.`;
+        if (mtLauncher.onerror) {
+            mtLauncher.onerror(message);
+        } else {
+            console.error(message);
+        }
+    }
 }
 
 // Called by the wasm module while a pack is being deleted.
@@ -2657,7 +2668,7 @@ class LuantiLauncher {
     }
 
     // The promise for `name`, created on first use. Settled by
-    // notePackInstalled() once the pack is usable.
+    // notePackInstalled() once installation has finished.
     #packInstall(name) {
         let entry = this.packInstalls.get(name);
         if (!entry) {
@@ -2670,8 +2681,8 @@ class LuantiLauncher {
 
     // Internal. Called once `name` has been unpacked, or once it turned out
     // that persistent storage already holds it.
-    notePackInstalled(name) {
-        this.#packInstall(name).resolve();
+    notePackInstalled(name, installed = true) {
+        this.#packInstall(name).resolve(installed);
     }
 
     // The promise for the removal of `name`, created when one is asked for.
@@ -2757,7 +2768,6 @@ class LuantiLauncher {
             emloop_install_pack(namePtr, versionPtr, data, received);
             _free(namePtr);
             _free(versionPtr);
-            mtScheduler.setCondition(installedCond);
         };
         mtScheduler.addCondition(fetchedCond, null);
         mtScheduler.addCondition(installedCond, installPack, ["fsReady", fetchedCond]);

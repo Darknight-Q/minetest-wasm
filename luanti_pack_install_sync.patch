@@ -1,0 +1,36 @@
+diff --git a/src/mainloop.cpp b/src/mainloop.cpp
+index a61a459ff..31695e967 100644
+--- a/src/mainloop.cpp
++++ b/src/mainloop.cpp
+@@ -583,10 +583,10 @@ static bool unpack(const std::string &name, void *data, size_t size, std::string
+     return ok;
+ }
+ 
+-static void notifyPackInstalled(const std::string &name) {
++static void notifyPackInstalled(const std::string &name, bool ok) {
+     MAIN_THREAD_EM_ASM({
+-        emloop_pack_installed(UTF8ToString($0));
+-    }, name.c_str());
++        emloop_pack_installed(UTF8ToString($0), $1);
++    }, name.c_str(), ok ? 1 : 0);
+ }
+ 
+ // `version` identifies the contents of the pack. An empty version means the
+@@ -601,7 +601,7 @@ static void do_install_pack(const std::string &name, const std::string &version,
+         if (readWholeFile(packMetaPath(name, ".ver"), installed) && installed == version) {
+             std::cout << "emloop_install_pack: " << name
+                       << " is already installed, skipping" << std::endl;
+-            notifyPackInstalled(name);
++            notifyPackInstalled(name, true);
+             return;
+         }
+         // Whatever is on disk is stale. Drop it before laying down the new
+@@ -625,7 +625,7 @@ static void do_install_pack(const std::string &name, const std::string &version,
+                       << std::endl;
+         }
+     }
+-    notifyPackInstalled(name);
++    notifyPackInstalled(name, ok);
+ }
+ 
+ void emloop_install_pack(const char *name, const char *version, void *data, size_t size) {
