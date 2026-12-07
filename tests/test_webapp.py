@@ -67,7 +67,7 @@ class SharedAdminTests(unittest.TestCase):
         self.assertFalse(content["join_blocked"])
         self.assertEqual(content["theme"], "twilight")
         self.assertEqual(content["site_title"], "TWIJNCRAFT")
-        self.assertEqual(content["server_host"], "10.200.109.88")
+        self.assertEqual(content["server_host"], "127.0.0.1")
         self.assertEqual(content["server_port"], 30000)
         self.assertEqual(
             content["homepage_info"]["how_to_play"],
@@ -138,7 +138,7 @@ class SharedAdminTests(unittest.TestCase):
 
         self.assertEqual(content["announcement"]["title"], "Existing notice")
         self.assertEqual(content["site_title"], "TWIJNCRAFT")
-        self.assertEqual(content["server_host"], "10.200.109.88")
+        self.assertEqual(content["server_host"], "127.0.0.1")
         self.assertEqual(
             content["homepage_info"]["rules"],
             "Wees aardig, maak niets kapot van anderen, geen scheldwoorden.",
@@ -450,7 +450,7 @@ class SharedAdminTests(unittest.TestCase):
 
         self.assertEqual(
             self.client.get("/api/server-target").get_json(),
-            {"host": "10.200.109.88", "port": 30000},
+            {"host": "127.0.0.1", "port": 30000},
         )
 
     def test_admin_password_change_requires_current_password_and_revokes_other_sessions(self):

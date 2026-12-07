@@ -26,7 +26,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 
 ROOT = Path(__file__).resolve().parent
-DEFAULT_SERVER_HOST = "10.200.109.88"
+DEFAULT_SERVER_HOST = "127.0.0.1"
 GAME_SERVER_PORT = 30000
 DEFAULT_HOW_TO_PLAY = (
     "W A S D lopen, spatie springen\n"

@@ -23,6 +23,171 @@ function setInstalledVersion(version) {
         : 'Niet vastgelegd';
 }
 
+function renderDiagnostics(results) {
+    const list = document.getElementById('diagnostic-results');
+    const fragment = document.createDocumentFragment();
+    const stateLabels = {
+        success: 'OK',
+        warning: 'Aandacht',
+        error: 'Mislukt',
+        running: 'Bezig'
+    };
+
+    results.forEach(result => {
+        const item = document.createElement('li');
+        item.className = `diagnostic-item ${result.state}`;
+        const state = document.createElement('span');
+        state.className = 'diagnostic-state';
+        state.textContent = stateLabels[result.state] || 'Status';
+        const details = document.createElement('div');
+        const title = document.createElement('strong');
+        title.textContent = result.title;
+        const description = document.createElement('p');
+        description.textContent = result.description;
+        details.append(title, description);
+        item.append(state, details);
+        fragment.append(item);
+    });
+
+    list.replaceChildren(fragment);
+}
+
+async function fetchDiagnosticJson(url) {
+    const controller = typeof AbortController === 'function' ? new AbortController() : null;
+    const timeout = controller ? setTimeout(() => controller.abort(), 5000) : null;
+    try {
+        const response = await fetch(url, {
+            cache: 'no-store',
+            credentials: 'same-origin',
+            ...(controller ? { signal: controller.signal } : {})
+        });
+        let result;
+        try {
+            result = await response.json();
+        } catch {
+            throw new Error(`De server gaf geen geldige JSON terug (HTTP ${response.status}).`);
+        }
+        if (!response.ok) {
+            throw new Error(result.error || `HTTP ${response.status}`);
+        }
+        return result;
+    } finally {
+        if (timeout) clearTimeout(timeout);
+    }
+}
+
+async function runDiagnosticCheck(title, check) {
+    try {
+        const result = await check();
+        return { title, ...result };
+    } catch (error) {
+        return {
+            title,
+            state: 'error',
+            description: error instanceof Error ? error.message : String(error)
+        };
+    }
+}
+
+function checkProxyWebSocket() {
+    return new Promise((resolve, reject) => {
+        const protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
+        const socket = new WebSocket(`${protocol}//${location.host}/proxy`);
+        let settled = false;
+        const timeout = setTimeout(() => finish(new Error('Geen antwoord binnen 5 seconden.')), 5000);
+        const finish = error => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timeout);
+            socket.close();
+            if (error) reject(error);
+            else resolve();
+        };
+
+        socket.addEventListener('open', () => finish());
+        socket.addEventListener('error', () => finish(new Error('WebSocket-verbinding met /proxy mislukt.')));
+        socket.addEventListener('close', event => {
+            if (!settled) finish(new Error(`De proxy sloot de verbinding vóór het openen (code ${event.code}).`));
+        });
+    });
+}
+
+async function runDiagnostics() {
+    const button = document.getElementById('run-diagnostics');
+    const updated = document.getElementById('diagnostic-updated');
+    button.disabled = true;
+    button.textContent = 'Bezig met controleren…';
+    updated.textContent = 'Controles worden uitgevoerd…';
+    renderDiagnostics([{
+        title: 'Diagnostiek',
+        state: 'running',
+        description: 'De website en gameverbinding worden gecontroleerd.'
+    }]);
+
+    const checks = [
+        runDiagnosticCheck('Browseromgeving', async () => {
+            if (!window.isSecureContext) {
+                return { state: 'error', description: 'HTTPS is vereist voor de game.' };
+            }
+            if (!window.crossOriginIsolated) {
+                return { state: 'error', description: 'Cross-origin isolation ontbreekt; controleer de COOP- en COEP-headers.' };
+            }
+            return { state: 'success', description: 'HTTPS en cross-origin isolation zijn actief.' };
+        }),
+        runDiagnosticCheck('Website-API', async () => {
+            await fetchDiagnosticJson('api/content');
+            return { state: 'success', description: 'De homepage-API reageert.' };
+        }),
+        runDiagnosticCheck('Game-serveradres', async () => {
+            const target = await fetchDiagnosticJson('api/server-target');
+            if (typeof target.host !== 'string' || !Number.isInteger(target.port)) {
+                throw new Error('Het opgeslagen serveradres is ongeldig.');
+            }
+            return { state: 'success', description: `Ingesteld doel: ${target.host}:${target.port}.` };
+        }),
+        runDiagnosticCheck('Proxy en Luanti', async () => {
+            const status = await fetchDiagnosticJson(new URL('/status', location.origin));
+            if (status.online === true) {
+                const latency = Number.isFinite(status.ms) ? ` (${status.ms} ms)` : '';
+                return { state: 'success', description: `De proxy bereikt de Luanti-server${latency}.` };
+            }
+            return { state: 'error', description: 'De proxy reageert, maar de Luanti-server is niet bereikbaar op het ingestelde adres.' };
+        }),
+        runDiagnosticCheck('WebSocket-proxy', async () => {
+            await checkProxyWebSocket();
+            return { state: 'success', description: 'De browser kan verbinden met /proxy.' };
+        }),
+        runDiagnosticCheck('Spelersaantal', async () => {
+            const status = await fetchDiagnosticJson('api/server-status');
+            if (status.online === true && Number.isInteger(status.players) && status.players >= 0) {
+                return { state: 'success', description: `Recent gemeld aantal: ${status.players}.` };
+            }
+            return {
+                state: 'warning',
+                description: 'Geen recent spelersaantal. Controleer of twijncraft_status actief is en de URL en token kloppen.'
+            };
+        }),
+        runDiagnosticCheck('Geïnstalleerde versie', async () => {
+            const version = document.getElementById('installed-version').textContent.trim();
+            if (!version || version === 'Niet vastgelegd' || version === 'Not recorded') {
+                return { state: 'warning', description: 'De geïnstalleerde releasetag is niet vastgelegd.' };
+            }
+            return { state: 'success', description: `Geïnstalleerde versie: ${version}.` };
+        })
+    ];
+
+    try {
+        renderDiagnostics(await Promise.all(checks));
+        updated.textContent = `Laatste controle: ${new Intl.DateTimeFormat('nl-NL', {
+            hour: '2-digit',
+            minute: '2-digit'
+        }).format(new Date())}.`;
+    } finally {
+        button.disabled = false;
+        button.textContent = 'Controles opnieuw uitvoeren';
+    }
+}
+
 async function requestJson(url, options = {}, retryAfterSessionRefresh = true) {
     const response = await fetch(url, {
         ...options,
@@ -244,7 +409,7 @@ function fillEditor(value) {
     document.getElementById('join-blocked').checked = value.join_blocked === true;
     document.getElementById('theme-select').value = value.theme || 'twilight';
     document.getElementById('homepage-title').value = value.site_title || 'TWIJNCRAFT';
-    document.getElementById('server-host').value = value.server_host || '10.200.109.88';
+    document.getElementById('server-host').value = value.server_host || '127.0.0.1';
     updateThemePreview();
     renderReleases();
 }
@@ -257,7 +422,7 @@ async function loadEditor() {
         const publicContent = await requestJson('api/content');
         document.getElementById('theme-select').value = publicContent.theme || 'twilight';
         document.getElementById('homepage-title').value = publicContent.site_title || 'TWIJNCRAFT';
-        document.getElementById('server-host').value = publicContent.server_host || '10.200.109.88';
+        document.getElementById('server-host').value = publicContent.server_host || '127.0.0.1';
         updateThemePreview();
         showLoggedIn(false);
         setLoginReady(true);
@@ -363,6 +528,7 @@ async function saveContent() {
 }
 
 document.getElementById('save-all').addEventListener('click', saveContent);
+document.getElementById('run-diagnostics').addEventListener('click', runDiagnostics);
 function updateThemePreview() {
     const theme = document.getElementById('theme-select').value || 'twilight';
     document.getElementById('theme-preview').dataset.theme = theme;

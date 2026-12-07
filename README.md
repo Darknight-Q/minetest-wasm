@@ -137,7 +137,9 @@ sessions expire after 30
 minutes without activity. Disabling **Speel** only blocks new game launches through the website;
 it does not reject direct connections to the Luanti server or disconnect players already online.
 Admins can also change the Luanti server's IPv4 address; the game and proxy status check use the
-saved address, while the port remains `30000`.
+saved address, while the port remains `30000`. The admin diagnostics panel checks the website API,
+browser isolation, proxy/WebSocket connectivity, game-server reachability, player-count reporter,
+and installed release.
 Press and hold the Twijncraft title for two seconds to open admin login. Game loading shows a
 percentage. After a temporary connection failure, the client retries with increasing delays up to
 30 seconds until the player cancels; the password is kept only in the current tab's session storage
@@ -152,9 +154,10 @@ use Safari's **Share → Add to Home Screen**.
 ### Debian deployment with Nginx
 
 The production layout serves the app at `https://twijncraft.leervisie.nl/client/`, the WebSocket
-game proxy at `wss://twijncraft.leervisie.nl/proxy`, and its health endpoint at
-`https://twijncraft.leervisie.nl/status`. The app uses relative asset and API URLs, so the `/client`
-prefix is preserved for the homepage, admin, API, and PWA.
+game proxy at `/proxy`, and its health endpoint at `/status` on the same origin. The app uses
+relative asset and API URLs, so the `/client` prefix is preserved for the homepage, admin, API, and
+PWA. The proxy URL follows the page's current hostname, so the app also works when opened directly
+through the server's IP address.
 
 Build the complete web bundle first; the installer requires `www/index.html` and will stop if the
 Luanti WebAssembly build has not created it:
@@ -189,9 +192,11 @@ The proxy reads its status-check target from the app's local `/api/server-target
 refreshes it automatically. By default it expects the app at `http://127.0.0.1:8081`; if the app
 uses a different local address, set `TW_SERVER_TARGET_URL` in the proxy service environment to that
 address plus `/api/server-target` (for example,
-`http://127.0.0.1:8081/api/server-target`) and restart the proxy service.
-The homepage also reloads the saved Luanti server address immediately before each game launch.
-Private `10.x.x.x` addresses work only when the proxy host can route to that network.
+`http://127.0.0.1:8081/api/server-target`) and restart the proxy service. The homepage reloads the
+saved Luanti server address immediately before each game launch. When the Luanti server and proxy run
+on the same machine, configure the game-server address as `127.0.0.1` to avoid dependence on a
+changing LAN IP. For a separate game server, use its reachable IPv4 address; private `10.x.x.x`
+addresses work only when the proxy host can route to that network.
 
 Open `https://twijncraft.leervisie.nl/client/`. The hidden admin page is
 `https://twijncraft.leervisie.nl/client/admin`. The homepage shows “spelers onbekend” until the Luanti

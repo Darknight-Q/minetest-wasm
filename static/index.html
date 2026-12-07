@@ -141,13 +141,19 @@ summary{cursor:pointer;font-weight:700}details p,details li{margin:6px 0}
 <div id="dc" role="alertdialog" aria-modal="true" aria-labelledby="dt" aria-describedby="dm"><div class="card"><h2 id="dt"></h2><p id="dm"></p><details><summary>Technische details</summary><pre id="dlog"></pre></details><div id="dc-actions"><button id="dcancel" class="danger" type="button" hidden>Stop opnieuw verbinden</button><button id="dback" class="back" style="padding:12px;font-weight:800">Terug naar inloggen</button></div></div></div>
 <script src="%__RELEASE_UUID__%/launcher.js"></script>
 <script>
-// ===== INSTELLINGEN: pas deze drie aan =====
+function getProxyUrl() {
+  if (location.protocol === 'https:' || location.protocol === 'http:') {
+    const protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
+    return `${protocol}//${location.host}/proxy`;
+  }
+  return 'wss://twijncraft.leervisie.nl/proxy';
+}
+
 const CFG = {
-  address: "10.200.109.88",          // IP van de server van je docent
+  address: "127.0.0.1",
   port: 30000,
-  proxy: "wss://twijncraft.leervisie.nl/proxy"
+  proxy: getProxyUrl()
 };
-// ===========================================
 const $ = id => document.getElementById(id);
 const homeTitle = $('home-title');
 const themePalettes = {
