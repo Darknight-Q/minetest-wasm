@@ -2,6 +2,16 @@
 
 source common.sh
 
+if [ "$(id -u)" -eq 0 ]; then
+  bash "$BASE_DIR/install_debian_prerequisites.sh"
+else
+  if ! command -v sudo >/dev/null 2>&1; then
+    echo "Install the prerequisites with sudo or run this script as root." >&2
+    exit 1
+  fi
+  sudo bash "$BASE_DIR/install_debian_prerequisites.sh"
+fi
+
 rm -rf "$BUILD_DIR"
 rm -rf "$WWW_DIR"
 

@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Twijncraft</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;font-family:system-ui,sans-serif;color:#fff}
+#bg{position:fixed;inset:0;width:100%;height:100%}
+#ui{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:16px;overflow:auto}
+h1{margin:0;font:900 clamp(40px,10vw,96px)/1 ui-monospace,"Courier New",monospace;letter-spacing:.04em;text-shadow:0 1px #cfd6ff,0 2px #b5bff0,0 3px #9aa6e0,0 4px #8090d0,0 5px #5c6bb0,0 12px 14px rgba(0,0,0,.35)}
+.card{width:min(380px,100%);background:rgba(20,33,61,.85);border:3px solid #0d1630;box-shadow:inset 0 0 0 3px #3a4a7a,0 12px 30px rgba(0,0,0,.4);padding:22px;display:grid;gap:12px}
+label{font-size:13px;opacity:.85}
+input[type=text],input[type=password]{width:100%;padding:11px;font-size:16px;background:#0d1630;color:#fff;border:2px solid #3a4a7a;outline:0}
+input:focus{border-color:#7ee081}
+.row{display:flex;gap:8px}.row input{flex:1}
+button{cursor:pointer;font:inherit;color:#fff;background:#3a4a7a;border:2px solid #0d1630;padding:8px 12px}
+button:hover:not(:disabled){background:#4b5f99}
+#play{padding:14px;font-size:18px;font-weight:800;background:#3f9e48;box-shadow:inset 0 -4px #2c7a35}
+#play:hover:not(:disabled){background:#4cb856}#play:disabled{opacity:.5;cursor:wait}
+.bar{height:10px;background:#0d1630;border:2px solid #3a4a7a}.bar i{display:block;height:100%;width:0;background:#7ee081;transition:width .2s}
+#st{font-size:13px;min-height:18px;opacity:.9}#st.err{color:#ff8a8a;opacity:1}
+.opts{display:flex;gap:14px;flex-wrap:wrap;font-size:13px}
+details{width:min(380px,100%);background:rgba(20,33,61,.78);border:2px solid #0d1630;padding:8px 12px;font-size:14px}
+summary{cursor:pointer;font-weight:700}details p,details li{margin:6px 0}
+#mob{display:none;background:#8a5a00;padding:8px 12px;width:min(380px,100%);font-size:13px}
+#fsb{position:fixed;top:10px;right:10px;z-index:2}
+.pill{padding:5px 12px;font-size:13px;background:rgba(20,33,61,.85);border:2px solid #0d1630;border-radius:20px}.pill.ok{color:#7ee081}.pill.bad{color:#ff8a8a}
+#dc{display:none;position:fixed;inset:0;z-index:9;background:rgba(0,0,0,.78);align-items:center;justify-content:center;padding:16px}#dc h2{margin:0}#dc p{margin:0;line-height:1.4}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<button id="fsb" type="button" title="Volledig scherm">⛶</button>
+<div id="ui">
+  <h1>TWIJNCRAFT</h1>
+  <div id="sp" class="pill">● Status controleren…</div>
+  <div id="mob">⚠ Twijncraft werkt het best op een computer met toetsenbord en muis.</div>
+  <form id="f" class="card" autocomplete="on">
+    <div><label for="u">Gebruikersnaam</label><input id="u" type="text" maxlength="20" autocomplete="username" required></div>
+    <div><label for="p">Wachtwoord</label>
+      <div class="row"><input id="p" type="password" autocomplete="current-password" required><button id="eye" type="button" title="Toon/verberg">👁</button></div></div>
+    <div class="opts">
+      <label><input id="fs" type="checkbox"> Volledig scherm</label>
+      <label><input id="mute" type="checkbox"> Geluid uit</label>
+    </div>
+    <div class="bar"><i id="bar"></i></div>
+    <div id="st">Spel laden… even geduld</div>
+    <button id="play" disabled>Speel</button>
+    <small style="opacity:.7">Nieuw hier? Kies een naam en wachtwoord: je account wordt bij de eerste keer aangemaakt.</small>
+  </form>
+  <details><summary>Hoe speel je?</summary>
+    <ul><li><b>W A S D</b> lopen, <b>spatie</b> springen</li><li><b>Muis</b> kijken, <b>links</b> blok breken, <b>rechts</b> plaatsen</li><li><b>T</b> chat, <b>I</b> inventaris, <b>Esc</b> menu</li></ul></details>
+  <details><summary>Regels</summary>
+    <p>Hier komen de regels van je docent. Voorbeeld: wees aardig, maak niets kapot van anderen, geen scheldwoorden.</p></details>
+</div>
+<div id="dc"><div class="card"><h2 id="dt"></h2><p id="dm"></p><button id="dback" class="back" style="padding:12px;font-weight:800">Terug naar inloggen</button></div></div>
+<script src="%__RELEASE_UUID__%/launcher.js"></script>
+<script>
+// ===== INSTELLINGEN: pas deze drie aan =====
+const CFG = {
+  address: "10.200.109.90",          // IP van de server van je docent
+  port: 30000,
+  proxy: "wss://10.200.109.109:8443/proxy"  // later: wss://jouwdomein.nl/proxy
+};
+// ===========================================
+const $ = id => document.getElementById(id);
+
+// Achtergrond: zwevende blokken + rustige dag/nacht
+const cv = $('bg'), g = cv.getContext('2d'); let W, H, t = 0, raf;
+const rs = () => { W = cv.width = innerWidth; H = cv.height = innerHeight; };
+addEventListener('resize', rs); rs();
+const cubes = Array.from({length: 28}, () => ({x: Math.random(), y: Math.random(), s: 18 + Math.random() * 46, v: .00005 + Math.random() * .00012, h: 90 + Math.random() * 130}));
+function cube(px, py, a, h) {
+  const b = a / 2, f = (c, pts) => { g.fillStyle = c; g.beginPath(); pts.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](p[0], p[1])); g.fill(); };
+  f(`hsl(${h},45%,72%)`, [[px, py - b], [px + a, py], [px, py + b], [px - a, py]]);
+  f(`hsl(${h},40%,52%)`, [[px - a, py], [px, py + b], [px, py + b + a], [px - a, py + a]]);
+  f(`hsl(${h},38%,38%)`, [[px + a, py], [px, py + b], [px, py + b + a], [px + a, py + a]]);
+}
+function draw() {
+  t += .0006; const d = (Math.sin(t) + 1) / 2, gr = g.createLinearGradient(0, 0, 0, H);
+  gr.addColorStop(0, `hsl(225,60%,${14 + d * 40}%)`); gr.addColorStop(1, `hsl(200,70%,${30 + d * 42}%)`);
+  g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  cubes.forEach(c => { c.y -= c.v * 16; if (c.y < -.1) { c.y = 1.1; c.x = Math.random(); } cube(c.x * W, c.y * H, c.s, c.h); });
+  raf = requestAnimationFrame(draw);
+}
+draw();
+
+// Kleine extra's
+if (matchMedia('(pointer:coarse)').matches) $('mob').style.display = 'block';
+try { $('u').value = localStorage.getItem('tw_user') || ''; } catch (_) {}
+$('eye').onclick = () => { $('p').type = $('p').type === 'password' ? 'text' : 'password'; };
+$('fsb').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {});
+const msg = (s, e) => { const el = $('st'); if (!el) return; el.textContent = s; el.className = e ? 'err' : ''; };
+
+// Spel laden
+const args = LuantiArgs.fromQueryString(location.search);
+const mtl = new LuantiLauncher(), prog = {};
+mtl.addPacks(args.packs);
+const logs = [], noJspi = typeof WebAssembly.Suspending !== 'function';
+function end(t, m) { if (document.fullscreenElement) document.exitFullscreen(); $('dt').textContent = t; $('dm').textContent = m; $('dc').style.display = 'flex'; }
+$('dback').onclick = () => location.reload();
+mtl.onprint = t => { logs.push(String(t)); if (logs.length > 80) logs.shift(); };
+mtl.onprogress = (n, p) => { prog[n] = p; const b = $('bar'); if (!b) return; const v = Object.values(prog); b.style.width = Math.round(100 * v.reduce((a, c) => a + c, 0) / v.length) + '%'; };
+mtl.onready = () => {
+  if (!$('bar')) return; $('bar').style.width = '100%';
+  if (noJspi) return msg('Deze browser kan Twijncraft niet starten (bijv. iPad/Safari). Gebruik Chrome op een Chromebook of computer.', true);
+  $('play').disabled = false; msg('Klaar! Log in en speel.');
+};
+mtl.onerror = e => { msg('Fout bij laden: ' + e, true); if (!$('ui')) end('Er ging iets mis', String(e)); };
+mtl.onexit = s => {
+  const hit = logs.slice().reverse().find(l => /error|timed out|denied|kick|ban|disconnect|password|invalid|protocol|full/i.test(l));
+  end('Verbinding gestopt', hit || 'Je bent uitgelogd of de verbinding is verbroken.');
+};
+
+// Live serverstatus (de proxy controleert de server en meldt dat op /status)
+const sUrl = CFG.proxy.replace(/^ws/, 'http').replace(/\/proxy$/, '') + '/status';
+async function poll() {
+  const p = $('sp'); if (!p) return;
+  try {
+    const r = await (await fetch(sUrl, {cache: 'no-store'})).json();
+    p.textContent = r.online ? '● Server online' + (r.ms != null ? ' (' + r.ms + ' ms)' : '') : '● Server niet bereikbaar';
+    p.className = 'pill ' + (r.online ? 'ok' : 'bad');
+  } catch (_) { p.textContent = '● Status onbekend'; p.className = 'pill'; }
+  setTimeout(poll, 15000);
+}
+poll();
+
+$('f').addEventListener('submit', e => {
+  e.preventDefault();
+  const n = $('u').value.trim(), p = $('p').value;
+  if (!/^[A-Za-z0-9_-]{1,20}$/.test(n)) return msg('Gebruik 1–20 letters, cijfers, _ of -', true);
+  if (!p) return msg('Vul een wachtwoord in', true);
+  try { localStorage.setItem('tw_user', n); } catch (_) {}
+  if ($('fs').checked) document.documentElement.requestFullscreen().catch(() => {});
+  args.address = CFG.address; args.port = CFG.port; args.name = n; args.password = p; args.go = true;
+  mtl.setConf('viewing_range', 85);
+  mtl.setConf('max_block_send_distance', 5);
+  mtl.setConf('max_block_generate_distance', 5);
+  if ($('mute').checked) mtl.setConf('mute_sound', 'true');
+  mtl.setProxy(CFG.proxy);
+  mtl.setLang(getDefaultLanguage());
+  cancelAnimationFrame(raf);
+  $('ui').remove(); $('bg').remove(); $('fsb').remove();
+  mtl.launch(args);
+});
+</script>
+</body>
+</html>

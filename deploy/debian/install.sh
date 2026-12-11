@@ -16,14 +16,7 @@ if [ ! -f "$REPO_ROOT/www/index.html" ]; then
     exit 1
 fi
 
-if ! command -v python3 >/dev/null 2>&1; then
-    echo "Install Python 3 and python3-venv before running this installer." >&2
-    exit 1
-fi
-if ! command -v nginx >/dev/null 2>&1; then
-    echo "Install Nginx before running this installer." >&2
-    exit 1
-fi
+bash "$REPO_ROOT/install_debian_prerequisites.sh"
 
 if ! getent group twijncraft >/dev/null; then
     groupadd --system twijncraft

@@ -1,0 +1,69 @@
+const { WebSocketServer } = require('ws');
+const dgram = require('dgram');
+const crypto = require('crypto');
+
+const MAGIC = 0x778B4CF6;
+const HEADER = 24;
+const passcodes = new Set();
+
+// Only listen on this laptop, so nobody else on the network can use it.
+const wss = new WebSocketServer({ host: '127.0.0.1', port: 9000 });
+console.log('Proxy listening on ws://localhost:9000');
+
+wss.on('connection', (ws) => {
+  let udp = null;
+
+  ws.on('message', (data, isBinary) => {
+    if (!udp) {
+      // Handshake phase: text commands
+      const msg = isBinary ? '' : data.toString();
+      if (msg === 'NEWADDR') {
+        const pass = crypto.randomBytes(8).toString('hex');
+        const join = crypto.randomBytes(4).toString('hex');
+        passcodes.add(pass);
+        console.log('NEWADDR');
+        ws.send(`ADDR 127.0.0.1 ${pass} ${join}`);
+      } else if (msg.startsWith('BIND ')) {
+        const parts = msg.split(' ');
+        if (parts[2] !== 'UDP' || !passcodes.has(parts[1])) {
+          console.log('BIND FAILED');
+          ws.send('BIND FAILED');
+          return;
+        }
+        const sock = dgram.createSocket('udp4');
+        sock.on('error', (e) => { console.log('udp error', e.message); ws.close(); });
+        sock.on('message', (pkt, rinfo) => {
+          const out = Buffer.alloc(HEADER + pkt.length);
+          out.writeUInt32BE(MAGIC, 0);
+          out.writeUInt16BE(0xffff, 14);            // ::ffff: prefix
+          const o = rinfo.address.split('.').map(Number);
+          out[16] = o[0]; out[17] = o[1]; out[18] = o[2]; out[19] = o[3];
+          out.writeUInt16BE(rinfo.port, 20);
+          out.writeUInt16BE(pkt.length, 22);
+          pkt.copy(out, HEADER);
+          if (ws.readyState === ws.OPEN) ws.send(out, { binary: true });
+        });
+        sock.bind(0, '0.0.0.0', () => {
+          udp = sock;
+          console.log('BIND OK, local udp port', sock.address().port);
+          ws.send('BIND OK');
+        });
+      } else if (msg.startsWith('PROXY ')) {
+        ws.send('PROXY FAILED'); // TCP is not supported by this proxy
+      }
+      return;
+    }
+
+    // Data phase: encapsulated UDP packets from the browser
+    if (!isBinary || data.length < HEADER || data.readUInt32BE(0) !== MAGIC) return;
+    const ip = data.subarray(4, 20);
+    const isV4 = ip.subarray(0, 10).every((b) => b === 0) && ip[10] === 0xff && ip[11] === 0xff;
+    if (!isV4) return; // IPv6 not supported
+    const host = `${ip[12]}.${ip[13]}.${ip[14]}.${ip[15]}`;
+    const port = data.readUInt16BE(20);
+    const len = data.readUInt16BE(22);
+    udp.send(data.subarray(HEADER, HEADER + len), port, host);
+  });
+
+  ws.on('close', () => { if (udp) udp.close(); });
+});

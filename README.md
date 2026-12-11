@@ -9,9 +9,9 @@ The WebAssembly build uses Asyncify instead of JSPI for compatibility with Safar
 
 System Requirements
 -------------------
-This has only been tested on Ubuntu 20.04.
-
-* Ubuntu: apt-get install -y build-essential cmake tclsh
+The build has only been tested on Ubuntu 20.04. On Debian/Ubuntu, `./build_all.sh` installs the
+required build and server packages with `sudo` before building. Emscripten and the pinned source
+dependencies are downloaded automatically.
 
 Building
 ---------
@@ -161,7 +161,8 @@ relative asset and API URLs, so the `/client` prefix is preserved for the homepa
 PWA. The proxy URL follows the page's current hostname, so the app also works when opened directly
 through the server's IP address.
 
-Build the complete web bundle first; the installer requires `www/index.html` and will stop if the
+Build the complete web bundle first; `./build_all.sh` installs the required Debian packages with
+`sudo` before building. The deployment installer requires `www/index.html` and will stop if the
 Luanti WebAssembly build has not created it:
 
     ./build_all.sh
@@ -171,10 +172,11 @@ For later homepage-only changes, `bash build_www.sh` refreshes `www/` from the e
 `build/luanti/bin/` WebAssembly files and current `static/` sources. This script replaces the
 generated `www/` directory, so ensure the required build files are present before running it.
 
-The installer requires Debian's Python 3, `python3-venv`, and Nginx. It creates the `twijncraft`
-service account, installs the app under `/opt/twijncraft`, creates `/etc/twijncraft.env` if needed,
-prompts for an admin password, and starts the systemd service. Keep that environment file
-root-readable only. It also installs the Nginx snippet without changing your existing site config.
+The deployment installer reuses the prerequisite installer (and installs any packages still
+missing), then creates the `twijncraft` service account, installs the app under `/opt/twijncraft`,
+creates `/etc/twijncraft.env` if needed, prompts for an admin password, and starts the systemd
+service. Keep the environment file root-readable only. It also adds the Nginx snippet without
+changing your existing site config.
 
 Inside the HTTPS `server` block for `twijncraft.leervisie.nl`, add:
 

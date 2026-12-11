@@ -97,6 +97,7 @@ PY
 for required_file in \
     webapp.py \
     requirements-server.txt \
+    install_debian_prerequisites.sh \
     www/index.html \
     deploy/debian/install.sh \
     deploy/debian/update-from-github.sh

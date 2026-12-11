@@ -30,7 +30,7 @@ jobs:
           docker rm "$container_id"
 
           test -f release-bundle/www/index.html
-          cp webapp.py requirements-server.txt release-bundle/
+          cp webapp.py requirements-server.txt install_debian_prerequisites.sh release-bundle/
           mkdir -p release-bundle/deploy release-bundle/server-mods
           cp -a deploy/debian release-bundle/deploy/
           cp -a server-mods/twijncraft_status release-bundle/server-mods/
