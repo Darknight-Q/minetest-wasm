@@ -14,7 +14,8 @@ UMask=0077
 ExecStart=/opt/twijncraft/venv/bin/waitress-serve --listen=127.0.0.1:8081 --call webapp.create_app
 Restart=on-failure
 RestartSec=3
-NoNewPrivileges=true
+# The sudoers file restricts elevation to the fixed update-control actions.
+NoNewPrivileges=false
 PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true

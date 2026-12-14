@@ -15,11 +15,6 @@ if [ "$(id -u)" -ne 0 ]; then
     exit 1
 fi
 
-if ! python3 -c 'import ipaddress,sys; ipaddress.IPv4Address(sys.argv[1])' "$PUBLIC_IP"; then
-    echo "TW_PUBLIC_IP must be a valid IPv4 address (got '$PUBLIC_IP')." >&2
-    exit 1
-fi
-
 CURRENT_INSTALLER="$(readlink -f -- "$0")"
 while IFS= read -r -d '' script; do
     if [ "$(readlink -f -- "$script")" != "$CURRENT_INSTALLER" ]; then
@@ -29,6 +24,14 @@ while IFS= read -r -d '' script; do
 done < <(find "$REPO_ROOT" \
     -type d \( -name .git -o -name build -o -name sources -o -name www -o -name node_modules \) -prune -o \
     -type f -name '*.sh' -print0)
+
+echo "Installing Debian server/build prerequisites."
+bash "$REPO_ROOT/install_debian_prerequisites.sh"
+
+if ! python3 -c 'import ipaddress,sys; ipaddress.IPv4Address(sys.argv[1])' "$PUBLIC_IP"; then
+    echo "TW_PUBLIC_IP must be a valid IPv4 address (got '$PUBLIC_IP')." >&2
+    exit 1
+fi
 
 if [ -f "$REPO_ROOT/emsdk/emsdk" ]; then
     sed -i 's/\r$//' "$REPO_ROOT/emsdk/emsdk"
@@ -100,9 +103,6 @@ has_compiled_client_inputs() {
         && [ -s "$REPO_ROOT/build/fsroot.tar.zst" ] \
         && [ -s "$REPO_ROOT/build/certs.tar.zst" ]
 }
-
-echo "Installing Debian server/build prerequisites."
-bash "$REPO_ROOT/install_debian_prerequisites.sh"
 
 if ! getent group twijncraft >/dev/null; then
     groupadd --system twijncraft
