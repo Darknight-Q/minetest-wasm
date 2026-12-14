@@ -22,6 +22,23 @@ for command_name in curl python3 sha256sum tar; do
     fi
 done
 
+if [ -z "${TW_PUBLIC_IP:-}" ] && [ -r /etc/twijncraft.env ]; then
+    TW_PUBLIC_IP="$(sed -n 's/^TW_PUBLIC_IP=//p' /etc/twijncraft.env | head -n 1)"
+fi
+if [ -z "${TW_PUBLIC_IP:-}" ] && [ -r /etc/nginx/sites-available/twijncraft ]; then
+    TW_PUBLIC_IP="$(
+        sed -n 's/^[[:space:]]*server_name[[:space:]]\+\([0-9.]\+\);$/\1/p' \
+            /etc/nginx/sites-available/twijncraft | head -n 1
+    )"
+fi
+if [ -n "${TW_PUBLIC_IP:-}" ]; then
+    if ! python3 -c 'import ipaddress,sys; ipaddress.IPv4Address(sys.argv[1])' "$TW_PUBLIC_IP"; then
+        echo "Stored TW_PUBLIC_IP is invalid; refusing to replace the current HTTPS configuration." >&2
+        exit 1
+    fi
+    export TW_PUBLIC_IP
+fi
+
 if [ "$REQUESTED_TAG" = "latest" ]; then
     RELEASE_API="https://api.github.com/repos/$REPOSITORY/releases/latest"
 else
@@ -102,6 +119,10 @@ for required_file in \
     www/index.html \
     deploy/debian/install.sh \
     deploy/debian/update-from-github.sh \
+    deploy/debian/twijncraft-update-control.py \
+    deploy/debian/twijncraft-update-control.sudoers \
+    deploy/debian/update-twijncraft.service \
+    deploy/debian/update-twijncraft.timer \
     deploy/debian/luanti-proxy.service \
     deploy/debian/twijncraft-site.nginx.conf \
     deploy/debian/twijncraft-client.nginx.conf \

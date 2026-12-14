@@ -5,6 +5,7 @@ const rulesText = document.getElementById('rules-text');
 const installCard = document.getElementById('install-card');
 const installInstructions = document.getElementById('install-instructions');
 const installButton = document.getElementById('install-app');
+const firstRunGuide = document.getElementById('first-run-guide');
 
 function formatReleaseDate(value) {
     const date = new Date(`${value}T00:00:00`);
@@ -32,6 +33,9 @@ function renderContent(content) {
     }
     if (typeof window.setJoinGate === 'function') {
         window.setJoinGate(content.join_blocked === true);
+    }
+    if (firstRunGuide) {
+        firstRunGuide.hidden = content.show_first_run_guide !== true;
     }
     const joinNotice = document.getElementById('join-notice');
     if (joinNotice && content.join_blocked === true) {

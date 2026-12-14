@@ -13,6 +13,10 @@ let inactivityTimer = null;
 let heartbeatTimer = null;
 let sessionRecoveryPromise = null;
 let firstRunCheckedSettings = null;
+let updatePollTimer = null;
+let updatePollDeadline = 0;
+let updatePollWaitingForStart = false;
+let lastUpdateStartedAt = '';
 
 function showStatus(message, isError = false) {
     statusMessage.textContent = message;
@@ -312,6 +316,12 @@ async function handleSessionExpired(
 function showLoggedIn(value) {
     loginPanel.hidden = value;
     adminPanel.hidden = !value;
+    if (!value) {
+        clearTimeout(updatePollTimer);
+        updatePollTimer = null;
+        updatePollDeadline = 0;
+        updatePollWaitingForStart = false;
+    }
 }
 
 function setLoginReady(ready) {
@@ -474,6 +484,7 @@ async function loadAuthenticatedAdmin(state) {
     fillEditor(await requestJson('api/admin/content'));
     showLoggedIn(true);
     startAdminTimers(state.idleTimeoutSeconds);
+    refreshUpdateStatus();
     await showFirstRunWizard();
 }
 
@@ -583,6 +594,124 @@ async function saveContent() {
 
 document.getElementById('save-all').addEventListener('click', saveContent);
 document.getElementById('run-diagnostics').addEventListener('click', runDiagnostics);
+
+function scheduleUpdateStatusPoll() {
+    clearTimeout(updatePollTimer);
+    updatePollTimer = setTimeout(refreshUpdateStatus, 2000);
+}
+
+async function refreshUpdateStatus() {
+    const statuses = document.querySelectorAll('[data-update-status]');
+    const logs = document.querySelectorAll('[data-update-log]');
+    const automaticToggles = document.querySelectorAll('[data-update-automatic]');
+    clearTimeout(updatePollTimer);
+    updatePollTimer = null;
+    try {
+        const result = await requestJson('api/admin/update');
+        automaticToggles.forEach(toggle => { toggle.checked = result.automatic === true; });
+        const updateStarted = result.startedAt && result.startedAt !== lastUpdateStartedAt;
+        lastUpdateStartedAt = result.startedAt || '';
+        let message;
+        if (result.running) {
+            message = 'Een Twijncraft-update wordt uitgevoerd…';
+        } else if (result.state === 'success') {
+            message = `De laatste update is geslaagd${result.startedAt ? ` (${result.startedAt})` : ''}.`;
+        } else if (result.state === 'failed') {
+            message = 'De laatste update is mislukt. Bekijk de logregels hieronder.';
+        } else {
+            message = 'Er is nog geen update uitgevoerd.';
+        }
+        if (result.automatic) {
+            message += result.nextRun
+                ? ` Automatische updates staan aan; volgende controle: ${result.nextRun}.`
+                : ' Wekelijkse automatische updates staan aan.';
+        } else {
+            message += ' Automatische updates staan uit.';
+        }
+        statuses.forEach(element => { element.textContent = message; });
+        logs.forEach(element => {
+            element.textContent = result.logs || 'Er zijn nog geen update-logregels.';
+        });
+        if (result.running) {
+            updatePollWaitingForStart = false;
+            scheduleUpdateStatusPoll();
+        } else if (
+            updatePollWaitingForStart
+            && !updateStarted
+            && Date.now() < updatePollDeadline
+        ) {
+            scheduleUpdateStatusPoll();
+        } else {
+            updatePollDeadline = 0;
+            updatePollWaitingForStart = false;
+        }
+    } catch (error) {
+        statuses.forEach(element => {
+            element.textContent = `Update-status niet beschikbaar: ${error.message}`;
+        });
+        logs.forEach(element => {
+            element.textContent = 'Controleer of de serverupdatefunctie door de installer is geïnstalleerd.';
+        });
+    }
+}
+
+document.querySelectorAll('[data-update-refresh]').forEach(button => {
+    button.addEventListener('click', refreshUpdateStatus);
+});
+
+document.querySelectorAll('[data-update-run]').forEach(button => {
+    button.addEventListener('click', async () => {
+        if (!window.confirm('De website en proxy worden bijgewerkt en kort opnieuw gestart. Doorgaan?')) {
+            return;
+        }
+        const updateButtons = document.querySelectorAll('[data-update-run]');
+        updateButtons.forEach(updateButton => { updateButton.disabled = true; });
+        showStatus('Twijncraft-update starten…');
+        try {
+            await requestJson('api/admin/update/run', {
+                method: 'POST',
+                headers: { 'X-CSRF-Token': csrfToken },
+                body: '{}'
+            });
+            updatePollDeadline = Date.now() + 60_000;
+            updatePollWaitingForStart = true;
+            showStatus('Update gestart. De voortgang verschijnt hieronder.');
+            await refreshUpdateStatus();
+        } catch (error) {
+            showAdminRequestError(error);
+            await refreshUpdateStatus();
+        } finally {
+            updateButtons.forEach(updateButton => { updateButton.disabled = false; });
+        }
+    });
+});
+
+document.querySelectorAll('[data-update-automatic]').forEach(toggle => {
+    toggle.addEventListener('change', async event => {
+        const changedToggle = event.currentTarget;
+        const enabled = changedToggle.checked;
+        const toggles = document.querySelectorAll('[data-update-automatic]');
+        toggles.forEach(updateToggle => { updateToggle.disabled = true; });
+        try {
+            await requestJson('api/admin/update/automatic', {
+                method: 'PUT',
+                headers: { 'X-CSRF-Token': csrfToken },
+                body: JSON.stringify({ enabled })
+            });
+            showStatus(enabled
+                ? 'Wekelijkse automatische Twijncraft-updates ingeschakeld.'
+                : 'Automatische Twijncraft-updates uitgeschakeld.');
+            await refreshUpdateStatus();
+        } catch (error) {
+            changedToggle.checked = !enabled;
+            showAdminRequestError(error);
+            await refreshUpdateStatus();
+        } finally {
+            toggles.forEach(updateToggle => { updateToggle.disabled = false; });
+        }
+    });
+});
+
 function updateThemePreview() {
     const theme = document.getElementById('theme-select').value || 'twilight';
     document.getElementById('theme-preview').dataset.theme = theme;

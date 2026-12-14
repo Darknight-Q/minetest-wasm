@@ -489,6 +489,7 @@
     .diagnostic-item.warning .diagnostic-state { color: #ffd18b; }
     .diagnostic-item.error .diagnostic-state { color: #ff9aa6; }
     .diagnostic-item.running .diagnostic-state { color: var(--accent-light); }
+    .update-log { max-height: 280px; overflow: auto; margin: 14px 0 0; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: rgba(5, 16, 33, .45); color: #d3def0; font: 12px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
     #first-run-setup { width: min(600px, calc(100% - 24px)); max-height: calc(100dvh - 28px); overflow: auto; margin: auto; padding: clamp(20px, 4vw, 32px); border: 1px solid var(--line); border-radius: 20px; background: linear-gradient(145deg, #162744, #0b1425); color: #f4f7ff; box-shadow: 0 28px 90px #000b; }
     #first-run-setup::backdrop { background: rgba(1, 6, 16, .82); backdrop-filter: blur(8px); }
     #first-run-setup h2 { margin: 4px 0 10px; }
@@ -498,6 +499,9 @@
     #first-run-setup summary { cursor: pointer; font-weight: 750; }
     #first-run-setup details ul { margin: 10px 0 0; padding-left: 22px; color: var(--muted); font-size: 13px; line-height: 1.5; }
     #first-run-setup details li + li { margin-top: 6px; }
+    #first-run-setup details ol { margin: 10px 0 0; padding-left: 22px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+    #first-run-setup .setup-update-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    #first-run-setup .setup-update-actions button { flex: 1 1 150px; }
     #first-run-status { min-height: 1.4em; color: #ff9aa6; font-size: 13px; }
     #first-run-status.success { color: #8ce2a7; }
     #first-run-results { max-height: 260px; overflow: auto; margin: 10px 0; }
@@ -578,17 +582,41 @@
       <dialog id="first-run-setup" aria-labelledby="first-run-title" aria-describedby="first-run-copy">
         <p class="eyebrow">Eerste installatie</p>
         <h2 id="first-run-title">Welkom bij je nieuwe Twijncraft-server</h2>
-        <p id="first-run-copy">Stel de belangrijkste website-instellingen in. Je kunt deze later altijd aanpassen onder Website & thema.</p>
+        <p id="first-run-copy">De wizard helpt je de homepage in te stellen, de verbindingen te controleren en daarna de publieke homepage te testen. Je kunt de instellingen later aanpassen onder Website & thema.</p>
         <p class="hint">De terminalinstallatie maakt de servergeheimen aan en vraagt om een adminwachtwoord. Bewaar dat wachtwoord. Deze wizard stelt alleen de website in; hij installeert geen serverdiensten of HTTPS.</p>
         <details>
-          <summary>Wat moet klaarstaan voordat je kunt spelen?</summary>
+          <summary>Hoe werkt Twijncraft en wat moet klaarstaan?</summary>
           <ul>
+            <li>De Luanti-server bewaart de spelwereld; de gameproxy verbindt de browser met die server. De website en beheerpagina beheren de homepage en browsergame.</li>
             <li>Je domein moet naar deze server wijzen en een geldig HTTPS-certificaat hebben. Nginx moet de Twijncraft-routes voor /client, /proxy en /status doorsturen.</li>
             <li>De Luanti-server en WebSocket-proxy moeten draaien. De proxy moet het ingevulde IPv4-adres op poort 30000 kunnen bereiken.</li>
             <li>Spelersaantallen zijn optioneel; daarvoor zijn de twijncraft_status-mod en het bijpassende token nodig.</li>
           </ul>
         </details>
-        <p class="hint">Na opslaan controleren we de browser, website-API, Luanti-server en proxy. Bij problemen leggen we de uitslag uit; je kunt opnieuw controleren of bewust doorgaan.</p>
+        <details>
+          <summary>Eerste stappen na het inloggen</summary>
+          <ol>
+            <li>Kies een herkenbare homepage-titel en het IPv4-adres dat de gameproxy gebruikt om Luanti te bereiken.</li>
+            <li>Sla op en bekijk de controles. Los fouten op en test opnieuw; na het sluiten van de wizard vind je extra controles onder Diagnostiek.</li>
+            <li>Rond de setup af en open Bekijk homepage om de Speel-knop en spelersinstructies te testen.</li>
+            <li>Pas daarna onder Homepagebericht en Spelinfo de aankondiging, speluitleg en regels aan.</li>
+          </ol>
+        </details>
+        <details>
+          <summary>Software bijwerken (optioneel)</summary>
+          <p class="hint">Dit werkt alleen de website en gameproxy bij en herstart die services kort. Debian, de Luanti-server en de spelwereld worden niet bijgewerkt of opnieuw gestart.</p>
+          <label class="setting-toggle" for="setup-automatic-updates">
+            <input id="setup-automatic-updates" data-update-automatic type="checkbox">
+            <span><strong>Wekelijkse automatische updates</strong><small>Standaard uit. Alleen inschakelen als je Twijncraft automatisch naar gepubliceerde releases wilt bijwerken.</small></span>
+          </label>
+          <div class="setup-update-actions">
+            <button id="setup-run-app-update" data-update-run type="button">Nu bijwerken</button>
+            <button id="setup-refresh-update-status" class="secondary" data-update-refresh type="button">Status verversen</button>
+          </div>
+          <p class="hint" data-update-status aria-live="polite">Update-status laden…</p>
+          <pre class="update-log" data-update-log aria-label="Voortgang en laatste update-logregels">Wachten op update-status…</pre>
+        </details>
+        <p class="hint">Na opslaan controleren we de browser, website-API, Luanti-server en proxy. Bij problemen leggen we de uitslag uit; je kunt instellingen aanpassen en opnieuw testen, of bewust doorgaan ondanks meldingen.</p>
         <form id="first-run-form">
           <label for="first-run-title-input">Homepage-titel
             <input id="first-run-title-input" type="text" maxlength="32" required>
@@ -628,6 +656,7 @@
           <a class="nav-link" href="#game-info"><span class="nav-number">04</span>Spelinfo</a>
           <a class="nav-link" href="#release-notes"><span class="nav-number">05</span>Updates</a>
           <a class="nav-link" href="#diagnostics"><span class="nav-number">06</span>Diagnostiek</a>
+          <a class="nav-link" href="#software-updates"><span class="nav-number">07</span>Software bijwerken</a>
         </nav>
         <p class="sidebar-note"><strong>Beheer veilig</strong>Je sessie wordt automatisch beëindigd na inactiviteit.</p>
         <button id="logout" class="secondary logout-button" type="button">Uitloggen <span aria-hidden="true">↗</span></button>
@@ -797,6 +826,26 @@
               <div><strong>Diagnostiek</strong><p>Klik op “Controles uitvoeren” om de status te controleren.</p></div>
             </li>
           </ul>
+        </section>
+        <section id="software-updates" class="panel">
+          <div class="section-heading">
+            <span class="section-number">07</span>
+            <div>
+              <p class="eyebrow">Onderhoud</p>
+              <h2>Software bijwerken</h2>
+              <p class="section-copy">Installeer de nieuwste checksum-gecontroleerde Twijncraft-release. Dit werkt alleen de website en proxy bij en herstart hun services; Debian en de Luanti-server worden niet bijgewerkt of opnieuw gestart.</p>
+            </div>
+          </div>
+          <label class="setting-toggle" for="automatic-updates">
+            <input id="automatic-updates" data-update-automatic type="checkbox">
+            <span><strong>Wekelijkse automatische updates</strong><small>Controleer wekelijks op een nieuwe gepubliceerde Twijncraft-release. Deze instelling staat standaard uit.</small></span>
+          </label>
+          <div class="section-actions">
+            <button id="run-app-update" data-update-run type="button">Nu bijwerken</button>
+            <button id="refresh-update-status" class="secondary" data-update-refresh type="button">Status verversen</button>
+          </div>
+          <p id="update-status" class="hint" data-update-status aria-live="polite">Update-status laden…</p>
+          <pre id="update-log" class="update-log" data-update-log aria-label="Voortgang en laatste update-logregels">Wachten op update-status…</pre>
         </section>
       </div>
     </div>

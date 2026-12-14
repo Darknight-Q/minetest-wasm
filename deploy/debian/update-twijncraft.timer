@@ -1,0 +1,11 @@
+[Unit]
+Description=Check weekly for Twijncraft app and proxy updates
+
+[Timer]
+OnCalendar=weekly
+Persistent=true
+RandomizedDelaySec=1h
+Unit=update-twijncraft.service
+
+[Install]
+WantedBy=timers.target

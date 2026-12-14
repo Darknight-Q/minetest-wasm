@@ -4,6 +4,7 @@ import json
 import os
 import secrets
 import sqlite3
+import subprocess
 import time
 from collections import defaultdict, deque
 from contextlib import closing
@@ -290,6 +291,9 @@ def _read_content(path):
             FROM releases ORDER BY release_date DESC, id DESC
             """
         ).fetchall()
+        setup_state = connection.execute(
+            "SELECT value FROM app_meta WHERE key = 'browser_setup_completed'"
+        ).fetchone()
     return {
         "announcement": {
             "enabled": bool(settings["announcement_enabled"]),
@@ -305,6 +309,7 @@ def _read_content(path):
         "site_title": settings["site_title"],
         "server_host": settings["server_host"],
         "server_port": GAME_SERVER_PORT,
+        "show_first_run_guide": setup_state["value"] != "1",
         "releases": [dict(item) for item in releases],
     }
 
@@ -413,6 +418,10 @@ def create_app(test_config=None):
         APP_VERSION_FILE=os.environ.get(
             "TW_APP_VERSION_FILE", str(ROOT / "APP_VERSION")
         ),
+        UPDATE_CONTROL_PATH=os.environ.get(
+            "TW_UPDATE_CONTROL_PATH",
+            "/usr/local/sbin/twijncraft-update-control",
+        ),
         WEB_ROOT=os.environ.get("TW_WEB_ROOT", str(ROOT / "www")),
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SECURE=True,
@@ -484,6 +493,35 @@ def create_app(test_config=None):
             return handler(*args, **kwargs)
 
         return wrapped
+
+    def run_update_control(action):
+        try:
+            result = subprocess.run(
+                [
+                    "sudo",
+                    "-n",
+                    app.config["UPDATE_CONTROL_PATH"],
+                    action,
+                ],
+                capture_output=True,
+                text=True,
+                timeout=20,
+                check=False,
+            )
+        except FileNotFoundError as error:
+            raise RuntimeError("The update control is not installed.") from error
+        except subprocess.TimeoutExpired as error:
+            raise RuntimeError("The update control timed out.") from error
+        if result.returncode != 0:
+            detail = result.stderr.strip() or result.stdout.strip()
+            raise RuntimeError(detail or "The update control failed.")
+        try:
+            response = json.loads(result.stdout)
+        except json.JSONDecodeError as error:
+            raise RuntimeError("The update control returned invalid JSON.") from error
+        if not isinstance(response, dict):
+            raise RuntimeError("The update control returned an invalid response.")
+        return response
 
     def content_response():
         return jsonify(_read_content(database_path))
@@ -711,6 +749,44 @@ def create_app(test_config=None):
         if not csrf_matches("csrf_token"):
             return jsonify(error="Refresh the page and try again."), 403
         return jsonify(authenticated=True)
+
+    @app.get("/api/admin/update")
+    @admin_required
+    def admin_update_status():
+        try:
+            return jsonify(run_update_control("status"))
+        except RuntimeError as error:
+            app.logger.error("Could not read Twijncraft update status: %s", error)
+            return jsonify(error=str(error)), 503
+
+    @app.post("/api/admin/update/run")
+    @admin_required
+    def start_admin_update():
+        if not csrf_matches("csrf_token"):
+            return jsonify(error="Refresh the page and try again."), 403
+        try:
+            result = run_update_control("start")
+        except RuntimeError as error:
+            app.logger.error("Could not start Twijncraft update: %s", error)
+            return jsonify(error=str(error)), 503
+        if result.get("started") is not True:
+            return jsonify(error=result.get("message", "An update is already running.")), 409
+        return jsonify(started=True), 202
+
+    @app.put("/api/admin/update/automatic")
+    @admin_required
+    def configure_automatic_updates():
+        if not csrf_matches("csrf_token"):
+            return jsonify(error="Refresh the page and try again."), 403
+        payload = request.get_json(silent=True)
+        if not isinstance(payload, dict) or not isinstance(payload.get("enabled"), bool):
+            return jsonify(error="Choose whether automatic updates are enabled."), 400
+        action = "auto-enable" if payload["enabled"] else "auto-disable"
+        try:
+            return jsonify(run_update_control(action))
+        except RuntimeError as error:
+            app.logger.error("Could not configure automatic Twijncraft updates: %s", error)
+            return jsonify(error=str(error)), 503
 
     @app.put("/api/admin/password")
     @admin_required

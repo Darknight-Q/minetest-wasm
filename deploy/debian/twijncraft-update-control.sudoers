@@ -1,0 +1,5 @@
+twijncraft ALL=(root) NOPASSWD: \
+    /usr/local/sbin/twijncraft-update-control status, \
+    /usr/local/sbin/twijncraft-update-control start, \
+    /usr/local/sbin/twijncraft-update-control auto-enable, \
+    /usr/local/sbin/twijncraft-update-control auto-disable

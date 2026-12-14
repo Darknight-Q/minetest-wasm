@@ -1,8 +1,11 @@
+import json
 import sqlite3
+import subprocess
 import tempfile
 import time
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from werkzeug.security import generate_password_hash
 
@@ -26,6 +29,7 @@ class SharedAdminTests(unittest.TestCase):
             "PLAYER_COUNT_TOKEN": "test-player-count-token-long-enough-for-tests",
             "DATABASE_PATH": str(self.database_path),
             "APP_VERSION_FILE": str(self.web_root / "APP_VERSION"),
+            "UPDATE_CONTROL_PATH": "/test/twijncraft-update-control",
             "WEB_ROOT": str(self.web_root),
             "SESSION_COOKIE_SECURE": False,
         }
@@ -86,6 +90,8 @@ class SharedAdminTests(unittest.TestCase):
         self.assertEqual(completed.status_code, 200)
         self.assertTrue(completed.get_json()["completed"])
         self.assertTrue(self.client.get("/api/admin/setup").get_json()["completed"])
+        public_content = self.client.get("/api/content").get_json()
+        self.assertFalse(public_content["show_first_run_guide"])
 
     def test_public_content_has_seeded_release(self):
         response = self.client.get("/api/content")
@@ -98,6 +104,7 @@ class SharedAdminTests(unittest.TestCase):
         self.assertEqual(content["site_title"], "TWIJNCRAFT")
         self.assertEqual(content["server_host"], "127.0.0.1")
         self.assertEqual(content["server_port"], 30000)
+        self.assertTrue(content["show_first_run_guide"])
         self.assertEqual(
             content["homepage_info"]["how_to_play"],
             "W A S D lopen, spatie springen\n"
@@ -306,6 +313,76 @@ class SharedAdminTests(unittest.TestCase):
         response = self.client.get("/api/admin/content")
 
         self.assertEqual(response.status_code, 401)
+
+    def test_update_controls_require_admin_authentication(self):
+        response = self.client.get("/api/admin/update")
+
+        self.assertEqual(response.status_code, 401)
+
+    def test_manual_update_requires_csrf_and_starts_only_the_fixed_action(self):
+        csrf = self._login()
+        missing_csrf = self.client.post("/api/admin/update/run", json={})
+        self.assertEqual(missing_csrf.status_code, 403)
+
+        with patch(
+            "webapp.subprocess.run",
+            return_value=subprocess.CompletedProcess(
+                args=[],
+                returncode=0,
+                stdout=json.dumps({"started": True}),
+                stderr="",
+            ),
+        ) as run:
+            response = self.client.post(
+                "/api/admin/update/run",
+                json={},
+                headers={"X-CSRF-Token": csrf},
+            )
+
+        self.assertEqual(response.status_code, 202)
+        run.assert_called_once_with(
+            ["sudo", "-n", "/test/twijncraft-update-control", "start"],
+            capture_output=True,
+            text=True,
+            timeout=20,
+            check=False,
+        )
+
+    def test_automatic_update_toggle_validates_csrf_and_boolean(self):
+        csrf = self._login()
+        missing_csrf = self.client.put(
+            "/api/admin/update/automatic", json={"enabled": True}
+        )
+        self.assertEqual(missing_csrf.status_code, 403)
+
+        invalid = self.client.put(
+            "/api/admin/update/automatic",
+            json={"enabled": "yes"},
+            headers={"X-CSRF-Token": csrf},
+        )
+        self.assertEqual(invalid.status_code, 400)
+
+        with patch(
+            "webapp.subprocess.run",
+            return_value=subprocess.CompletedProcess(
+                args=[],
+                returncode=0,
+                stdout=json.dumps({"automatic": True}),
+                stderr="",
+            ),
+        ) as run:
+            enabled = self.client.put(
+                "/api/admin/update/automatic",
+                json={"enabled": True},
+                headers={"X-CSRF-Token": csrf},
+            )
+
+        self.assertEqual(enabled.status_code, 200)
+        self.assertTrue(enabled.get_json()["automatic"])
+        self.assertEqual(
+            run.call_args.args[0],
+            ["sudo", "-n", "/test/twijncraft-update-control", "auto-enable"],
+        )
 
     def test_login_requires_csrf_token(self):
         response = self.client.post(

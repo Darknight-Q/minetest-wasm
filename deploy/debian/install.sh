@@ -316,6 +316,7 @@ TW_ADMIN_PASSWORD_HASH=$ADMIN_HASH
 TW_PLAYER_COUNT_TOKEN=$PLAYER_TOKEN
 TW_DATABASE_PATH=/var/lib/twijncraft/site.sqlite3
 TW_WEB_ROOT=$APP_DIR/www
+TW_PUBLIC_IP=$PUBLIC_IP
 EOF
     chmod 0600 "$ENV_FILE"
     echo "Created $ENV_FILE with the password hash and player-reporting token."
@@ -334,6 +335,11 @@ else
     fi
     echo "Keeping existing credentials and settings in $ENV_FILE."
 fi
+if grep -q '^TW_PUBLIC_IP=' "$ENV_FILE"; then
+    sed -i "s/^TW_PUBLIC_IP=.*/TW_PUBLIC_IP=$PUBLIC_IP/" "$ENV_FILE"
+else
+    printf 'TW_PUBLIC_IP=%s\n' "$PUBLIC_IP" >> "$ENV_FILE"
+fi
 chown root:root "$ENV_FILE"
 chmod 0600 "$ENV_FILE"
 
@@ -343,6 +349,15 @@ install -m 0644 "$REPO_ROOT/deploy/debian/luanti-proxy.service" \
     /etc/systemd/system/luanti-proxy.service
 install -m 0755 "$REPO_ROOT/deploy/debian/update-from-github.sh" \
     /usr/local/sbin/twijncraft-update
+install -m 0755 "$REPO_ROOT/deploy/debian/twijncraft-update-control.py" \
+    /usr/local/sbin/twijncraft-update-control
+install -m 0644 "$REPO_ROOT/deploy/debian/update-twijncraft.service" \
+    /etc/systemd/system/update-twijncraft.service
+install -m 0644 "$REPO_ROOT/deploy/debian/update-twijncraft.timer" \
+    /etc/systemd/system/update-twijncraft.timer
+install -m 0440 "$REPO_ROOT/deploy/debian/twijncraft-update-control.sudoers" \
+    /etc/sudoers.d/twijncraft-update-control
+visudo -c -f /etc/sudoers.d/twijncraft-update-control
 
 install -d -m 0755 /etc/nginx/snippets /etc/nginx/sites-available \
     /etc/nginx/sites-enabled

@@ -234,6 +234,11 @@ latest release with:
 To select a specific published version, pass its tag, for example `sudo twijncraft-update v1.0.0`.
 The updater does not replace the Luanti engine, game-server mod, or server configuration.
 The admin panel shows the installed release tag after an update has been applied.
+The admin panel also offers a manual latest-release update with live journal progress and an
+off-by-default weekly auto-update timer. These controls can only run the fixed checksum-verifying
+Twijncraft updater; they cannot execute arbitrary commands. Updating restarts the website and proxy,
+not Debian or the Luanti game server. The updater service runs as root, while the webapp can request
+only the limited actions in its dedicated `sudoers` rule.
 
 On a clean install, open the admin page after the installer starts the service and sign in with the
 admin password chosen during installation. A one-time browser wizard configures the homepage title,
@@ -244,6 +249,10 @@ finish despite warnings/errors. A player-count report and PWA service worker can
 basic online play. The wizard does not install or configure operating-system packages, systemd,
 HTTPS, Nginx, the Luanti server, or the WebSocket proxy; those still need to be ready as described
 above. Existing installations are not shown the wizard after updating.
+The wizard also explains how the website, proxy, and game server fit together, provides optional
+manual and weekly app/proxy updates, and points the administrator to the public homepage for a
+player-side test. The homepage shows its first-time player guide only until the initial setup is
+completed; after that, it stays out of the way.
 
 #### Enable live player count
 
