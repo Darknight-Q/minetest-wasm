@@ -1,0 +1,22 @@
+[Unit]
+Description=Twijncraft Luanti WebSocket-to-UDP proxy
+After=network-online.target twijncraft.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=twijncraft
+Group=twijncraft
+WorkingDirectory=/opt/twijncraft/luanti-proxy
+Environment=TW_SERVER_TARGET_URL=http://127.0.0.1:8081/api/server-target
+ExecStart=/usr/bin/node /opt/twijncraft/luanti-proxy/proxy.js
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+[Install]
+WantedBy=multi-user.target

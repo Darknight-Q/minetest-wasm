@@ -1,9 +1,24 @@
-twijncraft.local {
+10.200.109.85 {
     tls internal
-    encode zstd gzip
     header {
         Cross-Origin-Embedder-Policy "require-corp"
         Cross-Origin-Opener-Policy "same-origin"
+        Cross-Origin-Resource-Policy "same-origin"
     }
-    reverse_proxy 127.0.0.1:8081
+
+    redir /client /client/ 308
+
+    handle_path /client/* {
+        reverse_proxy 127.0.0.1:8081 {
+            header_up X-Forwarded-Prefix /client
+        }
+    }
+
+    handle /status {
+        reverse_proxy 127.0.0.1:9000
+    }
+
+    handle /proxy* {
+        reverse_proxy 127.0.0.1:9000
+    }
 }

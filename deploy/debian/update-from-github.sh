@@ -97,10 +97,18 @@ PY
 for required_file in \
     webapp.py \
     requirements-server.txt \
+    install.sh \
     install_debian_prerequisites.sh \
     www/index.html \
     deploy/debian/install.sh \
-    deploy/debian/update-from-github.sh
+    deploy/debian/update-from-github.sh \
+    deploy/debian/luanti-proxy.service \
+    deploy/debian/twijncraft-site.nginx.conf \
+    deploy/debian/twijncraft-client.nginx.conf \
+    luanti-proxy/proxy.js \
+    luanti-proxy/target.js \
+    luanti-proxy/package.json \
+    luanti-proxy/package-lock.json
 do
     if [ ! -f "$WORK_DIR/release/$required_file" ]; then
         echo "Release archive is missing $required_file." >&2

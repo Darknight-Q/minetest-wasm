@@ -4,13 +4,19 @@ cd "$BASE_DIR"
 # Debug / Release
 export BUILD_KIND="${BUILD_KIND:-release}"
 
-# Setup emscripten (if not already)
-if [ ! -d emsdk ]; then
-    ./install_emsdk.sh
+# Ensure this is an installed toolchain, not just an extracted emsdk checkout.
+if [ ! -x "$BASE_DIR/emsdk/upstream/bin/clang" ]; then
+    "$BASE_DIR/install_emsdk.sh"
 fi
 
 pushd emsdk
 source ./emsdk_env.sh
+if ! command -v emcc >/dev/null 2>&1 || ! emcc --version >/dev/null 2>&1; then
+    popd
+    "$BASE_DIR/install_emsdk.sh"
+    pushd emsdk
+    source ./emsdk_env.sh
+fi
 popd
 
 case $BUILD_KIND in
@@ -140,29 +146,32 @@ function getrepo() {
   local dirname="$1"
   local url="$2"
   local rev="$3"
+  local repo="$SOURCES_DIR/$dirname"
+  local backup="$repo.local-backup"
 
   pushd "$SOURCES_DIR"
+  if [ -d "$dirname" ]; then
+    local oldrev
+    oldrev="$(git -C "$repo" rev-parse HEAD)"
+    if [ "$oldrev" != "$rev" ]; then
+      if [ -n "$(git -C "$repo" status --porcelain --untracked-files=normal)" ]; then
+        if [ -e "$backup" ]; then
+          echo "sources/$dirname has local changes and $backup already exists; refusing to replace it." >&2
+          return 1
+        fi
+        echo "Preserving the mismatched local source tree as $backup."
+        mv -- "$repo" "$backup"
+      fi
+    fi
+  fi
+
   if [ ! -d "$dirname" ]; then
     git clone "$url" "$dirname"
-    pushd "$dirname"
-    git checkout "$rev"
-    popd
   fi
   popd
 
-  pushd "$SOURCES_DIR/$dirname"
-  local oldrev=`git rev-parse HEAD`
-  if [ "$oldrev" != "$rev" ]; then
-    set +x
-    echo "---------------------------------------------------------------"
-    echo "ERROR: sources/$dirname is on wrong revision"
-    echo "--------------------------------------------------------------"
-    echo "Detected revision: $oldrev"
-    echo "Expected revision: $rev"
-    echo "---------------------------------------------------------------"
-    echo "Please pull/checkout to the correct revision, or delete repo"
-    echo "before proceeding (it will be re-cloned)"
-    exit 1
+  if [ "$(git -C "$repo" rev-parse HEAD)" != "$rev" ]; then
+    git -C "$repo" fetch origin "$rev"
+    git -C "$repo" checkout --detach "$rev"
   fi
-  popd
 }

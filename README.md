@@ -155,56 +155,55 @@ use Safari's **Share → Add to Home Screen**.
 
 ### Debian deployment with Nginx
 
-The production layout serves the app at `https://twijncraft.leervisie.nl/client/`, the WebSocket
-game proxy at `/proxy`, and its health endpoint at `/status` on the same origin. The app uses
-relative asset and API URLs, so the `/client` prefix is preserved for the homepage, admin, API, and
-PWA. The proxy URL follows the page's current hostname, so the app also works when opened directly
-through the server's IP address.
+The Debian installer serves the app over HTTPS at `https://10.200.109.85/client/`, the WebSocket
+game proxy at `/proxy`, and its health endpoint at `/status` on the same origin. Set `TW_PUBLIC_IP`
+when installing on another IPv4 address. The app uses relative asset and API URLs, so the `/client`
+prefix is preserved for the homepage, admin, API, and PWA.
 
-Build the complete web bundle first; `./build_all.sh` installs the required Debian packages with
-`sudo` before building. The deployment installer requires `www/index.html` and will stop if the
-Luanti WebAssembly build has not created it:
+Build the complete web bundle first for a faster install:
 
     ./build_all.sh
-    sudo bash deploy/debian/install.sh
+    sudo ./install.sh
 
-For later homepage-only changes, `bash build_www.sh` refreshes `www/` from the existing
-`build/luanti/bin/` WebAssembly files and current `static/` sources. This script replaces the
-generated `www/` directory, so ensure the required build files are present before running it.
+The installer refreshes `www/` from available compiled WebAssembly and current `static/` sources.
+If those compiled inputs are missing and the generated bundle is incomplete, it runs the full build
+automatically. `build_www.sh` replaces the generated `www/` directory.
 
-The deployment installer reuses the prerequisite installer (and installs any packages still
-missing), then creates the `twijncraft` service account, installs the app under `/opt/twijncraft`,
-creates `/etc/twijncraft.env` if needed, prompts for an admin password, and starts the systemd
-service. Keep the environment file root-readable only. It also adds the Nginx snippet without
-changing your existing site config.
+The deployment installer reuses the prerequisite installer, removes prior Twijncraft app files,
+units, and named Nginx/Caddy site files, then provisions the app, the `luanti-proxy` service, and an
+Nginx HTTPS site. It preserves `/etc/twijncraft.env`, the admin database in `/var/lib/twijncraft`,
+and the local TLS CA across reinstalls. The environment file is root-only; an interactive first
+install prompts for the admin password. A non-interactive first install generates a password saved
+in `/home/twijncraft/twijncraft-admin-password` with mode `0600`; later installs retain the existing
+password.
 
-Inside the HTTPS `server` block for `twijncraft.leervisie.nl`, add:
+Run the installer from the repository root. If an uploaded ZIP stripped execute permissions, use
+Bash for the first run; the installer normalizes line endings and restores execute permissions on
+the project's shell scripts:
 
-    include snippets/twijncraft-client.conf;
+    sudo bash install.sh
 
-The snippet routes `/client` to the website and `/proxy` plus `/status` to the local game proxy on
-port 9000. Existing Nginx snippet files are not overwritten automatically; update
-`/etc/nginx/snippets/twijncraft-client.conf` manually on an existing server. Ensure DNS for
-`twijncraft.leervisie.nl` points to this server and its HTTPS certificate covers that name. Then
-validate and reload Nginx:
+The default LAN address is `10.200.109.85`; set `TW_PUBLIC_IP` before invoking the installer to use
+a different IPv4 address. It creates a certificate for that IP and an Nginx `server` block that
+redirects HTTP to HTTPS, routes `/client/` to port 8081, and routes `/proxy` and `/status` to the
+proxy on port 9000. The installer validates Nginx, starts both application services, and checks both
+local ports before reporting success.
 
-    sudo nginx -t
-    sudo systemctl reload nginx
-    sudo systemctl status twijncraft
+The certificate is signed by a private local CA. Install and trust
+`https://10.200.109.85/twijncraft-ca.crt` on each browser device; the installer also adds it to the
+Debian server's system trust store. Transfer only this public certificate, never `ca.key`. Until
+the CA is trusted on a client device, browsers show a certificate warning and may block service
+workers/PWA features. After trust is installed, open `https://10.200.109.85/client/`; the admin page
+is `https://10.200.109.85/client/admin`. Admin authentication is password-only. On an interactive
+first install, choose the password at the prompt. For a non-interactive first install, retrieve the
+generated password from `/home/twijncraft/twijncraft-admin-password`; keep that file private.
+Subsequent installs retain the existing password; the password itself is not recoverable from the
+hash in `/etc/twijncraft.env`.
 
-The proxy reads its status-check target from the app's local `/api/server-target` endpoint and
-refreshes it automatically. By default it expects the app at `http://127.0.0.1:8081`; if the app
-uses a different local address, set `TW_SERVER_TARGET_URL` in the proxy service environment to that
-address plus `/api/server-target` (for example,
-`http://127.0.0.1:8081/api/server-target`) and restart the proxy service. The homepage reloads the
-saved Luanti server address immediately before each game launch. When the Luanti server and proxy run
-on the same machine, configure the game-server address as `127.0.0.1` to avoid dependence on a
-changing LAN IP. For a separate game server, use its reachable IPv4 address; private `10.x.x.x`
-addresses work only when the proxy host can route to that network.
-
-Open `https://twijncraft.leervisie.nl/client/`. The hidden admin page is
-`https://twijncraft.leervisie.nl/client/admin`. The homepage shows “spelers onbekend” until the Luanti
-server reports a heartbeat.
+The proxy reads its target from the app's local `/api/server-target` endpoint and only forwards UDP
+traffic to that configured game-server IP and port. Set the game-server address in the admin panel;
+when the game server is on this same machine, use `127.0.0.1`. The homepage shows “spelers onbekend”
+until the Luanti server reports a heartbeat.
 
 #### GitHub release install and updates
 
@@ -216,24 +215,24 @@ Create tags only after the intended changes have been committed and pushed:
     git push origin v1.0.0
 
 After the first release is published, bootstrap a clean Debian install or update an existing one
-from the latest release by downloading and reviewing the installer, then running it as root:
+from the latest release by downloading and reviewing the updater, then running it as root:
 
     curl -fsSLo /tmp/twijncraft-update.sh \
       https://raw.githubusercontent.com/Darknight-Q/minetest-wasm/main/deploy/debian/update-from-github.sh
     sed -n '1,240p' /tmp/twijncraft-update.sh
     sudo bash /tmp/twijncraft-update.sh
 
-The installer verifies the release checksum and installs the app. It preserves
-`/etc/twijncraft.env`, the admin database in `/var/lib/twijncraft`, and existing Luanti worlds,
-server configuration, Nginx configuration, and proxy services. A clean install creates new app
+The updater verifies the release checksum and runs the same installer. It preserves
+`/etc/twijncraft.env`, the admin database in `/var/lib/twijncraft`, the local TLS CA, and existing
+Luanti worlds and server configuration. It replaces the Twijncraft app, proxy service, and named
+Twijncraft Nginx site while leaving other named Nginx sites intact. A clean install creates app
 credentials only when `/etc/twijncraft.env` does not already exist. Once installed, update to the
 latest release with:
 
     sudo twijncraft-update
 
 To select a specific published version, pass its tag, for example `sudo twijncraft-update v1.0.0`.
-This updater manages only the Twijncraft website/admin app; it does not replace the Luanti engine,
-game-server mod, WebSocket proxy, or Nginx site configuration.
+The updater does not replace the Luanti engine, game-server mod, or server configuration.
 The admin panel shows the installed release tag after an update has been applied.
 
 On a clean install, open the admin page after the installer starts the service and sign in with the
@@ -289,51 +288,9 @@ administrator should check the startup log for `[twijncraft_status]`, confirm th
 active world's `worldmods/` directory, and verify that the URL and token match the website's
 server-side settings. Never send or publish the token.
 
-### Debian LAN setup
+### Optional Caddy alternative
 
-Build the static game files before starting the service:
-
-    ./build_www.sh
-
-Copy the repository and generated `www/` directory to `/opt/twijncraft` on the Debian server.
-Install Python 3, `python3-venv`, Caddy, and Avahi, then create a dedicated service account and
-install the Python dependencies. The source copy in `/opt/twijncraft` can remain root-owned; the
-service only needs read access to it:
-
-    sudo useradd --system --home-dir /opt/twijncraft --shell /usr/sbin/nologin twijncraft
-    cd /opt/twijncraft
-    sudo python3 -m venv venv
-    sudo venv/bin/pip install -r requirements-server.txt
-
-Generate a signing secret, a player-reporting token, and a password hash on the server. The
-password prompt does not echo the password:
-
-    venv/bin/python -c 'import secrets; print(secrets.token_urlsafe(48))'
-    venv/bin/python -c 'import secrets; print(secrets.token_urlsafe(32))'
-    venv/bin/python -c 'from getpass import getpass; from werkzeug.security import generate_password_hash; print(generate_password_hash(getpass(), method="scrypt"))'
-
-Create `/etc/twijncraft.env` with mode `0600` and set `TW_SECRET_KEY`, `TW_ADMIN_PASSWORD_HASH`,
-`TW_PLAYER_COUNT_TOKEN`, `TW_DATABASE_PATH=/var/lib/twijncraft/site.sqlite3`, and
-`TW_WEB_ROOT=/opt/twijncraft/www`. Keep the generated hash and token in this server-only file; do
-not put them in the repository or send them in chat.
-
-Install `deploy/debian/twijncraft.service` as
-`/etc/systemd/system/twijncraft.service`. Install `deploy/debian/Caddyfile` as Caddy's
-`/etc/caddy/Caddyfile`. It also sets the cross-origin isolation headers required by the game. The
-example uses `twijncraft.local`; set the Debian hostname to `twijncraft` and enable Avahi so phones
-and tablets can resolve it on the LAN. Then start the services:
-
-    sudo systemctl daemon-reload
-    sudo systemctl enable --now avahi-daemon twijncraft caddy
-
-Caddy creates a private LAN certificate authority. Its public certificate is normally at
-`/var/lib/caddy/.local/share/caddy/pki/authorities/local/root.crt` (the exact data directory can
-vary). Install `root.crt` on each device and explicitly trust it before opening
-`https://twijncraft.local`. On iPad, install the downloaded profile in Settings, then enable full
-trust under **General → About → Certificate Trust Settings**. On Android, install it as a CA
-certificate in the device security settings. Transfer only `root.crt`; never copy the CA private
-key. This one-time trust step is required for HTTPS, PWA installation, and secure admin cookies.
-
-Open `https://twijncraft.local/admin` to edit the homepage title and notice, gameplay instructions,
-rules, theme, and release log. Put each gameplay step on its own line. Supported Android browsers
-offer an install prompt as well.
+The automated Debian installer uses Nginx. `deploy/debian/Caddyfile` is an alternative reverse
+proxy configuration for a manual setup at `10.200.109.85`; do not run Caddy and Nginx as competing
+listeners on ports 80/443. Caddy's `tls internal` certificate authority must also be explicitly
+trusted on every client device before the LAN site is treated as a secure context.

@@ -4,6 +4,7 @@ const crypto = require('crypto');
 const http = require('http');
 const https = require('https');
 const net = require('net');
+const { isAllowedDestination } = require('./target');
 
 const MAGIC = 0x778B4CF6;
 const HEADER = 24;
@@ -169,6 +170,7 @@ wss.on('connection', (ws) => {
     const host = `${ip[12]}.${ip[13]}.${ip[14]}.${ip[15]}`;
     const port = data.readUInt16BE(20);
     const len = data.readUInt16BE(22);
+    if (!isAllowedDestination(host, port, TARGET, targetReady)) return;
     udp.send(data.subarray(HEADER, HEADER + len), port, host);
   });
 

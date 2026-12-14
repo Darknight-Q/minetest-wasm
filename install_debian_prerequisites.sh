@@ -23,6 +23,10 @@ packages=(
     zip
     gettext
     nginx
+    ca-certificates
+    openssl
+    nodejs
+    npm
 )
 missing_packages=()
 

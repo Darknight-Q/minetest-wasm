@@ -30,10 +30,14 @@ jobs:
           docker rm "$container_id"
 
           test -f release-bundle/www/index.html
-          cp webapp.py requirements-server.txt install_debian_prerequisites.sh release-bundle/
-          mkdir -p release-bundle/deploy release-bundle/server-mods
+          cp install.sh webapp.py requirements-server.txt \
+            install_debian_prerequisites.sh release-bundle/
+          mkdir -p release-bundle/deploy release-bundle/server-mods release-bundle/luanti-proxy
           cp -a deploy/debian release-bundle/deploy/
           cp -a server-mods/twijncraft_status release-bundle/server-mods/
+          cp luanti-proxy/proxy.js luanti-proxy/target.js \
+            luanti-proxy/package.json luanti-proxy/package-lock.json \
+            release-bundle/luanti-proxy/
 
           tar -czf twijncraft-release.tar.gz -C release-bundle .
           sha256sum twijncraft-release.tar.gz > SHA256SUMS
